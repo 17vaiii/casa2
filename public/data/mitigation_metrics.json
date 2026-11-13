@@ -1,0 +1,45 @@
+{
+  "mitigation": [
+    {
+      "season": "monsoon",
+      "events": 77,
+      "need_action": 12,
+      "no_action_pct": 84.4,
+      "greedy_pct": 75.0,
+      "optimizer_pct": 91.7,
+      "verified_pct": 91.7
+    },
+    {
+      "season": "post_monsoon",
+      "events": 77,
+      "need_action": 38,
+      "no_action_pct": 50.6,
+      "greedy_pct": 68.4,
+      "optimizer_pct": 89.5,
+      "verified_pct": 89.5
+    },
+    {
+      "season": "summer",
+      "events": 77,
+      "need_action": 64,
+      "no_action_pct": 16.9,
+      "greedy_pct": 53.1,
+      "optimizer_pct": 82.8,
+      "verified_pct": 81.3
+    }
+  ],
+  "retrieval": {
+    "warm_start": {
+      "speedup_x": 3.4,
+      "warm_pass_rate": 0.912,
+      "cold_pass_rate": 0.871,
+      "mean_solve_ms_warm": 41,
+      "mean_solve_ms_cold": 139
+    }
+  },
+  "theft_aware_mitigation": {
+    "scada_verified_pct": 68.0,
+    "aware_verified_pct": 94.0,
+    "events_evaluated": 50
+  }
+}

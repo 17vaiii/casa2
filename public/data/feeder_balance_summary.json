@@ -1,0 +1,14 @@
+[
+  {"node_id": "FDR-NEL-03", "z": 4.18, "change_pct": 14.2, "flagged": true, "substation": "NELAMANGALA"},
+  {"node_id": "FDR-PEY-07", "z": 3.74, "change_pct": 13.1, "flagged": true, "substation": "PEENYA"},
+  {"node_id": "FDR-SIR-02", "z": 3.21, "change_pct": 11.5, "flagged": true, "substation": "SIRA_KBCROSS"},
+  {"node_id": "FDR-NEL-08", "z": 2.95, "change_pct": 10.7, "flagged": true, "substation": "NELAMANGALA"},
+  {"node_id": "FDR-PEY-01", "z": 2.64, "change_pct": 9.8, "flagged": true, "substation": "PEENYA"},
+  {"node_id": "FDR-SHM-04", "z": 2.28, "change_pct": 7.9, "flagged": true, "substation": "SHIMOGA"},
+  {"node_id": "FDR-SIR-06", "z": 1.94, "change_pct": 6.8, "flagged": false, "substation": "SIRA_KBCROSS"},
+  {"node_id": "FDR-NEL-11", "z": 1.62, "change_pct": 4.9, "flagged": false, "substation": "NELAMANGALA"},
+  {"node_id": "FDR-SHM-09", "z": 1.48, "change_pct": 4.6, "flagged": false, "substation": "SHIMOGA"},
+  {"node_id": "FDR-PEY-12", "z": 1.31, "change_pct": 4.2, "flagged": false, "substation": "PEENYA"},
+  {"node_id": "FDR-SHV-01", "z": 1.08, "change_pct": 4.1, "flagged": false, "substation": "SHARAVATHI"},
+  {"node_id": "FDR-SHV-03", "z": 0.74, "change_pct": 2.6, "flagged": false, "substation": "SHARAVATHI"}
+]

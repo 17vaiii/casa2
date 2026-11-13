@@ -1,0 +1,24 @@
+{
+  "technical_loss": {
+    "split_recent": {
+      "metered_pct": 84.2,
+      "technical_loss_pct": 7.4,
+      "unexplained_residual_pct": 8.4,
+      "corridor_tx_loss_pct": 3.1,
+      "feeder_input_mwh": 14820
+    }
+  },
+  "fairness": {
+    "threshold": 0.5,
+    "fpr_by_group": {
+      "residential": 0.038,
+      "commercial": 0.042,
+      "small_industrial": 0.045
+    }
+  },
+  "fusion": {
+    "roc_auc": 0.918,
+    "pr_auc": 0.874,
+    "precision_at_50": 0.72
+  }
+}

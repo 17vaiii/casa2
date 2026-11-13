@@ -1,0 +1,6 @@
+{
+  "test_auc": 0.942,
+  "conformal_coverage": 0.9,
+  "temperature": 1.12,
+  "model_version": "cascade_gnn_v2.4"
+}

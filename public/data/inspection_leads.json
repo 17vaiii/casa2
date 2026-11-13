@@ -1,0 +1,124 @@
+[
+  {
+    "rank": 1,
+    "consumer_ref": "CG-9F4A2C81E0",
+    "feeder_id": "FDR-NEL-03",
+    "consumer_type": "small_industrial",
+    "score": 0.934,
+    "score_interval": [0.871, 0.968],
+    "confidence": "high",
+    "reason_codes": [
+      {"code": "BYPASS_DROP", "text": "Billed kWh fell 46% post-billing cycle while feeder residual rose +4.18σ", "kind": "supporting"},
+      {"code": "NIGHT_BASELOAD", "text": "23:00-04:00 phase load correlation mismatch against peer lathe units", "kind": "supporting"},
+      {"code": "SHIFT_CHANGE", "text": "Weekend factory shutdown partially matches reduced Sunday meter reads", "kind": "contradicting"}
+    ],
+    "similar_cases": [
+      {"case_id": "NTL-NEL-118", "outcome": "CT Bypass Confirmed", "similarity": 0.94}
+    ]
+  },
+  {
+    "rank": 2,
+    "consumer_ref": "CG-7B1D904E2A",
+    "feeder_id": "FDR-PEY-07",
+    "consumer_type": "commercial",
+    "score": 0.892,
+    "score_interval": [0.822, 0.941],
+    "confidence": "high",
+    "reason_codes": [
+      {"code": "CT_IMBALANCE", "text": "Sustained 28% neutral-to-phase current discrepancy during peak hours", "kind": "supporting"},
+      {"code": "PEER_Z_GAP", "text": "Consumption 3.4σ below adjacent Peenya cold-storage facilities", "kind": "supporting"}
+    ],
+    "similar_cases": [
+      {"case_id": "NTL-PEY-089", "outcome": "Meter Seal Tamper", "similarity": 0.91}
+    ]
+  },
+  {
+    "rank": 3,
+    "consumer_ref": "CG-3E88A15C7D",
+    "feeder_id": "FDR-SIR-02",
+    "consumer_type": "small_industrial",
+    "score": 0.861,
+    "score_interval": [0.788, 0.918],
+    "confidence": "high",
+    "reason_codes": [
+      {"code": "ZERO_READ_SPIKE", "text": "Three consecutive zero-kWh intervals concurrent with high feeder loss", "kind": "supporting"},
+      {"code": "VOLTAGE_SAG_CORR", "text": "Local transformer tap sag aligns with unmetered irrigation pump draw", "kind": "supporting"}
+    ],
+    "similar_cases": [
+      {"case_id": "NTL-SIR-041", "outcome": "Direct Hook Confirmed", "similarity": 0.88}
+    ]
+  },
+  {
+    "rank": 4,
+    "consumer_ref": "CG-C402E91B33",
+    "feeder_id": "FDR-NEL-08",
+    "consumer_type": "commercial",
+    "score": 0.818,
+    "score_interval": [0.742, 0.883],
+    "confidence": "high",
+    "reason_codes": [
+      {"code": "BILLING_DRIFT", "text": "10-week downward billing drift uncorrelated with regional temperature", "kind": "supporting"},
+      {"code": "SOLAR_NET_NOISE", "text": "Unregistered rooftop inverter backfeed may explain part of daytime dip", "kind": "contradicting"}
+    ],
+    "similar_cases": [
+      {"case_id": "NTL-NEL-102", "outcome": "Shunt Bypass", "similarity": 0.85}
+    ]
+  },
+  {
+    "rank": 5,
+    "consumer_ref": "CG-5A19F04D88",
+    "feeder_id": "FDR-PEY-01",
+    "consumer_type": "residential",
+    "score": 0.764,
+    "score_interval": [0.681, 0.835],
+    "confidence": "medium",
+    "reason_codes": [
+      {"code": "EVENING_HOOK", "text": "19:00-23:00 feeder residual surge centered on DT-PEY-14", "kind": "supporting"},
+      {"code": "NEW_OCCUPANCY", "text": "Recent meter replacement logged 14 days prior", "kind": "contradicting"}
+    ],
+    "similar_cases": [
+      {"case_id": "NTL-PEY-063", "outcome": "Verified Tamper", "similarity": 0.82}
+    ]
+  },
+  {
+    "rank": 6,
+    "consumer_ref": "CG-8D31B66F02",
+    "feeder_id": "FDR-SHM-04",
+    "consumer_type": "commercial",
+    "score": 0.719,
+    "score_interval": [0.635, 0.795],
+    "confidence": "medium",
+    "reason_codes": [
+      {"code": "PF_ANOMALY", "text": "Apparent power factor drop (0.64) during low billed active energy", "kind": "supporting"}
+    ],
+    "similar_cases": [
+      {"case_id": "NTL-SHM-019", "outcome": "Field Cleared", "similarity": 0.76}
+    ]
+  },
+  {
+    "rank": 7,
+    "consumer_ref": "CG-1F74C82A19",
+    "feeder_id": "FDR-NEL-03",
+    "consumer_type": "residential",
+    "score": 0.678,
+    "score_interval": [0.592, 0.758],
+    "confidence": "medium",
+    "reason_codes": [
+      {"code": "DT_RESIDUAL", "text": "Shared distribution transformer residual +2.7σ above baseline", "kind": "supporting"}
+    ],
+    "similar_cases": []
+  },
+  {
+    "rank": 8,
+    "consumer_ref": "CG-4B90E27C55",
+    "feeder_id": "FDR-PEY-07",
+    "consumer_type": "small_industrial",
+    "score": 0.584,
+    "score_interval": [0.491, 0.669],
+    "confidence": "low",
+    "reason_codes": [
+      {"code": "WEEKEND_VARIANCE", "text": "Minor off-shift load discrepancy below high-priority threshold", "kind": "supporting"}
+    ],
+    "similar_cases": []
+  }
+]

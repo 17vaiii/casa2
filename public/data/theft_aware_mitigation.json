@@ -1,0 +1,10 @@
+[
+  {"event": "S10-A + NTL Lv3 (Monsoon)", "scada_verified": false, "aware_verified": true},
+  {"event": "S28-A + NTL Lv4 (Summer)", "scada_verified": false, "aware_verified": true},
+  {"event": "Tie Loss + NTL Lv3 (Summer)", "scada_verified": false, "aware_verified": true},
+  {"event": "S33-B + NTL Lv2 (Post-Monsoon)", "scada_verified": true, "aware_verified": true},
+  {"event": "S22-A + NTL Lv4 (Summer)", "scada_verified": false, "aware_verified": true},
+  {"event": "S35-A + NTL Lv3 (Post-Monsoon)", "scada_verified": false, "aware_verified": true},
+  {"event": "S19-B + NTL Lv2 (Monsoon)", "scada_verified": true, "aware_verified": true},
+  {"event": "S30-A+B + NTL Lv5 (Summer)", "scada_verified": false, "aware_verified": false}
+]

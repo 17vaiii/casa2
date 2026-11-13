@@ -1,0 +1,6 @@
+[
+  {"strategy": "Random Audit", "visits": 50, "recovered_kwh": 14200, "hits": 7},
+  {"strategy": "Billing Threshold", "visits": 50, "recovered_kwh": 26800, "hits": 16},
+  {"strategy": "Feeder Balance Only", "visits": 50, "recovered_kwh": 34900, "hits": 23},
+  {"strategy": "P4 Fusion (Conformal)", "visits": 50, "recovered_kwh": 51400, "hits": 36}
+]

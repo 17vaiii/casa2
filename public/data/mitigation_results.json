@@ -1,0 +1,12 @@
+[
+  {"event": "S0-A (Sharavathi)", "season": "post_monsoon", "before_lost_pct": 11.4, "opt_lost_pct": 0.0, "opt_stage": "verified"},
+  {"event": "Tie Loss 200 MW", "season": "summer", "before_lost_pct": 14.8, "opt_lost_pct": 2.5, "opt_stage": "verified"},
+  {"event": "S10-A (Shimoga)", "season": "monsoon", "before_lost_pct": 0.0, "opt_lost_pct": 0.0, "opt_stage": "no_action_needed"},
+  {"event": "S0-A+B (Double Ckt)", "season": "post_monsoon", "before_lost_pct": 31.2, "opt_lost_pct": 20.8, "opt_stage": "unmitigable"},
+  {"event": "S28-A (Nelamangala)", "season": "summer", "before_lost_pct": 9.6, "opt_lost_pct": 1.2, "opt_stage": "verified"},
+  {"event": "S33-B (Peenya)", "season": "summer", "before_lost_pct": 12.1, "opt_lost_pct": 1.9, "opt_stage": "verified"},
+  {"event": "S18-A (Sira/KB Cross)", "season": "post_monsoon", "before_lost_pct": 7.3, "opt_lost_pct": 0.0, "opt_stage": "verified"},
+  {"event": "S4-B (Sharavathi)", "season": "summer", "before_lost_pct": 16.5, "opt_lost_pct": 2.8, "opt_stage": "verified"},
+  {"event": "S15-A+B (Double Ckt)", "season": "monsoon", "before_lost_pct": 24.4, "opt_lost_pct": 15.6, "opt_stage": "unmitigable"},
+  {"event": "S30-A (Nelamangala)", "season": "post_monsoon", "before_lost_pct": 8.2, "opt_lost_pct": 0.0, "opt_stage": "verified"}
+]

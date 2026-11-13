@@ -1,0 +1,7 @@
+[
+  {"substation": "SHARAVATHI", "est_ntl_ratio": 0.024, "true_ntl_ratio": 0.022},
+  {"substation": "SHIMOGA", "est_ntl_ratio": 0.056, "true_ntl_ratio": 0.059},
+  {"substation": "SIRA_KBCROSS", "est_ntl_ratio": 0.078, "true_ntl_ratio": 0.082},
+  {"substation": "NELAMANGALA", "est_ntl_ratio": 0.114, "true_ntl_ratio": 0.119},
+  {"substation": "PEENYA", "est_ntl_ratio": 0.102, "true_ntl_ratio": 0.098}
+]
