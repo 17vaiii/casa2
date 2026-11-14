@@ -1,33 +1,37 @@
-import React, { createContext, useContext, useState } from 'react';
-import type { OperatorRole } from '../types/api';
+// src/context/RoleContext.tsx
+import { createContext, useContext, useState, ReactNode } from "react";
+
+export type UserRole = "Operator" | "Planner" | "Loss Analyst";
 
 interface RoleContextValue {
-  role: OperatorRole;
-  setRole: (role: OperatorRole) => void;
+  role: UserRole;
+  setRole: (role: UserRole) => void;
 }
 
-const STORAGE_KEY = 'cascadeguard_role';
 const RoleContext = createContext<RoleContextValue | undefined>(undefined);
 
-export const RoleProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [role, setRoleState] = useState<OperatorRole>(() => {
-    const saved = localStorage.getItem(STORAGE_KEY);
-    if (saved === 'Operator' || saved === 'Planner' || saved === 'Loss Analyst') {
-      return saved;
+export function RoleProvider({ children }: { children: ReactNode }) {
+  const [role, setRole] = useState<UserRole>(() => {
+    if (typeof window !== "undefined") {
+      return (localStorage.getItem("cascadeguard-role") as UserRole) || "Operator";
     }
-    return 'Operator';
+    return "Operator";
   });
 
-  const setRole = (next: OperatorRole) => {
-    setRoleState(next);
-    localStorage.setItem(STORAGE_KEY, next);
+  const setRoleWithStorage = (newRole: UserRole) => {
+    setRole(newRole);
+    localStorage.setItem("cascadeguard-role", newRole);
   };
 
-  return <RoleContext.Provider value={{ role, setRole }}>{children}</RoleContext.Provider>;
-};
+  return (
+    <RoleContext.Provider value={{ role, setRole: setRoleWithStorage }}>
+      {children}
+    </RoleContext.Provider>
+  );
+}
 
-export function useRole(): RoleContextValue {
-  const ctx = useContext(RoleContext);
-  if (!ctx) throw new Error('useRole must be used within RoleProvider');
-  return ctx;
+export function useRole() {
+  const context = useContext(RoleContext);
+  if (!context) throw new Error("useRole must be used within RoleProvider");
+  return context;
 }

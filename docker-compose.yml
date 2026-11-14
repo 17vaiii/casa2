@@ -1,0 +1,46 @@
+services:
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.api
+    ports:
+      - "8000:8000"
+    environment:
+      - CASCADEGUARD_AUDIT_DB=/workspace/data/audit/recommendations.sqlite3
+      - CASCADEGUARD_CORS_ORIGINS=http://localhost:3000,http://127.0.0.1:3000
+      - MLFLOW_TRACKING_URI=http://mlflow:5000
+      - QDRANT_URL=http://qdrant:6333
+      - QDRANT_VECTOR_SIZE=128
+    volumes:
+      - ./backend/data:/workspace/data
+      - ./backend/configs:/workspace/configs
+    depends_on:
+      - mlflow
+      - qdrant
+
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile.frontend
+    ports:
+      - "3000:3000"
+    environment:
+      - VITE_API_BASE=http://localhost:8000
+    depends_on:
+      - api
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.15.0
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db --artifacts-destination /mlflow/artifacts
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./backend/experiments/mlflow:/mlflow
+
+  qdrant:
+    image: qdrant/qdrant:v1.12.1
+    ports:
+      - "6333:6333"
+      - "6334:6334"
+    volumes:
+      - ./backend/data/qdrant:/qdrant/storage

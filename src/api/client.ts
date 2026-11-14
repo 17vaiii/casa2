@@ -1,91 +1,209 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+// src/api/client.ts
+// CASCADEGUARD Frontend API Client - Typed fetch wrapper
+
 import type {
-  AuditRequest,
   DataRequest,
-  HealthResponse,
-  MitigateResponse,
   PredictResponse,
   ScreenResponse,
+  MitigateResponse,
   TheftScoreResponse,
-  VerificationPayload,
-} from '../types/api';
+  TheftSnapshot,
+  GridSnapshot,
+  AuditRequest,
+  VerificationRequest,
+  AuditCreated,
+  AuditRecord,
+  HealthResponse,
+} from "./types";
 
-async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const res = await fetch(path, {
-    headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) },
-    ...init,
-  });
-  if (!res.ok) {
-    const detail = await res.text().catch(() => res.statusText);
-    throw new Error(`API ${res.status} on ${path}: ${detail}`);
+const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000";
+
+class APIError extends Error {
+  constructor(
+    public status: number,
+    public detail: unknown
+  ) {
+    super(typeof detail === "string" ? detail : JSON.stringify(detail));
+    this.name = "APIError";
   }
-  return res.json() as Promise<T>;
 }
 
-export const useHealth = () =>
-  useQuery({
-    queryKey: ['health'],
-    queryFn: () => apiFetch<HealthResponse>('/health'),
-    refetchInterval: 30_000,
+async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
+  const res = await fetch(`${API_BASE}${path}`, {
+    headers: {
+      "Content-Type": "application/json",
+      ...options.headers,
+    },
+    ...options,
   });
 
-export const usePredict = () =>
-  useMutation({
-    mutationFn: (body: DataRequest) =>
-      apiFetch<PredictResponse>('/api/predict', {
-        method: 'POST',
-        body: JSON.stringify(body),
-      }),
+  if (!res.ok) {
+    const error = await res.json().catch(() => ({ detail: res.statusText }));
+    throw new APIError(res.status, error.detail || "Request failed");
+  }
+
+  return res.json();
+}
+
+export { APIError };
+
+// Health
+export const health = () => request<HealthResponse>("/health");
+
+// Cascade Prediction
+export const predictCascade = (snapshot: GridSnapshot, options?: Record<string, unknown>) =>
+  request<PredictResponse>("/api/predict", {
+    method: "POST",
+    body: JSON.stringify({ snapshot, options } satisfies DataRequest),
   });
 
-export const useScreen = () =>
-  useMutation({
-    mutationFn: (body: DataRequest) =>
-      apiFetch<ScreenResponse>('/api/screen', {
-        method: 'POST',
-        body: JSON.stringify(body),
-      }),
+export const screenContingencies = (
+  snapshot: GridSnapshot,
+  options: { candidate_trips?: number[][]; top_k?: number } = {}
+) =>
+  request<ScreenResponse>("/api/screen", {
+    method: "POST",
+    body: JSON.stringify({ snapshot, options } satisfies DataRequest),
   });
 
-export const useMitigate = () =>
-  useMutation({
-    mutationFn: (body: DataRequest) =>
-      apiFetch<MitigateResponse>('/api/mitigate', {
-        method: 'POST',
-        body: JSON.stringify(body),
-      }),
+// Verified Mitigation
+export const planMitigation = (
+  snapshot: GridSnapshot,
+  options: { brief?: boolean } = {}
+) =>
+  request<MitigateResponse>("/api/mitigate", {
+    method: "POST",
+    body: JSON.stringify({ snapshot, options } satisfies DataRequest),
   });
 
-export const useTheftScore = () =>
-  useMutation({
-    mutationFn: (body: DataRequest) =>
-      apiFetch<TheftScoreResponse>('/api/theft-score', {
-        method: 'POST',
-        body: JSON.stringify(body),
-      }),
+// Theft Scoring
+export const scoreTheftRisk = (payload: TheftSnapshot) =>
+  request<TheftScoreResponse>("/api/theft-score", {
+    method: "POST",
+    body: JSON.stringify({ snapshot: payload } satisfies DataRequest),
   });
 
-export const useLogRecommendation = () =>
-  useMutation({
-    mutationFn: (body: AuditRequest) =>
-      apiFetch<{ audit_id: string }>('/api/audit/recommendations', {
-        method: 'POST',
-        body: JSON.stringify(body),
-      }),
+// Audit Log
+export const createRecommendationAudit = (auditRequest: AuditRequest) =>
+  request<AuditCreated>("/api/audit/recommendations", {
+    method: "POST",
+    body: JSON.stringify(auditRequest),
   });
 
-export const useVerifyAudit = () =>
-  useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: VerificationPayload }) =>
-      apiFetch<Record<string, unknown>>(`/api/audit/recommendations/${id}/verification`, {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      }),
+export const verifyRecommendation = (auditId: string, verification: VerificationRequest) =>
+  request<AuditRecord>(`/api/audit/recommendations/${auditId}/verification`, {
+    method: "POST",
+    body: JSON.stringify(verification),
   });
 
-export const useAuditRecord = (id?: string) =>
-  useQuery({
-    queryKey: ['audit', id],
-    queryFn: () => apiFetch<Record<string, unknown>>(`/api/audit/recommendations/${id}`),
-    enabled: Boolean(id),
-  });
+export const getRecommendationAudit = (auditId: string) =>
+  request<AuditRecord>(`/api/audit/recommendations/${auditId}`);
+
+// Static Data Loaders (from /public/data/)
+const DATA_BASE = "/data";
+
+export async function loadFeederHeatmap() {
+  const res = await fetch(`${DATA_BASE}/feeder_residual_heatmap.json`);
+  return res.json();
+}
+
+export async function loadNTLRatios() {
+  const res = await fetch(`${DATA_BASE}/ntl_ratio_by_substation.json`);
+  return res.json();
+}
+
+export async function loadFeederBalanceSummary() {
+  const res = await fetch(`${DATA_BASE}/feeder_balance_summary.json`);
+  return res.json();
+}
+
+export async function loadInspectionStrategies() {
+  const res = await fetch(`${DATA_BASE}/inspection_strategies.json`);
+  return res.json();
+}
+
+export async function loadMitigationResults() {
+  const res = await fetch(`${DATA_BASE}/mitigation_results.json`);
+  return res.json();
+}
+
+export async function loadTheftAwareMitigation() {
+  const res = await fetch(`${DATA_BASE}/theft_aware_mitigation.json`);
+  return res.json();
+}
+
+export async function loadTheftMetrics() {
+  const res = await fetch(`${DATA_BASE}/theft_metrics.json`);
+  return res.json();
+}
+
+export async function loadMitigationMetrics() {
+  const res = await fetch(`${DATA_BASE}/mitigation_metrics.json`);
+  return res.json();
+}
+
+export async function loadCascadeMLMetrics() {
+  const res = await fetch(`${DATA_BASE}/cascade_ml_metrics.json`);
+  return res.json();
+}
+
+export async function loadInspectionLeads() {
+  const res = await fetch(`${DATA_BASE}/inspection_leads.json`);
+  return res.json();
+}
+
+// Convenience Builders
+export function buildGridSnapshot(params: {
+  season: "monsoon" | "post_monsoon" | "summer";
+  lines?: number[];
+  tie_loss?: boolean;
+  theft_aware?: boolean;
+  intensity?: number;
+}): GridSnapshot {
+  return {
+    season: params.season,
+    lines: params.lines ?? [],
+    tie_loss: params.tie_loss ?? false,
+    theft_aware: params.theft_aware ?? false,
+    intensity: params.intensity ?? 3.0,
+  };
+}
+
+export function buildTheftSnapshot(params: {
+  readings: TheftSnapshot["readings"];
+  history_end: string;
+  tamper_events?: TheftSnapshot["tamper_events"];
+  feeder_inputs?: TheftSnapshot["feeder_inputs"];
+  dt_inputs?: TheftSnapshot["dt_inputs"];
+  top_k?: number;
+}): TheftSnapshot {
+  return {
+    readings: params.readings,
+    history_end: params.history_end,
+    tamper_events: params.tamper_events,
+    feeder_inputs: params.feeder_inputs,
+    dt_inputs: params.dt_inputs,
+    top_k: params.top_k ?? 20,
+  };
+}
+
+// TanStack Query Keys
+export const queryKeys = {
+  health: ["health"] as const,
+  predict: (snapshot: GridSnapshot) => ["predict", snapshot] as const,
+  screen: (snapshot: GridSnapshot, options: Record<string, unknown>) => ["screen", snapshot, options] as const,
+  mitigate: (snapshot: GridSnapshot) => ["mitigate", snapshot] as const,
+  theftScore: (snapshot: TheftSnapshot) => ["theft-score", snapshot] as const,
+  audit: (auditId: string) => ["audit", auditId] as const,
+  // Static data
+  feederHeatmap: ["data", "feeder-heatmap"] as const,
+  ntlRatios: ["data", "ntl-ratios"] as const,
+  feederBalance: ["data", "feeder-balance"] as const,
+  inspectionStrategies: ["data", "inspection-strategies"] as const,
+  mitigationResults: ["data", "mitigation-results"] as const,
+  theftAwareMitigation: ["data", "theft-aware-mitigation"] as const,
+  theftMetrics: ["data", "theft-metrics"] as const,
+  mitigationMetrics: ["data", "mitigation-metrics"] as const,
+  cascadeMLMetrics: ["data", "cascade-ml-metrics"] as const,
+  inspectionLeads: ["data", "inspection-leads"] as const,
+};

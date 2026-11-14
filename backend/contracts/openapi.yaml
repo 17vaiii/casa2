@@ -1,0 +1,323 @@
+openapi: 3.1.0
+info:
+  title: CascadeGuard API
+  description: Simulation and decision-support API. Recommendations are advisory;
+    they require operator review and simulator verification.
+  version: 0.1.0
+paths:
+  /health:
+    get:
+      summary: Health
+      operationId: health_health_get
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+                title: Response Health Health Get
+  /api/predict:
+    post:
+      summary: Predict
+      operationId: predict_api_predict_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Predict Api Predict Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/screen:
+    post:
+      summary: Screen
+      operationId: screen_api_screen_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Screen Api Screen Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/mitigate:
+    post:
+      summary: Mitigate
+      description: 'P5 verified minimal mitigation. ``snapshot`` = {season, lines:
+        [int], tie_loss: bool,
+
+        theft_aware: bool, intensity: float}; ``options.brief`` adds the cited copilot
+        brief.
+
+
+        Advisory only; every response is written to the audit log with its verification
+        result.'
+      operationId: mitigate_api_mitigate_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Mitigate Api Mitigate Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/theft-score:
+    post:
+      summary: Theft Score
+      description: 'P4 theft leads. ``snapshot`` = {readings, history_end, tamper_events?};
+        ``options.top_k``.
+
+
+        Leads are advisory and require field inspection; each response is written
+        to the audit log
+
+        (consumer IDs and a payload fingerprint only, never raw meter reads).'
+      operationId: theft_score_api_theft_score_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DataRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Theft Score Api Theft Score Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/audit/recommendations:
+    post:
+      summary: Audit Recommendation
+      operationId: audit_recommendation_api_audit_recommendations_post
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RecommendationAuditRequest'
+        required: true
+      responses:
+        '201':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+                title: Response Audit Recommendation Api Audit Recommendations Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/audit/recommendations/{audit_id}/verification:
+    post:
+      summary: Verify Recommendation
+      operationId: verify_recommendation_api_audit_recommendations__audit_id__verification_post
+      parameters:
+      - name: audit_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Audit Id
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VerificationRequest'
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Verify Recommendation Api Audit Recommendations  Audit
+                  Id  Verification Post
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/audit/recommendations/{audit_id}:
+    get:
+      summary: Read Audit Record
+      operationId: read_audit_record_api_audit_recommendations__audit_id__get
+      parameters:
+      - name: audit_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Audit Id
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: true
+                title: Response Read Audit Record Api Audit Recommendations  Audit
+                  Id  Get
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    DataRequest:
+      properties:
+        request_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Request Id
+        snapshot:
+          additionalProperties: true
+          type: object
+          title: Snapshot
+        scenario_ids:
+          items:
+            type: string
+          type: array
+          title: Scenario Ids
+        options:
+          additionalProperties: true
+          type: object
+          title: Options
+      type: object
+      title: DataRequest
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    RecommendationAuditRequest:
+      properties:
+        recommendation:
+          anyOf:
+          - additionalProperties: true
+            type: object
+          - items: {}
+            type: array
+          - type: string
+          title: Recommendation
+        data_refs:
+          items:
+            type: string
+          type: array
+          title: Data Refs
+        data_fingerprint:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Data Fingerprint
+      type: object
+      required:
+      - recommendation
+      title: RecommendationAuditRequest
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+        input:
+          title: Input
+        ctx:
+          type: object
+          title: Context
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+    VerificationRequest:
+      properties:
+        verified:
+          type: boolean
+          title: Verified
+        outcome:
+          type: string
+          title: Outcome
+        details:
+          additionalProperties: true
+          type: object
+          title: Details
+      type: object
+      required:
+      - verified
+      - outcome
+      title: VerificationRequest

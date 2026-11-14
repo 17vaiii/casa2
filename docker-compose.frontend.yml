@@ -1,0 +1,28 @@
+# docker-compose.frontend.yml
+# Override file to add frontend to existing CascadeGuard stack
+# Usage: docker compose -f docker-compose.yml -f docker-compose.frontend.yml --profile local-platform up -d frontend
+
+services:
+  frontend:
+    profiles: ["local-platform"]
+    build:
+      context: ./casa2
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:3000:3000"
+    environment:
+      - VITE_API_BASE=http://api:8000
+    depends_on:
+      - api
+    networks:
+      - default
+    # Uncomment for development with hot reload
+    # volumes:
+    #   - ./casa2/src:/app/src
+    #   - ./casa2/public:/app/public
+    # command: npm run dev -- --host 0.0.0.0
+
+networks:
+  default:
+    external: true
+    name: cascadeguard_default
