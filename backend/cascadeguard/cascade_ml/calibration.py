@@ -13,6 +13,26 @@ import numpy as np
 import torch
 import torch.nn as nn
 from scipy.optimize import minimize_scalar
+from scipy.special import expit
+
+
+@torch.no_grad()
+def mc_dropout_predict(model, batch, n_samples: int = 20) -> dict[str, torch.Tensor]:
+    """Return stochastic line probabilities and load-loss samples, with dropout only."""
+    if n_samples < 2:
+        raise ValueError("MC dropout needs at least two samples")
+    modes = {module: module.training for module in model.modules()}
+    model.eval()
+    for module in modes:
+        if isinstance(module, nn.Dropout):
+            module.train()
+    try:
+        samples = [model.predict_graph(batch) for _ in range(n_samples)]
+        return {key: torch.stack([sample[key] for sample in samples])
+                for key in ("line_probs", "load_loss_mw")}
+    finally:
+        for module, mode in modes.items():
+            module.training = mode
 
 
 def compute_ece(probs: np.ndarray, labels: np.ndarray, num_bins: int = 10) -> float:
@@ -82,7 +102,7 @@ class TemperatureScaler:
 
     def predict_proba(self, logits: np.ndarray | torch.Tensor) -> np.ndarray:
         scaled = self.scale_logits(logits)
-        return 1.0 / (1.0 + np.exp(-scaled))
+        return expit(scaled)
 
 
 class ConformalIntervalPredictor:
@@ -103,9 +123,8 @@ class ConformalIntervalPredictor:
             self.q_val = 0.0
             return 0.0
         
-        # Conformal quantile formula: ceiling((n + 1) * (1 - alpha)) / n
-        level = min(1.0, np.ceil((n + 1) * (1.0 - self.alpha)) / n)
-        self.q_val = float(np.quantile(residuals, level, method="higher"))
+        rank = min(n, int(np.ceil((n + 1) * (1.0 - self.alpha))))
+        self.q_val = float(np.partition(residuals, rank - 1)[rank - 1])
         return self.q_val
 
     def predict_interval(self, y_pred: float | np.ndarray) -> tuple[np.ndarray, np.ndarray]:

@@ -16,7 +16,7 @@ import type {
   HealthResponse,
 } from "./types";
 
-const API_BASE = import.meta.env.VITE_API_BASE || "http://localhost:8000";
+const API_BASE = (import.meta.env.VITE_API_BASE || "").replace(/\/$/, "");
 
 class APIError extends Error {
   constructor(
@@ -39,7 +39,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
 
   if (!res.ok) {
     const error = await res.json().catch(() => ({ detail: res.statusText }));
-    throw new APIError(res.status, error.detail || "Request failed");
+    throw new APIError(res.status, error.detail || `Request failed (HTTP ${res.status})`);
   }
 
   return res.json();
@@ -51,15 +51,15 @@ export { APIError };
 export const health = () => request<HealthResponse>("/health");
 
 // Cascade Prediction
-export const predictCascade = (snapshot: GridSnapshot, options?: Record<string, unknown>) =>
+export const predictCascade = (snapshot: Record<string, unknown>) =>
   request<PredictResponse>("/api/predict", {
     method: "POST",
-    body: JSON.stringify({ snapshot, options } satisfies DataRequest),
+    body: JSON.stringify({ snapshot } satisfies DataRequest),
   });
 
 export const screenContingencies = (
-  snapshot: GridSnapshot,
-  options: { candidate_trips?: number[][]; top_k?: number } = {}
+  snapshot: Record<string, unknown>,
+  options: { candidate_trips?: number[][]; top_k?: number; k?: number; max_candidates?: number } = {}
 ) =>
   request<ScreenResponse>("/api/screen", {
     method: "POST",

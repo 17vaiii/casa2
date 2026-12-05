@@ -83,17 +83,20 @@ export interface PredictResponse {
 }
 
 export interface ScreenResponse {
-  ranked: Array<{
-    contingency: number[];
-    cascade_size: number;
-    load_lost_mw: number;
+  top_contingencies: Array<{
+    trips: number[];
+    risk_score: number;
+    predicted_cascade_size: number;
+    predicted_load_loss_mw: number;
     has_cascade_prob: number;
   }>;
-  screened: number;
-  top_k: number;
+  total_screened: number;
+  elapsed_seconds: number;
+  throughput_per_sec: number;
 }
 
 export interface MitigateResponse {
+  retrieved_case_ids: string[];
   season: "monsoon" | "post_monsoon" | "summer";
   event: {
     lines: number[];
@@ -115,6 +118,7 @@ export interface MitigateResponse {
       loading_pct?: number;
     }>;
     critical_lines: Array<{
+      line: number;
       name: string;
       loading_pct: number;
     }>;
@@ -220,7 +224,8 @@ export interface FeederBalanceRow {
   node_id: string;
   z: number;
   change_pct: number;
-  recent_pct: number;
+  recent_pct?: number;
+  substation?: string;
   flagged: boolean;
 }
 

@@ -251,18 +251,20 @@ def generate_cascade_dataset(
         except ImportError as exc:
             raise RuntimeError("Ray backend selected; install the 'ray' optional dependency") from exc
         started_here = not ray.is_initialized()
-        simulator_root = str(Path(__file__).resolve().parents[5])
-        runtime_env = {"working_dir": simulator_root,
-                       "env_vars": {"PYTHONPATH": "src"}}
         if started_here:
+            backend_root = Path(__file__).resolve().parents[4]
+            runtime_env = {
+                "working_dir": str(backend_root),
+                "excludes": ["/.venv/", "/data/", "/experiments/", "/**/__pycache__/"],
+            }
             ray.init(address=ray_address or None,
                      num_cpus=max(1, n_jobs) if not ray_address else None,
                      runtime_env=runtime_env,
                      ignore_reinit_error=True,
                      include_dashboard=False, log_to_driver=False)
-        remote_worker = ray.remote(runtime_env=runtime_env)(_run_contingency)
-        refs = [remote_worker.remote(w) for w in work]
         try:
+            remote_worker = ray.remote(_run_contingency)
+            refs = [remote_worker.remote(w) for w in work]
             results = ray.get(refs)
             rows = [r for r in results if r is not None]
         finally:

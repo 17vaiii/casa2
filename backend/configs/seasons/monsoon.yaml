@@ -1,4 +1,6 @@
-# OWNER: P1 | STATUS: ACTIVE
+# OWNER: P1 | STATUS: FROZEN
+preset_version: "1.0.0"
+frozen_at: "2026-12-05"
 name: monsoon
 months: [6, 7, 8, 9, 10]
 description: "High inflow from Western Ghats, reservoir filling, maximum hydro available"

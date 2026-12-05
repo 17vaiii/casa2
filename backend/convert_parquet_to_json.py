@@ -1,63 +1,50 @@
-#!/usr/bin/env python
-"""
-Convert parquet files to JSON for frontend static data consumption.
-Run from casa2/backend/ directory.
-"""
+"""Export backend research artifacts used by the React fallback views."""
 
-import json
 from pathlib import Path
+import shutil
+
 import pandas as pd
 
-SRC = Path("data/processed")
-DST = Path("../../public/data")
+BACKEND = Path(__file__).resolve().parent
+SRC = BACKEND / "data/processed"
+DST = BACKEND.parent / "public/data"
 
-DST.mkdir(parents=True, exist_ok=True)
+PARQUET = {
+    "mitigation/mitigation_results": "mitigation_results",
+    "mitigation/theft_aware_mitigation": "theft_aware_mitigation",
+    "mitigation/warm_start": "warm_start",
+    "theft/feeder_residual_heatmap": "feeder_residual_heatmap",
+    "theft/ntl_ratio_by_substation": "ntl_ratio_by_substation",
+    "theft/feeder_balance_summary": "feeder_balance_summary",
+    "theft/inspection_strategies": "inspection_strategies",
+    "theft/corridor_section_losses": "corridor_section_losses",
+    "theft/dt_balance_summary": "dt_balance_summary",
+    "theft/t8_ht_tapping_cases": "t8_ht_tapping_cases",
+    "overlay_scenarios": "overlay_scenarios",
+}
 
-conversions = [
-    # (source_subpath, destination_filename, orient)
-    ("mitigation/mitigation_results.parquet", "mitigation_results.json", "records"),
-    ("mitigation/theft_aware_mitigation.parquet", "theft_aware_mitigation.json", "records"),
-    ("mitigation/warm_start.parquet", "mitigation_metrics.json", "records"),
-    ("theft/feeder_residual_heatmap.parquet", "feeder_residual_heatmap.json", "records"),
-    ("theft/ntl_ratio_by_substation.parquet", "ntl_ratio_by_substation.json", "records"),
-    ("theft/feeder_balance_summary.parquet", "feeder_balance_summary.json", "records"),
-    ("theft/inspection_strategies.parquet", "inspection_strategies.json", "records"),
-    ("theft/inspection_leads.json", "inspection_leads.json", "records"),  # already JSON
-    ("theft/corridor_section_losses.parquet", "corridor_section_losses.json", "records"),
-    ("theft/dt_balance_summary.parquet", "dt_balance_summary.json", "records"),
-]
+JSON_FILES = {
+    "processed/theft/inspection_leads": "inspection_leads",
+    "models/cascade_ml_metrics": "cascade_ml_metrics",
+    "models/mitigation/mitigation_metrics": "mitigation_metrics",
+    "models/theft/theft_metrics": "theft_metrics",
+    "processed/generalisation_ablation": "generalisation_ablation",
+    "processed/screening_nk_verified": "screening_nk_verified",
+    "processed/explanation_case": "explanation_case",
+    "processed/vulnerability_report": "vulnerability_report",
+}
 
-for src_rel, dst_name, orient in conversions:
-    src = SRC / src_rel
-    dst = DST / dst_name
 
-    if not src.exists():
-        print(f"⚠️  Missing: {src}")
-        continue
+def main() -> None:
+    DST.mkdir(parents=True, exist_ok=True)
+    for source, destination in PARQUET.items():
+        frame = pd.read_parquet(SRC / f"{source}.parquet")
+        frame.to_json(DST / f"{destination}.json", orient="records", date_format="iso", indent=2)
+        print(f"Exported {destination} ({len(frame)} rows)")
+    for source, destination in JSON_FILES.items():
+        shutil.copyfile(BACKEND / "data" / f"{source}.json", DST / f"{destination}.json")
+        print(f"Synced {destination}")
 
-    if src.suffix == ".json":
-        # Just copy JSON files
-        import shutil
-        shutil.copy2(src, dst)
-        print(f"✓ Copied JSON: {src.name} → {dst}")
-    else:
-        df = pd.read_parquet(src)
-        # Convert numpy types to native Python types
-        df = df.applymap(lambda x: x.item() if hasattr(x, 'item') else x)
-        # Handle datetime columns
-        for col in df.columns:
-            if pd.api.types.is_datetime64_any_dtype(df[col]):
-                df[col] = df[col].dt.strftime('%Y-%m-%dT%H:%M:%SZ')
-        df.to_json(dst, orient=orient, indent=2)
-        print(f"✓ Converted: {src.name} → {dst} ({len(df)} rows)")
 
-# Also copy cascade_ml_metrics.json
-src = Path("data/models/cascade_ml_metrics.json")
-dst = DST / "cascade_ml_metrics.json"
-if src.exists():
-    import shutil
-    shutil.copy2(src, dst)
-    print(f"✓ Copied: {src} → {dst}")
-
-print("\n✅ Conversion complete!")
-print(f"Output directory: {DST.resolve()}")
+if __name__ == "__main__":
+    main()

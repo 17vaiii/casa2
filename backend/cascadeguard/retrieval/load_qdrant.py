@@ -1,30 +1,50 @@
 # OWNER: P5 | NEEDS: P2,P4 | STATUS: ACTIVE
-"""Load the cascade and theft case bases into Qdrant and check that retrieval works (R8, T10, P4).
+"""Populate Qdrant with cascade cases, theft cases, and copilot passages.
 
-Start Qdrant first (``docker compose --profile local-platform up qdrant`` or any Qdrant 1.12), then:
+Start Qdrant from the repo root with ``docker compose up -d qdrant``, then from backend:
 
-    PYTHONPATH=src python -m cascadeguard.retrieval.load_qdrant --url http://localhost:6333
-
-Writes ``cascade_cases`` and ``theft_cases`` and prints a search check for each collection.
+    python -m cascadeguard.retrieval.load_qdrant --url http://localhost:6333
 """
 
 from __future__ import annotations
 
 import argparse
 import pickle
+from pathlib import Path
 from typing import Any
 
 import joblib
-import numpy as np
+from sklearn.feature_extraction.text import HashingVectorizer
 
-from cascadeguard.mitigation import REPO_ROOT
+from cascadeguard.copilot.retriever import load_corpus
+
+MODEL_DIR = Path(__file__).resolve().parents[2] / "data" / "models"
+
+
+def load_documents(store: Any) -> dict[str, int]:
+    """Index heading-delimited passages with deterministic fixed-size vectors."""
+    passages = load_corpus()
+    if not passages:
+        raise ValueError("The copilot corpus contains no passages")
+    payloads = [passage.as_dict() for passage in passages]
+    ids = [f"{p.doc_id}:{p.section}:{index}" for index, p in enumerate(passages)]
+    encoder = HashingVectorizer(n_features=store.vector_size, ngram_range=(1, 2))
+    vectors = encoder.transform(
+        [f"{p.title} {p.section} {' '.join(p.tags)} {p.text}" for p in passages]
+    ).toarray().tolist()
+    store.upsert("documents", ids, vectors, payloads)
+    hits = 0
+    for external_id, vector in zip(ids, vectors):
+        top = store.search("documents", vector, limit=1)
+        hits += bool(top) and top[0]["id"] == external_id
+    return {"points": len(ids), "self_hit_checks": len(ids), "self_hits": hits}
 
 
 def load_all(store: Any) -> dict[str, Any]:
-    """Upsert both case bases; returns counts and whether a known case finds itself first."""
+    """Upsert the case bases and documents, then report retrieval checks."""
     store.ensure_collections()
     report: dict[str, Any] = {}
-    lib_path = REPO_ROOT / "data" / "models" / "mitigation" / "cascade_case_library.pkl"
+    lib_path = MODEL_DIR / "mitigation" / "cascade_case_library.pkl"
     if lib_path.exists():
         with open(lib_path, "rb") as fh:
             lib = pickle.load(fh)
@@ -34,7 +54,7 @@ def load_all(store: Any) -> dict[str, Any]:
             top = lib.query_qdrant(store, lib.vectors[i], 1)
             hits += bool(top) and top[0]["payload"]["external_id"] == lib.cases[i]["case_id"]
         report["cascade_cases"] = {"points": n, "self_hit_checks": len(range(0, n, max(1, n // 20))), "self_hits": int(hits)}
-    bundle_path = REPO_ROOT / "data" / "models" / "theft" / "theft_bundle.joblib"
+    bundle_path = MODEL_DIR / "theft" / "theft_bundle.joblib"
     if bundle_path.exists():
         base = joblib.load(bundle_path)["case_base"]
         base.vector_size = int(getattr(store, "vector_size", 128))
@@ -47,6 +67,7 @@ def load_all(store: Any) -> dict[str, Any]:
             top = store.search("theft_cases", vecs[i].tolist(), limit=1)
             hits += bool(top) and top[0]["payload"]["external_id"] == ids[i]
         report["theft_cases"] = {"points": n, "self_hit_checks": len(checks), "self_hits": int(hits)}
+    report["documents"] = load_documents(store)
     return report
 
 

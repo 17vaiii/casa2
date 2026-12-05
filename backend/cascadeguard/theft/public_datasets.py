@@ -1,7 +1,7 @@
 # OWNER: P4 | STATUS: ACTIVE
 """P4-1: loaders for public benchmark datasets (optional, used when the files are present).
 
-Chosen benchmarks (see ``docs/p4/p4.md`` §7 for the literature scan):
+Chosen benchmarks (see ``docs/p4/p4.md`` for the literature scan):
 
 * **SGCC electricity-theft dataset** (State Grid Corporation of China; 42,372 consumers, daily
   kWh 2014-01-01 .. 2016-10-31, binary ``FLAG``). Widely used since Zheng et al., 2018. Used

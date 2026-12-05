@@ -1,0 +1,56 @@
+{
+  "dataset_version": "1.0.0",
+  "frozen_at": "2026-12-05",
+  "seed": 42,
+  "file": "data/processed/cascade_dataset.parquet",
+  "sha256": "673c5a77950dde93c0d47eba2bcdbf20bfd069c3820defa5eb623c170876bade",
+  "schema": "contracts/scenario_record.schema.json",
+  "schema_validated_rows": 456,
+  "topology_version": "corridor_v0.1.0",
+  "season_preset_version": "1.0.0",
+  "seasons": [
+    "monsoon",
+    "post_monsoon",
+    "summer"
+  ],
+  "load_scales": [
+    1.0,
+    1.4
+  ],
+  "contingency_k_values": [
+    1
+  ],
+  "generator_params": {
+    "seasons": [
+      "monsoon",
+      "post_monsoon",
+      "summer"
+    ],
+    "k_max": 1,
+    "load_scales": [
+      1.0,
+      1.4
+    ],
+    "seed": 42
+  },
+  "reproduce_command": "backend\\.venv\\Scripts\\python.exe -m cascadeguard.data.scenario_generator --output data/processed/cascade_dataset.parquet --seasons monsoon post_monsoon summer --k-max 1 --load-scales 1.0 1.4 --seed 42 --backend joblib --workers 4",
+  "row_count": 456,
+  "column_count": 166,
+  "outcomes_summary": {
+    "converged_count": 404,
+    "converged_rate": 0.886,
+    "blackout_count": 52,
+    "bengaluru_blackout_count": 208,
+    "load_shed_gt_0_count": 208,
+    "max_load_shed_pct": 100.0,
+    "cascade_depth_counts": {
+      "2": 244,
+      "1": 212
+    }
+  },
+  "split_counts": {
+    "train": 319,
+    "calibration": 68,
+    "test": 69
+  }
+}

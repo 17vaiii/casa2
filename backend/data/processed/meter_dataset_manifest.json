@@ -1,0 +1,44 @@
+{
+  "dataset_version": "1.0.0",
+  "frozen_at": "2026-12-05",
+  "seed": 42,
+  "file": "data/processed/meter_readings.parquet",
+  "sha256": "833dc7496172c1a59a0d3a60c4e7d9e8689cd7796f601433e5ad1a788c23002e",
+  "schema": "contracts/meter_data.schema.json",
+  "rules_config": "configs/theft/theft_injection.yaml",
+  "generator_params": {
+    "consumers": 250,
+    "days": 60,
+    "interval_minutes": 60,
+    "theft_fraction": 0.25,
+    "lookalike_fraction": 0.25,
+    "seed": 42
+  },
+  "reproduce_command": "backend\\.venv\\Scripts\\python.exe -m cascadeguard.data.meter_generator --output data/processed/meter_readings.parquet --consumers 250 --days 60 --interval-minutes 60 --theft-fraction 0.25 --lookalike-fraction 0.25 --seed 42",
+  "public_dataset_sources": [
+    "SGCC Electricity Theft Dataset (State Grid Corporation of China, 42,372 consumers)",
+    "Irish CER / ISSDA Smart Metering Trial (30-min residential and SME)",
+    "London Low Carbon London Smart Meter Dataset (half-hourly)"
+  ],
+  "row_count": 360000,
+  "consumer_count": 250,
+  "theft_type_consumers": {
+    "hooking": 12,
+    "meter_bypass": 13,
+    "meter_stop": 13,
+    "night_tapping": 12,
+    "none": 188,
+    "temporary_tampering": 12
+  },
+  "lookalike_type_consumers": {
+    "holiday_absence": 22,
+    "none": 203,
+    "rooftop_solar": 25
+  },
+  "split_consumers": {
+    "test": 38,
+    "train": 175,
+    "validation": 37
+  },
+  "calibration_split_alias": "validation"
+}

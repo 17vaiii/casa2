@@ -20,6 +20,10 @@ def detect_islands(net: pp.pandapowerNet) -> list[set[int]]:
             v = int(net.line.at[idx, "to_bus"])
             g.add_edge(u, v)
 
+    # IEEE benchmark grids include transformers between voltage levels.
+    for transformer in net.trafo.loc[net.trafo.in_service].itertuples():
+        g.add_edge(int(transformer.hv_bus), int(transformer.lv_bus))
+
     return [set(c) for c in nx.connected_components(g)]
 
 

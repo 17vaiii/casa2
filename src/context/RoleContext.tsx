@@ -13,7 +13,8 @@ const RoleContext = createContext<RoleContextValue | undefined>(undefined);
 export function RoleProvider({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<UserRole>(() => {
     if (typeof window !== "undefined") {
-      return (localStorage.getItem("cascadeguard-role") as UserRole) || "Operator";
+      const saved = localStorage.getItem("cascadeguard-role");
+      if (saved === "Operator" || saved === "Planner" || saved === "Loss Analyst") return saved;
     }
     return "Operator";
   });

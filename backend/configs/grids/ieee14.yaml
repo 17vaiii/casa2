@@ -1,1 +1,23 @@
-# OWNER: P1 | STATUS: ACTIVE
+# OWNER: P1 | STATUS: FROZEN
+topology_version: "ieee14_v1.0.0"
+grid_id: "ieee14"
+frozen_at: "2026-12-05"
+split_role: "train_eval"
+held_out: false
+source: "pandapower.networks.case14"
+description: "IEEE 14-bus benchmark transmission network used alongside Sharavathi corridor."
+voltage_limits_pu:
+  min: 0.90
+  max: 1.10
+base_case_summary:
+  bus_count: 14
+  line_count: 15
+  gen_count: 5
+  load_count: 11
+  total_load_mw: 259.0
+  observed_v_min_pu: 1.01
+  observed_v_max_pu: 1.09
+  observed_max_line_loading_pct: 1.51
+labels:
+  source: "ieee_standard"
+  cascade_loading_threshold_pct: 100.0

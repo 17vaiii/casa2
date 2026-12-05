@@ -1,0 +1,30 @@
+{
+  "note": "Both measurements are local until ray_address targets an external cluster. The sequential and Ray workloads use identical scenario settings.",
+  "ray": {
+    "backend": "ray",
+    "elapsed_seconds": 68.73,
+    "execution_scope": "local",
+    "output": "data\\processed\\throughput\\cascade_ray.parquet",
+    "scenarios_attempted": 228,
+    "scenarios_per_hour": 11942.37,
+    "scenarios_written": 228
+  },
+  "ray_speedup_vs_single_machine": 1.737,
+  "seed": 42,
+  "settings": {
+    "k_max": 1,
+    "load_scales": null,
+    "ray_address": null,
+    "seasons": null,
+    "workers": 4
+  },
+  "single_machine": {
+    "backend": "sequential",
+    "elapsed_seconds": 119.393,
+    "execution_scope": "local",
+    "output": "data\\processed\\throughput\\cascade_single_machine.parquet",
+    "scenarios_attempted": 228,
+    "scenarios_per_hour": 6874.78,
+    "scenarios_written": 228
+  }
+}

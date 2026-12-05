@@ -72,7 +72,7 @@ def corridor_state(season: str, hidden: list[dict[str, Any]] | None = None,
         pp.create_load(net, bus=bus, p_mw=mw, q_mvar=q, name=f"HIDDEN_{item['bus_id']}")
         bus_loads[bus] = bus_loads.get(bus, 0.0) + mw
     # Keep cascade-engine metadata consistent with the loads actually present (P1's
-    # apply_season leaves total_load_mw at the unscaled value; see docs/p4/p4.md §5).
+    # apply_season leaves total_load_mw at the unscaled value; see the hidden-load note in docs/p4/p4.md).
     net["bus_loads_mw"] = bus_loads
     net["total_load_mw"] = float(net.load.p_mw.sum())
     if run_powerflow:
@@ -120,7 +120,7 @@ def _load_gnn(path: str) -> tuple[Any, float, float] | None:
     import torch
     from cascadeguard.cascade_ml.gnn import CascadeGNN
     ckpt = torch.load(ckpt_path, map_location="cpu", weights_only=True)
-    model = CascadeGNN()
+    model = CascadeGNN(**ckpt.get("model_config", {}))
     model.load_state_dict(ckpt.get("model_state", ckpt))
     model.eval()
     return model, float(ckpt.get("temperature", 1.0)), float(ckpt.get("conformal_q", 0.0))

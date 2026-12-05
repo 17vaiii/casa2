@@ -1,0 +1,170 @@
+{
+  "provenance": {
+    "dataset_path": "data\\processed\\multi_topology_scenarios.parquet",
+    "dataset_sha256": "d515820dea1f2116aeb78523c4752685ffefc673312a9c26288a2e95c6bab49b",
+    "seed": 42,
+    "config": {
+      "model": {
+        "hidden_dim": 64,
+        "num_layers": 3,
+        "embedding_dim": 128,
+        "dropout": 0.15
+      },
+      "training": {
+        "epochs": 25,
+        "batch_size": 32,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "line_positive_weight": 3.0,
+        "loss_weights": {
+          "line": 5.0,
+          "size": 0.1,
+          "load": 1.0,
+          "cascade": 2.0
+        },
+        "seed": 42,
+        "cpu_threads": 2
+      },
+      "calibration": {
+        "alpha": 0.1,
+        "mc_samples": 20
+      }
+    },
+    "train_grids": [
+      "ieee14",
+      "ieee39",
+      "synthetic_0",
+      "synthetic_1",
+      "synthetic_2"
+    ],
+    "includes_synthetic": true
+  },
+  "gnn_metrics": {
+    "line_failure_f1": 0.9894736842105263,
+    "cascade_f1": 0.0,
+    "cascade_roc_auc": null,
+    "cascade_size_mae": 0.909203290939331,
+    "load_loss_mae_mw": 61.62393569946289,
+    "uncalibrated_ece": 0.00045946381336047426,
+    "calibrated_ece": 0.0003769441950874758,
+    "temperature_T": 0.0981205651799159,
+    "conformal_quantile_mw": 6764.357757568359,
+    "conformal_target_coverage": 0.9,
+    "conformal_empirical_coverage": 1.0,
+    "conformal_mean_width_mw": 6809.9787262810605,
+    "mc_dropout_ece": 0.0004812049631388985,
+    "mc_dropout_interval_coverage": 0.5,
+    "mc_dropout_mean_width_mw": 13.980864524841309,
+    "mc_dropout_samples": 20
+  },
+  "baseline_metrics": {
+    "random_forest": {
+      "accuracy": 1.0,
+      "f1": 0.0,
+      "roc_auc": null,
+      "load_loss_mae": 1381.811732649476
+    },
+    "logistic_regression": {
+      "accuracy": 1.0,
+      "f1": 0.0,
+      "roc_auc": null,
+      "load_loss_mae": 12100.087890625
+    },
+    "gradient_boosting": {
+      "accuracy": 1.0,
+      "f1": 0.0,
+      "roc_auc": null,
+      "load_loss_mae": 1962.527800438627,
+      "cascade_size_mae": 0.00394701948022258
+    }
+  },
+  "train_samples": 360,
+  "val_samples": 180,
+  "test_samples": 216,
+  "held_out": {
+    "corridor_v0": {
+      "samples": 108,
+      "gnn_metrics": {
+        "line_failure_f1": 1.0,
+        "cascade_f1": 0.0,
+        "cascade_roc_auc": null,
+        "cascade_size_mae": 0.545102059841156,
+        "load_loss_mae_mw": 0.0,
+        "uncalibrated_ece": 0.00010095347974320727,
+        "calibrated_ece": 3.758426702012851e-27,
+        "temperature_T": 0.0981205651799159,
+        "conformal_quantile_mw": 6764.357757568359,
+        "conformal_target_coverage": 0.9,
+        "conformal_empirical_coverage": 1.0,
+        "conformal_mean_width_mw": 6764.357757568359,
+        "mc_dropout_ece": 0.00017914463119507814,
+        "mc_dropout_interval_coverage": 1.0,
+        "mc_dropout_mean_width_mw": 0.0,
+        "mc_dropout_samples": 20
+      },
+      "baseline_metrics": {
+        "random_forest": {
+          "accuracy": 1.0,
+          "f1": 0.0,
+          "roc_auc": null,
+          "load_loss_mae": 2.711887864457525
+        },
+        "logistic_regression": {
+          "accuracy": 1.0,
+          "f1": 0.0,
+          "roc_auc": null,
+          "load_loss_mae": 169.88180541992188
+        },
+        "gradient_boosting": {
+          "accuracy": 1.0,
+          "f1": 0.0,
+          "roc_auc": null,
+          "load_loss_mae": 9.894452284314726,
+          "cascade_size_mae": 0.003947019480222617
+        }
+      }
+    },
+    "ieee118": {
+      "samples": 108,
+      "gnn_metrics": {
+        "line_failure_f1": 0.9787234042553191,
+        "cascade_f1": 0.0,
+        "cascade_roc_auc": null,
+        "cascade_size_mae": 1.2733044624328613,
+        "load_loss_mae_mw": 123.24787139892578,
+        "uncalibrated_ece": 0.000687300745656806,
+        "calibrated_ece": 0.0005425385911702365,
+        "temperature_T": 0.0981205651799159,
+        "conformal_quantile_mw": 6764.357757568359,
+        "conformal_target_coverage": 0.9,
+        "conformal_empirical_coverage": 1.0,
+        "conformal_mean_width_mw": 6855.599694993761,
+        "mc_dropout_ece": 0.0007272398993939167,
+        "mc_dropout_interval_coverage": 0.0,
+        "mc_dropout_mean_width_mw": 26.67296600341797,
+        "mc_dropout_samples": 20
+      },
+      "baseline_metrics": {
+        "random_forest": {
+          "accuracy": 1.0,
+          "f1": 0.0,
+          "roc_auc": null,
+          "load_loss_mae": 2760.911577434494
+        },
+        "logistic_regression": {
+          "accuracy": 1.0,
+          "f1": 0.0,
+          "roc_auc": null,
+          "load_loss_mae": 24030.291015625
+        },
+        "gradient_boosting": {
+          "accuracy": 1.0,
+          "f1": 0.0,
+          "roc_auc": null,
+          "load_loss_mae": 3915.1611485929398,
+          "cascade_size_mae": 0.003947019480222543
+        }
+      }
+    }
+  }
+}

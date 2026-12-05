@@ -1,4 +1,6 @@
-# OWNER: P1 | STATUS: ACTIVE
+# OWNER: P1 | STATUS: FROZEN
+preset_version: "1.0.0"
+frozen_at: "2026-12-05"
 name: summer
 months: [3, 4, 5]
 description: "Low reservoir, restricted hydro, peak Bengaluru demand"

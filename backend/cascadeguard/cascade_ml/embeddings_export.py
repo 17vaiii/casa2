@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import argparse
 from pathlib import Path
-from typing import Any
 import pandas as pd
 import torch
 from tqdm import tqdm
@@ -32,10 +31,9 @@ def export_scenario_embeddings(
         df = df.head(limit)
 
     device = "cpu"
-    model = CascadeGNN().to(device)
-    if Path(model_path).exists():
-        checkpoint = torch.load(model_path, map_location=device, weights_only=True)
-        model.load_state_dict(checkpoint.get("model_state", checkpoint))
+    checkpoint = torch.load(model_path, map_location=device, weights_only=True)
+    model = CascadeGNN(**checkpoint.get("model_config", {})).to(device)
+    model.load_state_dict(checkpoint.get("model_state", checkpoint))
     model.eval()
 
     embeddings = []

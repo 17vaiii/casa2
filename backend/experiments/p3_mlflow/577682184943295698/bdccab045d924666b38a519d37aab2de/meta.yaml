@@ -1,0 +1,14 @@
+artifact_uri: file:///C:/Users/vaibh/Downloads/projects-ong/MAIN_EL/casa2/backend/experiments/p3_mlflow/577682184943295698/bdccab045d924666b38a519d37aab2de/artifacts
+end_time: 1796472693435
+entry_point_name: ''
+experiment_id: '577682184943295698'
+lifecycle_stage: active
+run_id: bdccab045d924666b38a519d37aab2de
+run_name: A-with-synthetic
+source_name: ''
+source_type: 4
+source_version: ''
+start_time: 1796472693119
+status: 3
+tags: []
+user_id: vaibh

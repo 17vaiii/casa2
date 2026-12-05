@@ -1,13 +1,20 @@
 // src/App.tsx
+import { lazy, Suspense } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RoleProvider } from "@context";
-import { PageLayout } from "@components/layout";
+import { PageLayout } from "@components/Layout";
 import { SimulationControlCenter } from "@pages/SimulationControlCenter";
-import { ManagerDashboard } from "@pages/ManagerDashboard";
-import { LossTheftAnalytics } from "@pages/LossTheftAnalytics";
-import { ResultsBenchmarks } from "@pages/ResultsBenchmarks";
-import "@styles/globals.css";
+
+const ManagerDashboard = lazy(() =>
+  import("@pages/ManagerDashboard").then(({ ManagerDashboard }) => ({ default: ManagerDashboard }))
+);
+const LossTheftAnalytics = lazy(() =>
+  import("@pages/LossTheftAnalytics").then(({ LossTheftAnalytics }) => ({ default: LossTheftAnalytics }))
+);
+const ResultsBenchmarks = lazy(() =>
+  import("@pages/ResultsBenchmarks").then(({ ResultsBenchmarks }) => ({ default: ResultsBenchmarks }))
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -28,6 +35,7 @@ function AppRoutes() {
         <Route path="manage" element={<ManagerDashboard />} />
         <Route path="loss-theft" element={<LossTheftAnalytics />} />
         <Route path="results" element={<ResultsBenchmarks />} />
+        <Route path="*" element={<Navigate to="/simulate" replace />} />
       </Route>
     </Routes>
   );
@@ -38,7 +46,15 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
         <RoleProvider>
-          <AppRoutes />
+          <Suspense
+            fallback={
+              <p role="status" className="p-6 font-mono text-mono-sm text-dark-on-surface-variant">
+                Loading CascadeGuard workbench…
+              </p>
+            }
+          >
+            <AppRoutes />
+          </Suspense>
         </RoleProvider>
       </BrowserRouter>
     </QueryClientProvider>

@@ -14,6 +14,7 @@ import time
 from typing import Any
 
 from cascadeguard.mitigation import ADVISORY
+from cascadeguard.mitigation.baselines import greedy
 from cascadeguard.mitigation.network import Actions, Event, OperatingState, evaluate_outcome
 from cascadeguard.mitigation.verifier import optimise
 from cascadeguard.retrieval.case_library import CascadeCaseLibrary
@@ -53,7 +54,19 @@ def warm_mitigate(state: OperatingState, event: Event, library: CascadeCaseLibra
     best = next((m for m in matches if m["verified"]), None)
     warm = _adapt(best["actions"], state, event) if best else None
     rec = optimise(state, event, warm=warm)        # re-linearise starting from the precedent's actions
-    stage = "precedent_warm_optimizer" if rec["verified"] else "precedent_unverified"
+    if rec["verified"]:
+        stage = "precedent_warm_optimizer"
+    else:
+        g = greedy(state, event)
+        sims += 1
+        if g["verified"]:
+            rec, stage = g, "fallback_greedy"
+        else:
+            stage, rec = min(
+                [("precedent_warm_optimizer", rec), ("fallback_greedy", g), ("no_action", before)],
+                key=lambda c: c[1]["total_lost_mw"],
+            )
+            stage = f"unverified_{stage}"
     return {"stage": stage, "recommendation": rec, "before": before, "matches": matches,
             "precedent": best["case_id"] if best else None, "time_s": time.perf_counter() - t0,
             "simulations": sims + rec.get("iterations", 0), "n_power_flows": rec.get("n_power_flows", 0),

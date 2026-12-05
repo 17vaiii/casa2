@@ -14,7 +14,7 @@ from typing import Any
 
 import pandas as pd
 
-from cascadeguard.mitigation import REPO_ROOT
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 THEFT_DIR = REPO_ROOT / "data" / "processed" / "theft"
 THEFT_METRICS = REPO_ROOT / "data" / "models" / "theft" / "theft_metrics.json"

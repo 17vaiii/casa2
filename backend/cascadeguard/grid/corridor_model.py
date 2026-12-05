@@ -18,7 +18,7 @@ import pandapower as pp
 def load_corridor_config(config_path: str | Path | None = None) -> dict[str, Any]:
     """Load corridor configuration dictionary."""
     if config_path is None:
-        config_path = Path(__file__).resolve().parents[3] / "configs" / "grids" / "corridor_v0.yaml"
+        config_path = Path(__file__).resolve().parents[2] / "configs" / "grids" / "corridor_v0.yaml"
     else:
         config_path = Path(config_path)
 

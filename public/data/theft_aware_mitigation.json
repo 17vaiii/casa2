@@ -1,10 +1,222 @@
 [
-  {"event": "S10-A + NTL Lv3 (Monsoon)", "scada_verified": false, "aware_verified": true},
-  {"event": "S28-A + NTL Lv4 (Summer)", "scada_verified": false, "aware_verified": true},
-  {"event": "Tie Loss + NTL Lv3 (Summer)", "scada_verified": false, "aware_verified": true},
-  {"event": "S33-B + NTL Lv2 (Post-Monsoon)", "scada_verified": true, "aware_verified": true},
-  {"event": "S22-A + NTL Lv4 (Summer)", "scada_verified": false, "aware_verified": true},
-  {"event": "S35-A + NTL Lv3 (Post-Monsoon)", "scada_verified": false, "aware_verified": true},
-  {"event": "S19-B + NTL Lv2 (Monsoon)", "scada_verified": true, "aware_verified": true},
-  {"event": "S30-A+B + NTL Lv5 (Summer)", "scada_verified": false, "aware_verified": false}
+  {
+    "event":"N-1 [0]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [1]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [2]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [3]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [4]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [5]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [6]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [7]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [8]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [9]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [10]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [11]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [12]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [13]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [14]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [15]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [16]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [17]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [18]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [19]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [20]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  },
+  {
+    "event":"N-1 [21]",
+    "truth_before_lost_pct":100.0014757353,
+    "scada_stage":"no_action_needed",
+    "scada_verified_on_truth":false,
+    "scada_lost_pct_on_truth":100.0014757353,
+    "aware_stage":"optimizer",
+    "aware_verified_on_truth":true,
+    "aware_lost_pct_on_truth":0.0
+  }
 ]

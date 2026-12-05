@@ -1,0 +1,491 @@
+{
+  "run_a_with_synthetic": {
+    "provenance": {
+      "dataset_path": "data\\processed\\multi_topology_scenarios.parquet",
+      "dataset_sha256": "5a8048afed51f81733d2327a2ebf6be3260e52a8d52f9086c15165be197ac86d",
+      "seed": 42,
+      "config": {
+        "model": {
+          "hidden_dim": 64,
+          "num_layers": 3,
+          "embedding_dim": 128,
+          "dropout": 0.15
+        },
+        "training": {
+          "epochs": 25,
+          "batch_size": 32,
+          "learning_rate": 0.001,
+          "weight_decay": 0.0001,
+          "line_positive_weight": 3.0,
+          "loss_weights": {
+            "line": 5.0,
+            "size": 0.1,
+            "load": 1.0,
+            "cascade": 2.0
+          },
+          "seed": 42,
+          "cpu_threads": 2
+        },
+        "calibration": {
+          "alpha": 0.1,
+          "mc_samples": 20
+        }
+      },
+      "train_grids": [
+        "ieee14",
+        "ieee39",
+        "synthetic_0",
+        "synthetic_1",
+        "synthetic_2"
+      ],
+      "includes_synthetic": true,
+      "test_scenario_sha256": "61309c749f24da1d23c221444a7c92850bdbbcfce91707cb8f498ad6cdca82ae",
+      "test_rating_policies": {
+        "intact_current_plus_25_percent_cap": 144,
+        "native": 72
+      }
+    },
+    "gnn_metrics": {
+      "line_failure_f1": 0.3349236641221374,
+      "propagated_line_f1": 0.2354886113152094,
+      "cascade_f1": 0.96,
+      "cascade_roc_auc": 0.9252344877344878,
+      "cascade_size_mae": 14.20438289642334,
+      "load_loss_mae_mw": 543.2964477539062,
+      "uncalibrated_ece": 0.13113326324136387,
+      "calibrated_ece": 0.11110661373043298,
+      "temperature_T": 1.7151101616044975,
+      "conformal_quantile_mw": 6452.256622314453,
+      "conformal_target_coverage": 0.9,
+      "conformal_empirical_coverage": 1.0,
+      "conformal_mean_width_mw": 6561.757376035054,
+      "mc_dropout_ece": 0.12366087190063246,
+      "mc_dropout_interval_coverage": 0.32407407407407407,
+      "mc_dropout_mean_width_mw": 26.36985969543457,
+      "mc_dropout_samples": 20,
+      "propagated_cases": 132
+    },
+    "baseline_metrics": {
+      "random_forest": {
+        "accuracy": 0.9444444444444444,
+        "f1": 0.9565217391304348,
+        "roc_auc": 0.9545454545454546,
+        "load_loss_mae": 1414.7819167363787
+      },
+      "logistic_regression": {
+        "accuracy": 0.9444444444444444,
+        "f1": 0.9565217391304348,
+        "roc_auc": 0.8971861471861473,
+        "load_loss_mae": 8640.1376953125
+      },
+      "gradient_boosting": {
+        "accuracy": 0.9444444444444444,
+        "f1": 0.9565217391304348,
+        "roc_auc": 0.974025974025974,
+        "load_loss_mae": 1702.664954982793,
+        "cascade_size_mae": 13.195447388982066
+      }
+    },
+    "test_auc": 0.9252344877344878,
+    "conformal_coverage": 1.0,
+    "temperature": 1.7151101616044975,
+    "model_version": "cascade-gnn-p3",
+    "train_samples": 360,
+    "val_samples": 180,
+    "test_samples": 216,
+    "held_out": {
+      "corridor_v0": {
+        "samples": 108,
+        "gnn_metrics": {
+          "line_failure_f1": 0.9871977240398293,
+          "propagated_line_f1": 0.966789667896679,
+          "cascade_f1": 0.9857142857142858,
+          "cascade_roc_auc": 0.9992567818654774,
+          "cascade_size_mae": 1.2838704586029053,
+          "load_loss_mae_mw": 118.33524322509766,
+          "uncalibrated_ece": 0.0016509764373075983,
+          "calibrated_ece": 0.008857347742884944,
+          "temperature_T": 1.7151101616044975,
+          "conformal_quantile_mw": 6452.256622314453,
+          "conformal_target_coverage": 0.9,
+          "conformal_empirical_coverage": 1.0,
+          "conformal_mean_width_mw": 6561.421372519599,
+          "mc_dropout_ece": 0.0026618797139100797,
+          "mc_dropout_interval_coverage": 0.3148148148148148,
+          "mc_dropout_mean_width_mw": 27.459590911865234,
+          "mc_dropout_samples": 20,
+          "propagated_cases": 69
+        },
+        "baseline_metrics": {
+          "random_forest": {
+            "accuracy": 0.9722222222222222,
+            "f1": 0.9787234042553191,
+            "roc_auc": 0.9882943143812709,
+            "load_loss_mae": 31.529730998432907
+          },
+          "logistic_regression": {
+            "accuracy": 0.9722222222222222,
+            "f1": 0.9787234042553191,
+            "roc_auc": 0.9905239687848384,
+            "load_loss_mae": 157.26602172851562
+          },
+          "gradient_boosting": {
+            "accuracy": 0.9722222222222222,
+            "f1": 0.9787234042553191,
+            "roc_auc": 0.9882943143812709,
+            "load_loss_mae": 32.18635087077069,
+            "cascade_size_mae": 0.1545166552909948
+          }
+        }
+      },
+      "ieee118": {
+        "samples": 108,
+        "gnn_metrics": {
+          "line_failure_f1": 0.25282005371530886,
+          "propagated_line_f1": 0.19717765319930408,
+          "cascade_f1": 0.9333333333333333,
+          "cascade_roc_auc": 0.8881834215167548,
+          "cascade_size_mae": 27.12489891052246,
+          "load_loss_mae_mw": 968.257568359375,
+          "uncalibrated_ece": 0.18922897264380523,
+          "calibrated_ece": 0.1624679671605645,
+          "temperature_T": 1.7151101616044975,
+          "conformal_quantile_mw": 6452.256622314453,
+          "conformal_target_coverage": 0.9,
+          "conformal_empirical_coverage": 1.0,
+          "conformal_mean_width_mw": 6562.09337955051,
+          "mc_dropout_ece": 0.1782563670367494,
+          "mc_dropout_interval_coverage": 0.32407407407407407,
+          "mc_dropout_mean_width_mw": 25.65713119506836,
+          "mc_dropout_samples": 20,
+          "propagated_cases": 63
+        },
+        "baseline_metrics": {
+          "random_forest": {
+            "accuracy": 0.9166666666666666,
+            "f1": 0.9333333333333333,
+            "roc_auc": 0.9,
+            "load_loss_mae": 2798.0341024743243
+          },
+          "logistic_regression": {
+            "accuracy": 0.9166666666666666,
+            "f1": 0.9333333333333333,
+            "roc_auc": 0.825925925925926,
+            "load_loss_mae": 17123.0078125
+          },
+          "gradient_boosting": {
+            "accuracy": 0.9166666666666666,
+            "f1": 0.9333333333333333,
+            "roc_auc": 0.9761904761904763,
+            "load_loss_mae": 3373.1435590948154,
+            "cascade_size_mae": 26.236378122673138
+          }
+        }
+      }
+    },
+    "tracking": {
+      "status": "logged",
+      "uri": "http://127.0.0.1:5000",
+      "experiment_id": "2",
+      "run_id": "0e762aa0f36e406289155459659843f4"
+    }
+  },
+  "run_b_without_synthetic": {
+    "provenance": {
+      "dataset_path": "data\\processed\\multi_topology_scenarios.parquet",
+      "dataset_sha256": "5a8048afed51f81733d2327a2ebf6be3260e52a8d52f9086c15165be197ac86d",
+      "seed": 42,
+      "config": {
+        "model": {
+          "hidden_dim": 64,
+          "num_layers": 3,
+          "embedding_dim": 128,
+          "dropout": 0.15
+        },
+        "training": {
+          "epochs": 25,
+          "batch_size": 32,
+          "learning_rate": 0.001,
+          "weight_decay": 0.0001,
+          "line_positive_weight": 3.0,
+          "loss_weights": {
+            "line": 5.0,
+            "size": 0.1,
+            "load": 1.0,
+            "cascade": 2.0
+          },
+          "seed": 42,
+          "cpu_threads": 2
+        },
+        "calibration": {
+          "alpha": 0.1,
+          "mc_samples": 20
+        }
+      },
+      "train_grids": [
+        "ieee14",
+        "ieee39"
+      ],
+      "includes_synthetic": false,
+      "test_scenario_sha256": "61309c749f24da1d23c221444a7c92850bdbbcfce91707cb8f498ad6cdca82ae",
+      "test_rating_policies": {
+        "intact_current_plus_25_percent_cap": 144,
+        "native": 72
+      }
+    },
+    "gnn_metrics": {
+      "line_failure_f1": 0.28750733137829915,
+      "propagated_line_f1": 0.25055569276364537,
+      "cascade_f1": 0.9565217391304348,
+      "cascade_roc_auc": 0.9237012987012987,
+      "cascade_size_mae": 14.995675086975098,
+      "load_loss_mae_mw": 613.9183959960938,
+      "uncalibrated_ece": 0.3171029108328927,
+      "calibrated_ece": 0.30335187963575067,
+      "temperature_T": 2.2015460325122844,
+      "conformal_quantile_mw": 6825.020809173584,
+      "conformal_target_coverage": 0.9,
+      "conformal_empirical_coverage": 1.0,
+      "conformal_mean_width_mw": 6855.939930447826,
+      "mc_dropout_ece": 0.3073671363541674,
+      "mc_dropout_interval_coverage": 0.1574074074074074,
+      "mc_dropout_mean_width_mw": 7.36900520324707,
+      "mc_dropout_samples": 20,
+      "propagated_cases": 132
+    },
+    "baseline_metrics": {
+      "random_forest": {
+        "accuracy": 0.9444444444444444,
+        "f1": 0.9565217391304348,
+        "roc_auc": 0.9123376623376624,
+        "load_loss_mae": 1472.9672746871422
+      },
+      "logistic_regression": {
+        "accuracy": 0.6944444444444444,
+        "f1": 0.6764705882352942,
+        "roc_auc": 0.7380952380952381,
+        "load_loss_mae": 11848.08203125
+      },
+      "gradient_boosting": {
+        "accuracy": 0.9444444444444444,
+        "f1": 0.9565217391304348,
+        "roc_auc": 0.9220779220779222,
+        "load_loss_mae": 1951.0852842237623,
+        "cascade_size_mae": 13.122374813714073
+      }
+    },
+    "test_auc": 0.9237012987012987,
+    "conformal_coverage": 1.0,
+    "temperature": 2.2015460325122844,
+    "model_version": "cascade-gnn-p3",
+    "train_samples": 144,
+    "val_samples": 72,
+    "test_samples": 216,
+    "held_out": {
+      "corridor_v0": {
+        "samples": 108,
+        "gnn_metrics": {
+          "line_failure_f1": 0.11711711711711711,
+          "propagated_line_f1": 0.04854368932038835,
+          "cascade_f1": 0.9787234042553191,
+          "cascade_roc_auc": 0.9661835748792271,
+          "cascade_size_mae": 5.177937030792236,
+          "load_loss_mae_mw": 203.81729125976562,
+          "uncalibrated_ece": 0.5619039504914081,
+          "calibrated_ece": 0.5114887769662613,
+          "temperature_T": 2.2015460325122844,
+          "conformal_quantile_mw": 6825.020809173584,
+          "conformal_target_coverage": 0.9,
+          "conformal_empirical_coverage": 1.0,
+          "conformal_mean_width_mw": 6857.789354200716,
+          "mc_dropout_ece": 0.5658460240611412,
+          "mc_dropout_interval_coverage": 0.0,
+          "mc_dropout_mean_width_mw": 8.262056350708008,
+          "mc_dropout_samples": 20,
+          "propagated_cases": 69
+        },
+        "baseline_metrics": {
+          "random_forest": {
+            "accuracy": 0.9722222222222222,
+            "f1": 0.9787234042553191,
+            "roc_auc": 0.9749163879598662,
+            "load_loss_mae": 146.14512157806078
+          },
+          "logistic_regression": {
+            "accuracy": 0.9722222222222222,
+            "f1": 0.9787234042553191,
+            "roc_auc": 0.9860646599777035,
+            "load_loss_mae": 1420.6943359375
+          },
+          "gradient_boosting": {
+            "accuracy": 0.9722222222222222,
+            "f1": 0.9787234042553191,
+            "roc_auc": 0.9347826086956522,
+            "load_loss_mae": 138.6261555375625,
+            "cascade_size_mae": 2.962775356722781
+          }
+        }
+      },
+      "ieee118": {
+        "samples": 108,
+        "gnn_metrics": {
+          "line_failure_f1": 0.37988422575976843,
+          "propagated_line_f1": 0.3562159112281362,
+          "cascade_f1": 0.9333333333333333,
+          "cascade_roc_auc": 0.9301587301587302,
+          "cascade_size_mae": 24.813413619995117,
+          "load_loss_mae_mw": 1024.0196533203125,
+          "uncalibrated_ece": 0.22216718092238164,
+          "calibrated_ece": 0.2119160391118364,
+          "temperature_T": 2.2015460325122844,
+          "conformal_quantile_mw": 6825.020809173584,
+          "conformal_target_coverage": 0.9,
+          "conformal_empirical_coverage": 1.0,
+          "conformal_mean_width_mw": 6854.090506694935,
+          "mc_dropout_ece": 0.2097621647167725,
+          "mc_dropout_interval_coverage": 0.3148148148148148,
+          "mc_dropout_mean_width_mw": 6.356418609619141,
+          "mc_dropout_samples": 20,
+          "propagated_cases": 63
+        },
+        "baseline_metrics": {
+          "random_forest": {
+            "accuracy": 0.9166666666666666,
+            "f1": 0.9333333333333333,
+            "roc_auc": 0.9,
+            "load_loss_mae": 2799.7894277962237
+          },
+          "logistic_regression": {
+            "accuracy": 0.4166666666666667,
+            "f1": 0.0,
+            "roc_auc": 0.8555555555555556,
+            "load_loss_mae": 22275.466796875
+          },
+          "gradient_boosting": {
+            "accuracy": 0.9166666666666666,
+            "f1": 0.9333333333333333,
+            "roc_auc": 0.9761904761904763,
+            "load_loss_mae": 3763.544412909963,
+            "cascade_size_mae": 23.281974270705362
+          }
+        }
+      }
+    },
+    "tracking": {
+      "status": "logged",
+      "uri": "http://127.0.0.1:5000",
+      "experiment_id": "2",
+      "run_id": "affa4097add04781a6d89d1da2fc8211"
+    }
+  },
+  "comparison": [
+    {
+      "grid": "corridor_v0",
+      "metric": "line_failure_f1",
+      "run_a": 0.9871977240398293,
+      "run_b": 0.11711711711711711
+    },
+    {
+      "grid": "corridor_v0",
+      "metric": "propagated_line_f1",
+      "run_a": 0.966789667896679,
+      "run_b": 0.04854368932038835
+    },
+    {
+      "grid": "corridor_v0",
+      "metric": "cascade_f1",
+      "run_a": 0.9857142857142858,
+      "run_b": 0.9787234042553191
+    },
+    {
+      "grid": "corridor_v0",
+      "metric": "cascade_size_mae",
+      "run_a": 1.2838704586029053,
+      "run_b": 5.177937030792236
+    },
+    {
+      "grid": "corridor_v0",
+      "metric": "load_loss_mae_mw",
+      "run_a": 118.33524322509766,
+      "run_b": 203.81729125976562
+    },
+    {
+      "grid": "corridor_v0",
+      "metric": "calibrated_ece",
+      "run_a": 0.008857347742884944,
+      "run_b": 0.5114887769662613
+    },
+    {
+      "grid": "corridor_v0",
+      "metric": "conformal_empirical_coverage",
+      "run_a": 1.0,
+      "run_b": 1.0
+    },
+    {
+      "grid": "corridor_v0",
+      "metric": "mc_dropout_ece",
+      "run_a": 0.0026618797139100797,
+      "run_b": 0.5658460240611412
+    },
+    {
+      "grid": "corridor_v0",
+      "metric": "mc_dropout_interval_coverage",
+      "run_a": 0.3148148148148148,
+      "run_b": 0.0
+    },
+    {
+      "grid": "ieee118",
+      "metric": "line_failure_f1",
+      "run_a": 0.25282005371530886,
+      "run_b": 0.37988422575976843
+    },
+    {
+      "grid": "ieee118",
+      "metric": "propagated_line_f1",
+      "run_a": 0.19717765319930408,
+      "run_b": 0.3562159112281362
+    },
+    {
+      "grid": "ieee118",
+      "metric": "cascade_f1",
+      "run_a": 0.9333333333333333,
+      "run_b": 0.9333333333333333
+    },
+    {
+      "grid": "ieee118",
+      "metric": "cascade_size_mae",
+      "run_a": 27.12489891052246,
+      "run_b": 24.813413619995117
+    },
+    {
+      "grid": "ieee118",
+      "metric": "load_loss_mae_mw",
+      "run_a": 968.257568359375,
+      "run_b": 1024.0196533203125
+    },
+    {
+      "grid": "ieee118",
+      "metric": "calibrated_ece",
+      "run_a": 0.1624679671605645,
+      "run_b": 0.2119160391118364
+    },
+    {
+      "grid": "ieee118",
+      "metric": "conformal_empirical_coverage",
+      "run_a": 1.0,
+      "run_b": 1.0
+    },
+    {
+      "grid": "ieee118",
+      "metric": "mc_dropout_ece",
+      "run_a": 0.1782563670367494,
+      "run_b": 0.2097621647167725
+    },
+    {
+      "grid": "ieee118",
+      "metric": "mc_dropout_interval_coverage",
+      "run_a": 0.32407407407407407,
+      "run_b": 0.3148148148148148
+    }
+  ]
+}

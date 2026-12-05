@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any
 
-from cascadeguard.grid.hydro import HydroDispatchState, dispatch_hydro
+from cascadeguard.grid.hydro import HydroDispatchState, dispatch_hydro, load_reservoir_config
 from cascadeguard.grid.seasons import SeasonProfile
 
 
@@ -34,8 +34,11 @@ class HydroBounds:
 def base_hydro_dispatch(season: SeasonProfile, demand_mw: float, budget_use_fraction: float = 1.0) -> float:
     """Pre-contingency schedule: hydro covers demand up to capacity and a share of the daily budget
     (the rest of the budget is the reservoir's emergency reserve)."""
-    avg_budget = budget_use_fraction * season.daily_energy_limit_mwh / 24.0
-    return max(season.min_generation_mw, min(demand_mw, season.max_generation_mw, avg_budget))
+    reservoir = load_reservoir_config()
+    budget = min(season.daily_energy_limit_mwh, reservoir.max_daily_energy_mwh)
+    capacity = min(season.max_generation_mw, reservoir.turbine_capacity_mw)
+    avg_budget = budget_use_fraction * budget / 24.0
+    return min(capacity, max(season.min_generation_mw, min(demand_mw, avg_budget)))
 
 
 def hydro_bounds(season: SeasonProfile, base_mw: float, cfg: dict[str, Any]) -> HydroBounds:
@@ -47,21 +50,26 @@ def hydro_bounds(season: SeasonProfile, base_mw: float, cfg: dict[str, Any]) -> 
     """
     d = cfg["dispatch"]
     hour = float(d["hour_of_day"])
-    window_h = float(d["response_window_min"]) / 60.0
-    ramp = season.ramp_rate_mw_per_min * float(d["response_window_min"])
+    window_min = float(d["response_window_min"])
+    window_h = window_min / 60.0
+    reservoir = load_reservoir_config()
+    ramp = season.ramp_rate_mw_per_min * window_min
     used = base_mw * hour
     remaining_h = max(24.0 - hour, 1.0)
     emergency_h = min(float(d.get("emergency_duration_h", remaining_h)), remaining_h)
     committed = used + base_mw * (remaining_h - emergency_h)     # energy already spoken for today
     state = HydroDispatchState(energy_used_mwh=committed, previous_mw=base_mw)
     up, _ = dispatch_hydro(season.max_generation_mw, season.max_generation_mw, season.min_generation_mw,
-                           ramp, season.daily_energy_limit_mwh, state, duration_hours=emergency_h)
+                           ramp, season.daily_energy_limit_mwh, state, duration_hours=emergency_h,
+                           ramp_window_minutes=window_min)
     state = HydroDispatchState(energy_used_mwh=used, previous_mw=base_mw)
     down, _ = dispatch_hydro(0.0, season.max_generation_mw, season.min_generation_mw, ramp,
                              season.daily_energy_limit_mwh, state, duration_hours=window_h)
-    up_allowed = season.reservoir_level_pct > float(d["reservoir_floor_pct"])
+    floor_pct = 100 * reservoir.min_operating_mcm / reservoir.full_capacity_mcm
+    up_allowed = season.reservoir_level_pct > max(floor_pct, float(d["reservoir_floor_pct"]))
     max_mw = up.dispatched_mw - float(d.get("hydro_reserve_mw", 0.0)) if up_allowed else base_mw
-    energy_cap = max(0.0, season.daily_energy_limit_mwh - used) / remaining_h
+    budget = min(season.daily_energy_limit_mwh, reservoir.max_daily_energy_mwh)
+    energy_cap = max(0.0, budget - used) / remaining_h
     return HydroBounds(base_mw=base_mw, min_mw=min(down.dispatched_mw, base_mw), max_mw=max(max_mw, base_mw)
                        if up_allowed else base_mw, ramp_limit_mw=ramp, energy_cap_mw=energy_cap,
                        limited_by_up=up.limited_by if up_allowed else "reservoir_floor",

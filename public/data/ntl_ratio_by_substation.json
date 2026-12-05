@@ -1,7 +1,34 @@
 [
-  {"substation": "SHARAVATHI", "est_ntl_ratio": 0.024, "true_ntl_ratio": 0.022},
-  {"substation": "SHIMOGA", "est_ntl_ratio": 0.056, "true_ntl_ratio": 0.059},
-  {"substation": "SIRA_KBCROSS", "est_ntl_ratio": 0.078, "true_ntl_ratio": 0.082},
-  {"substation": "NELAMANGALA", "est_ntl_ratio": 0.114, "true_ntl_ratio": 0.119},
-  {"substation": "PEENYA", "est_ntl_ratio": 0.102, "true_ntl_ratio": 0.098}
+  {
+    "substation":"NELAMANGALA",
+    "metered_kwh":3761043.784840445,
+    "est_hidden_kwh":25232.6648423747,
+    "true_hidden_kwh":24289.1171875,
+    "est_ntl_ratio":0.0067089527,
+    "true_ntl_ratio":0.0064580788
+  },
+  {
+    "substation":"PEENYA",
+    "metered_kwh":7297557.5929033179,
+    "est_hidden_kwh":120671.9490119084,
+    "true_hidden_kwh":118791.640625,
+    "est_ntl_ratio":0.0165359365,
+    "true_ntl_ratio":0.0162782738
+  },
+  {
+    "substation":"SHIMOGA",
+    "metered_kwh":2274259.6646466791,
+    "est_hidden_kwh":28103.1238313803,
+    "true_hidden_kwh":28728.380859375,
+    "est_ntl_ratio":0.0123570427,
+    "true_ntl_ratio":0.0126319704
+  },
+  {
+    "substation":"SIRA_KBCROSS",
+    "metered_kwh":1128928.727561149,
+    "est_hidden_kwh":16998.2820410861,
+    "true_hidden_kwh":19518.224609375,
+    "est_ntl_ratio":0.0150570019,
+    "true_ntl_ratio":0.0172891558
+  }
 ]

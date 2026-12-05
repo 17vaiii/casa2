@@ -1,0 +1,374 @@
+{
+  "scenario_id": "corridor_v0-ls2.25-k2-2-44",
+  "converged": true,
+  "cascade_depth": 1,
+  "total_lines_tripped": 4,
+  "load_lost_mw": 810.0,
+  "blackout": true,
+  "initial_trips": [
+    2,
+    44
+  ],
+  "failed_lines": [
+    2,
+    3,
+    44,
+    45
+  ],
+  "affected_buses": [
+    11,
+    22,
+    33,
+    38
+  ],
+  "relay_trip_sequence": [
+    {
+      "line_idx": 2,
+      "name": "S1_A_TAP_10-TAP_20",
+      "iteration": 0,
+      "reason": "initial",
+      "loading_pct": null
+    },
+    {
+      "line_idx": 44,
+      "name": "S22_A_SIRA_KBCROSS-TAP_220",
+      "iteration": 0,
+      "reason": "initial",
+      "loading_pct": null
+    },
+    {
+      "line_idx": 3,
+      "name": "S1_B_TAP_10-TAP_20",
+      "iteration": 1,
+      "reason": "overload",
+      "loading_pct": 162.31
+    },
+    {
+      "line_idx": 45,
+      "name": "S22_B_SIRA_KBCROSS-TAP_220",
+      "iteration": 1,
+      "reason": "overload",
+      "loading_pct": 128.82
+    }
+  ],
+  "cases": [
+    {
+      "scenario_id": "corridor_v0-ls2.25-k2-2-44",
+      "converged": true,
+      "cascade_depth": 1,
+      "total_lines_tripped": 4,
+      "load_lost_mw": 810.0,
+      "blackout": true,
+      "initial_trips": [
+        2,
+        44
+      ],
+      "failed_lines": [
+        2,
+        3,
+        44,
+        45
+      ],
+      "affected_buses": [
+        11,
+        22,
+        33,
+        38
+      ],
+      "relay_trip_sequence": [
+        {
+          "line_idx": 2,
+          "name": "S1_A_TAP_10-TAP_20",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 44,
+          "name": "S22_A_SIRA_KBCROSS-TAP_220",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 3,
+          "name": "S1_B_TAP_10-TAP_20",
+          "iteration": 1,
+          "reason": "overload",
+          "loading_pct": 162.31
+        },
+        {
+          "line_idx": 45,
+          "name": "S22_B_SIRA_KBCROSS-TAP_220",
+          "iteration": 1,
+          "reason": "overload",
+          "loading_pct": 128.82
+        }
+      ]
+    },
+    {
+      "scenario_id": "corridor_v0-ls2.25-k2-2-69",
+      "converged": true,
+      "cascade_depth": 1,
+      "total_lines_tripped": 3,
+      "load_lost_mw": 810.0,
+      "blackout": true,
+      "initial_trips": [
+        2,
+        69
+      ],
+      "failed_lines": [
+        2,
+        3,
+        69
+      ],
+      "affected_buses": [
+        11,
+        22,
+        33,
+        38
+      ],
+      "relay_trip_sequence": [
+        {
+          "line_idx": 2,
+          "name": "S1_A_TAP_10-TAP_20",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 69,
+          "name": "S34_B_TAP_330-TAP_340",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 3,
+          "name": "S1_B_TAP_10-TAP_20",
+          "iteration": 1,
+          "reason": "overload",
+          "loading_pct": 163.34
+        }
+      ]
+    },
+    {
+      "scenario_id": "corridor_v0-ls2.25-k2-3-42",
+      "converged": true,
+      "cascade_depth": 1,
+      "total_lines_tripped": 4,
+      "load_lost_mw": 810.0,
+      "blackout": true,
+      "initial_trips": [
+        3,
+        42
+      ],
+      "failed_lines": [
+        2,
+        3,
+        42,
+        43
+      ],
+      "affected_buses": [
+        11,
+        22,
+        33,
+        38
+      ],
+      "relay_trip_sequence": [
+        {
+          "line_idx": 3,
+          "name": "S1_B_TAP_10-TAP_20",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 42,
+          "name": "S21_A_TAP_210-SIRA_KBCROSS",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 2,
+          "name": "S1_A_TAP_10-TAP_20",
+          "iteration": 1,
+          "reason": "overload",
+          "loading_pct": 163.89
+        },
+        {
+          "line_idx": 43,
+          "name": "S21_B_TAP_210-SIRA_KBCROSS",
+          "iteration": 1,
+          "reason": "overload",
+          "loading_pct": 148.07
+        }
+      ]
+    },
+    {
+      "scenario_id": "corridor_v0-ls2.25-k3-3-70-74",
+      "converged": true,
+      "cascade_depth": 1,
+      "total_lines_tripped": 4,
+      "load_lost_mw": 810.0,
+      "blackout": true,
+      "initial_trips": [
+        3,
+        70,
+        74
+      ],
+      "failed_lines": [
+        2,
+        3,
+        70,
+        74
+      ],
+      "affected_buses": [
+        11,
+        22,
+        33,
+        38
+      ],
+      "relay_trip_sequence": [
+        {
+          "line_idx": 3,
+          "name": "S1_B_TAP_10-TAP_20",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 70,
+          "name": "S35_A_TAP_340-TAP_350",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 74,
+          "name": "S37_A_TAP_360-PEENYA",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 2,
+          "name": "S1_A_TAP_10-TAP_20",
+          "iteration": 1,
+          "reason": "overload",
+          "loading_pct": 164.29
+        }
+      ]
+    },
+    {
+      "scenario_id": "corridor_v0-ls2.25-k3-18-72-74",
+      "converged": true,
+      "cascade_depth": 1,
+      "total_lines_tripped": 4,
+      "load_lost_mw": 810.0,
+      "blackout": true,
+      "initial_trips": [
+        18,
+        72,
+        74
+      ],
+      "failed_lines": [
+        18,
+        19,
+        72,
+        74
+      ],
+      "affected_buses": [
+        11,
+        22,
+        33,
+        38
+      ],
+      "relay_trip_sequence": [
+        {
+          "line_idx": 18,
+          "name": "S9_A_TAP_90-TAP_100",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 72,
+          "name": "S36_A_TAP_350-TAP_360",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 74,
+          "name": "S37_A_TAP_360-PEENYA",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 19,
+          "name": "S9_B_TAP_90-TAP_100",
+          "iteration": 1,
+          "reason": "overload",
+          "loading_pct": 170.61
+        }
+      ]
+    },
+    {
+      "scenario_id": "corridor_v0-ls2.25-k3-25-69-75",
+      "converged": true,
+      "cascade_depth": 1,
+      "total_lines_tripped": 4,
+      "load_lost_mw": 675.0,
+      "blackout": false,
+      "initial_trips": [
+        25,
+        69,
+        75
+      ],
+      "failed_lines": [
+        24,
+        25,
+        69,
+        75
+      ],
+      "affected_buses": [
+        22,
+        33,
+        38
+      ],
+      "relay_trip_sequence": [
+        {
+          "line_idx": 25,
+          "name": "S12_B_TAP_120-TAP_130",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 69,
+          "name": "S34_B_TAP_330-TAP_340",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 75,
+          "name": "S37_B_TAP_360-PEENYA",
+          "iteration": 0,
+          "reason": "initial",
+          "loading_pct": null
+        },
+        {
+          "line_idx": 24,
+          "name": "S12_A_TAP_120-TAP_130",
+          "iteration": 1,
+          "reason": "overload",
+          "loading_pct": 144.84
+        }
+      ]
+    }
+  ]
+}

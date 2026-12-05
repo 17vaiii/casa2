@@ -57,10 +57,12 @@ class CascadeGNN(nn.Module):
         hidden_dim: int = 64,
         num_layers: int = 3,
         embedding_dim: int = 128,
+        dropout: float = 0.15,
     ):
         super().__init__()
         self.hidden_dim = hidden_dim
         self.embedding_dim = embedding_dim
+        self.dropout = nn.Dropout(dropout)
 
         # Input projections
         self.node_encoder = nn.Sequential(
@@ -137,7 +139,7 @@ class CascadeGNN(nn.Module):
         h_edge = self.edge_encoder(edge_attr)
 
         for conv in self.convs:
-            h_node = h_node + conv(h_node, edge_index, h_edge)
+            h_node = h_node + self.dropout(conv(h_node, edge_index, h_edge))
 
         # Graph embedding via global pooling
         mean_p = global_mean_pool(h_node, batch)
@@ -145,16 +147,17 @@ class CascadeGNN(nn.Module):
         graph_emb = self.graph_proj(torch.cat([mean_p, max_p], dim=-1))
 
         # Predict graph-level outcomes
-        cascade_size = F.relu(self.head_cascade_size(graph_emb))
-        load_loss = F.relu(self.head_load_loss(graph_emb))
-        has_cascade = self.head_has_cascade(graph_emb)
+        head_features = self.dropout(graph_emb)
+        cascade_size = F.relu(self.head_cascade_size(head_features))
+        load_loss = F.relu(self.head_load_loss(head_features))
+        has_cascade = self.head_has_cascade(head_features)
 
         # Line failure logits: for each physical line between line_from and line_to
         h_u = h_node[line_from]
         h_v = h_node[line_to]
         h_line_base = self.edge_encoder(line_features)
         line_cat = torch.cat([h_u, h_v, h_line_base], dim=-1)
-        line_logits = self.line_classifier(line_cat).squeeze(-1)
+        line_logits = self.line_classifier(self.dropout(line_cat)).squeeze(-1)
 
         return {
             "line_logits": line_logits,
@@ -166,16 +169,14 @@ class CascadeGNN(nn.Module):
             "graph_embedding": graph_emb,
         }
 
+    def predict_graph(self, data) -> dict[str, torch.Tensor]:
+        line_from, line_to = data.physical_line_index
+        return self(data.x, data.edge_index, data.edge_attr, line_from, line_to,
+                    data.line_features, batch=getattr(data, "batch", None))
+
     def get_embedding(self, data) -> torch.Tensor:
         """Extract the 128-dim graph embedding for a single graph instance."""
         self.eval()
         with torch.no_grad():
-            res = self.forward(
-                x=data.x,
-                edge_index=data.edge_index,
-                edge_attr=data.edge_attr,
-                line_from=data.edge_index[0, :data.num_lines],
-                line_to=data.edge_index[1, :data.num_lines],
-                line_features=data.line_features,
-            )
+            res = self.predict_graph(data)
             return res["graph_embedding"].squeeze(0)

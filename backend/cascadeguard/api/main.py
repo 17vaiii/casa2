@@ -76,21 +76,24 @@ def _dependency_unavailable(component: str) -> None:
 
 
 @lru_cache(maxsize=1)
-def _load_p3_model() -> tuple[Any, float, float] | None:
-    """Load CascadeGNN model and calibration parameters if trained."""
+def _load_p3_model() -> tuple[Any, float, float, dict[str, Any]] | None:
+    """Load CascadeGNN model, calibration parameters, and provenance if trained."""
     checkpoint_path = Path("data/models/cascade_gnn.pt")
+    if not checkpoint_path.exists():
+        checkpoint_path = Path(__file__).resolve().parents[2] / "data" / "models" / "cascade_gnn.pt"
     if not checkpoint_path.exists():
         return None
     try:
         from cascadeguard.cascade_ml.gnn import CascadeGNN
         device = "cpu"
-        model = CascadeGNN().to(device)
         ckpt = torch.load(checkpoint_path, map_location=device, weights_only=True)
+        model = CascadeGNN(**ckpt.get("model_config", {})).to(device)
         model.load_state_dict(ckpt.get("model_state", ckpt))
         model.eval()
         temperature = float(ckpt.get("temperature", 1.0))
         conformal_q = float(ckpt.get("conformal_q", 10.0))
-        return model, temperature, conformal_q
+        provenance = dict(ckpt.get("provenance", {}))
+        return model, temperature, conformal_q, provenance
     except Exception:
         return None
 
@@ -101,7 +104,7 @@ def predict(req: DataRequest) -> dict[str, Any]:
     if p3_res is None:
         _dependency_unavailable("cascade predictor (P3)")
 
-    model, temperature, conformal_q = p3_res
+    model, temperature, conformal_q, provenance = p3_res
     if not req.snapshot:
         raise HTTPException(status_code=400, detail="Missing required 'snapshot' object in request body")
 
@@ -152,6 +155,7 @@ def predict(req: DataRequest) -> dict[str, Any]:
                 "temperature": round(temperature, 4),
             },
             "model_version": "cascade_gnn_v1",
+            "provenance": provenance,
         }
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Prediction failed: {str(e)}")
@@ -163,21 +167,42 @@ def screen(req: DataRequest) -> dict[str, Any]:
     if p3_res is None:
         _dependency_unavailable("N-k screening model (P3)")
 
-    model, _, _ = p3_res
+    model, _, _, provenance = p3_res
     if not req.snapshot:
         raise HTTPException(status_code=400, detail="Missing required 'snapshot' object in request body")
 
     try:
-        from cascadeguard.cascade_ml.screening import ContingencyScreener
+        from cascadeguard.cascade_ml.screening import (
+            ContingencyScreener,
+            generate_bounded_candidates,
+            verify_shortlisted_contingencies,
+        )
         screener = ContingencyScreener(model)
+        k = int(req.options.get("k", 1))
+        max_candidates = int(req.options.get("max_candidates", 200))
+        seed = int(req.options.get("seed", 42))
+        grid_id = str(req.options.get("grid_id", req.snapshot.get("grid_id", "corridor_v0")))
+        verify = bool(req.options.get("verify", True))
+
         candidate_trips = req.options.get("candidate_trips")
         if not candidate_trips:
-            # Default to screening all N-1 single outages
-            num_lines = len(req.snapshot.get("line_from_bus") or range(76))
-            candidate_trips = [[i] for i in range(num_lines)]
+            candidate_trips = generate_bounded_candidates(
+                req.snapshot, k=k, max_candidates=max_candidates, seed=seed
+            )
 
         top_k = int(req.options.get("top_k", 10))
         res = screener.screen_contingencies(req.snapshot, candidate_trips, top_k=top_k)
+        res["scenario_id"] = req.snapshot.get("scenario_id", "live_query")
+        res["season"] = req.snapshot.get("season")
+        res["load_scale"] = req.snapshot.get("load_scale", 1.0)
+        res["k"] = k
+        res["grid_id"] = grid_id
+        res["model_version"] = "cascade_gnn_v1"
+        res["provenance"] = provenance
+        if verify:
+            res["shortlisted_verified"] = verify_shortlisted_contingencies(
+                req.snapshot, res["top_contingencies"], grid_id=grid_id
+            )
         return res
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Screening failed: {str(e)}")
@@ -197,16 +222,46 @@ def mitigate(req: DataRequest) -> dict[str, Any]:
     if not req.snapshot.get("season"):
         raise HTTPException(status_code=400, detail="snapshot.season and snapshot.lines / tie_loss are required")
     try:
-        result = mitigation_request(req.snapshot, bool(req.options.get("brief", False)))
+        use_retrieval = bool(req.options.get("use_retrieval", True))
+        retrieval_k = int(req.options.get("retrieval_k", 3))
+        result = mitigation_request(
+            req.snapshot,
+            with_brief=bool(req.options.get("brief", False)),
+            use_retrieval=use_retrieval,
+            retrieval_k=retrieval_k,
+        )
     except (KeyError, ValueError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     rec = result["recommendation"]
     audit = create_recommendation(
-        {"kind": "corridor_mitigation", "event": result["event"], "stage": result["stage"],
-         "actions": rec["actions"], "verified": rec["verified"]},
-        [result["event"]["label"], result["season"]])
-    record_verification(audit["audit_id"], {"verified": bool(rec["verified"]), "outcome": result["stage"],
-                                            "details": {"load_lost_pct": rec["load_lost_pct"]}})
+        {
+            "kind": "corridor_mitigation",
+            "scenario_inputs": req.snapshot,
+            "event": result["event"],
+            "stage": result["stage"],
+            "verification_status": result["verification_status"],
+            "retrieval_used": result["retrieval_used"],
+            "retrieved_case_ids": result["retrieved_case_ids"],
+            "precedent_case_id": result["precedent_case_id"],
+            "actions": rec["actions"],
+            "verified": rec["verified"],
+            "advisory": result["advisory"],
+        },
+        [result["event"]["label"], result["season"], *result["retrieved_case_ids"]],
+    )
+    record_verification(
+        audit["audit_id"],
+        {
+            "verified": bool(rec["verified"]),
+            "outcome": result["stage"],
+            "verification_status": result["verification_status"],
+            "details": {
+                "load_lost_pct": rec["load_lost_pct"],
+                "total_lost_mw": rec["total_lost_mw"],
+                "max_loading_pct": rec["max_loading_pct"],
+            },
+        },
+    )
     return {**result, "audit_id": audit["audit_id"]}
 
 

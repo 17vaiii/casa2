@@ -1,3 +1,55 @@
 {
-  "$comment": "OWNER: P2 | NEEDS: P1 | STATUS: LOCKED (until P1 handoff done)"
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cascadeguard.local/contracts/grid_snapshot.schema.json",
+  "title": "CascadeGuard Grid Snapshot",
+  "type": "object",
+  "required": ["buses", "lines", "generators", "loads", "line_status", "loading", "season", "renewable_share"],
+  "properties": {
+    "buses": {"type": "array", "items": {"$ref": "#/$defs/bus"}},
+    "lines": {"type": "array", "items": {"$ref": "#/$defs/line"}},
+    "generators": {"type": "array", "items": {"$ref": "#/$defs/injection"}},
+    "loads": {"type": "array", "items": {"$ref": "#/$defs/injection"}},
+    "line_status": {
+      "description": "In-service flags in the same order as lines.",
+      "type": "array",
+      "items": {"type": "boolean"}
+    },
+    "loading": {
+      "description": "Loading as a percentage of line rating, in the same order as lines.",
+      "type": "array",
+      "items": {"type": "number", "minimum": 0}
+    },
+    "season": {"enum": ["monsoon", "post_monsoon", "summer"]},
+    "renewable_share": {"type": "number", "minimum": 0, "maximum": 1}
+  },
+  "$defs": {
+    "id": {"type": ["integer", "string"]},
+    "bus": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "vm_pu": {"type": "number", "minimum": 0},
+        "vn_kv": {"type": "number", "exclusiveMinimum": 0}
+      }
+    },
+    "line": {
+      "type": "object",
+      "required": ["id", "from_bus", "to_bus"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "from_bus": {"$ref": "#/$defs/id"},
+        "to_bus": {"$ref": "#/$defs/id"}
+      }
+    },
+    "injection": {
+      "type": "object",
+      "required": ["bus", "p_mw"],
+      "properties": {
+        "bus": {"$ref": "#/$defs/id"},
+        "p_mw": {"type": "number"},
+        "q_mvar": {"type": "number"}
+      }
+    }
+  }
 }

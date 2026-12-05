@@ -18,6 +18,7 @@ THEFT_TYPES = (
     "meter_bypass", "meter_stop", "night_tapping", "hooking",
     "temporary_tampering",
 )
+LOOKALIKE_TYPES = ("holiday_absence", "rooftop_solar")
 CONSUMER_TYPES = ("residential", "commercial", "small_industrial")
 
 
@@ -27,6 +28,7 @@ def generate_meter_data(
     days: int = 60,
     interval_minutes: int = 60,
     theft_fraction: float = 0.25,
+    lookalike_fraction: float = 0.25,
     seed: int = 42,
 ) -> pd.DataFrame:
     """Create labelled interval readings and save them as Parquet.
@@ -89,6 +91,19 @@ def generate_meter_data(
         meter = base_kwh.copy()
         hidden_kwh = np.zeros(periods, dtype=float)
         tamper_event = np.zeros(periods, dtype=bool)
+        lookalike_type = "none"
+        if theft_type == "none" and rng.random() < lookalike_fraction:
+            lookalike_type = str(rng.choice(LOOKALIKE_TYPES))
+            if lookalike_type == "holiday_absence":
+                hol_len = min(periods, int(rng.integers(3, 8)) * 24 * 60 // interval_minutes)
+                hol_start = int(rng.integers(0, max(1, periods - hol_len)))
+                meter[hol_start:hol_start + hol_len] *= float(rng.uniform(0.10, 0.20))
+            elif lookalike_type == "rooftop_solar":
+                solar_mask = (hour >= 9.0) & (hour <= 16.0)
+                solar_bell = np.exp(-((hour - 12.5) / 2.2) ** 2)
+                reduction = np.where(solar_mask, 1.0 - float(rng.uniform(0.75, 0.95)) * solar_bell, 1.0)
+                meter *= np.maximum(0.05, reduction)
+
         if theft_type == "meter_bypass":
             meter[active] *= float(rng.uniform(0.25, 0.65))
         elif theft_type == "meter_stop":
@@ -113,6 +128,7 @@ def generate_meter_data(
             "is_event": active,
             "is_suspected_loss": (active & ((meter < base_kwh * 0.95) | (hidden_kwh > 0))),
             "theft_type": theft_type,
+            "lookalike_type": lookalike_type,
             "event_start": timestamps[event_start] if event_start >= 0 else pd.NaT,
             "event_end": timestamps[event_end - 1] if event_end > event_start else pd.NaT,
             "tamper_event": tamper_event,
@@ -132,10 +148,12 @@ def main() -> None:
     parser.add_argument("--days", type=int, default=60)
     parser.add_argument("--interval-minutes", type=int, choices=(15, 30, 60), default=60)
     parser.add_argument("--theft-fraction", type=float, default=0.25)
+    parser.add_argument("--lookalike-fraction", type=float, default=0.25)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()
     frame = generate_meter_data(args.output, args.consumers, args.days,
-                                args.interval_minutes, args.theft_fraction, args.seed)
+                                args.interval_minutes, args.theft_fraction,
+                                args.lookalike_fraction, args.seed)
     print(f"Wrote {len(frame):,} interval records to {args.output}")
     print(frame.groupby("theft_type", observed=True).agg(consumers=("consumer_id", "nunique"), rows=("consumer_id", "size")).to_string())
 

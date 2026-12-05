@@ -1,15 +1,138 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="en" class="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CascadeGuard · Grid Intelligence</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>CascadeGuard — Engineering Workbench</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <script id="tailwind-config">
+      /** @type {import('tailwindcss').Config} */
+      globalThis.tailwind = globalThis.tailwind || {};
+      globalThis.tailwind.config = {
+        darkMode: 'class',
+        theme: {
+          extend: {
+            colors: {
+              'status-normal': '#10B981',
+              'status-high': '#F59E0B',
+              'status-critical': '#F87171',
+              'status-unavailable': '#94A3B8',
+              'chart-cyan': '#22D3EE',
+              'chart-amber': '#F59E0B',
+              'chart-rose': '#FB7185',
+              'chart-emerald': '#34D399',
+              'chart-violet': '#A78BFA',
+              'dark-primary': '#6CD3F7',
+              'dark-on-primary': '#003543',
+              'dark-primary-container': '#269DBE',
+              'dark-on-primary-container': '#00212B',
+              'dark-secondary': '#A8CCDB',
+              'dark-on-secondary': '#0D3541',
+              'dark-secondary-container': '#2A4E5A',
+              'dark-on-secondary-container': '#9ABECD',
+              'dark-tertiary': '#FFB873',
+              'dark-on-tertiary': '#4B2800',
+              'dark-tertiary-container': '#C98031',
+              'dark-on-tertiary-container': '#301800',
+              'dark-error': '#FFB4AB',
+              'dark-on-error': '#690005',
+              'dark-error-container': '#93000A',
+              'dark-on-error-container': '#FFDAD6',
+              'dark-background': '#0B1326',
+              'dark-on-background': '#DAE2FD',
+              'dark-surface': '#0B1326',
+              'dark-surface-dim': '#0B1326',
+              'dark-surface-bright': '#31394D',
+              'dark-surface-container-lowest': '#060E20',
+              'dark-surface-container-low': '#131B2E',
+              'dark-surface-container': '#171F33',
+              'dark-surface-container-high': '#222A3D',
+              'dark-surface-container-highest': '#2D3449',
+              'dark-on-surface': '#DAE2FD',
+              'dark-surface-variant': '#3E484D',
+              'dark-on-surface-variant': '#BDC8CE',
+              'dark-outline': '#879298',
+              'dark-outline-variant': '#3E484D',
+              'dark-inverse-surface': '#DAE2FD',
+              'dark-inverse-on-surface': '#283044',
+              'dark-inverse-primary': '#006780',
+              'dark-shadow': '#000000',
+              'dark-scrim': '#000000',
+            },
+            borderRadius: {
+              'sm': '4px',
+              'DEFAULT': '6px',
+              'md': '8px',
+              'lg': '12px',
+              'full': '9999px',
+            },
+            spacing: {
+              'gutter-xs': '4px',
+              'gutter-sm': '8px',
+              'gutter-md': '12px',
+              'gutter-lg': '16px',
+              'gutter-xl': '24px',
+              'section': '32px',
+              'page-margin': '16px',
+            },
+            fontFamily: {
+              'headline': ['"Inter"', 'sans-serif'],
+              'title': ['"Inter"', 'sans-serif'],
+              'body': ['"Inter"', 'sans-serif'],
+              'label': ['"Inter"', 'sans-serif'],
+              'mono': ['"IBM Plex Mono"', 'monospace'],
+            },
+            fontSize: {
+              'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+              'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '600' }],
+              'title-md': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+              'title-sm': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+              'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+              'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+              'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '500' }],
+              'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+              'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+              'mono-lg': ['20px', { lineHeight: '26px', letterSpacing: '-0.2px', fontWeight: '600' }],
+              'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+              'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+            },
+            transitionDuration: {
+              'state-change': '100ms',
+              'surface-enter': '200ms',
+              'surface-exit': '150ms',
+            },
+            transitionTimingFunction: {
+              'state-change': 'ease-out',
+              'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+              'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+            },
+          },
+        },
+      };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet" />
+    <style>
+      .material-symbols-outlined {
+        display: inline-block;
+        width: 1em;
+        height: 1em;
+        line-height: 1 !important;
+        box-sizing: content-box;
+        overflow: hidden;
+        white-space: nowrap;
+        direction: ltr;
+        vertical-align: middle;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+          transition-duration: 0.01ms !important;
+          animation-duration: 0.01ms !important;
+        }
+      }
+    </style>
   </head>
-  <body>
+  <body class="bg-dark-background text-dark-on-background font-body antialiased selection:bg-dark-primary-container selection:text-dark-on-primary-container">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,0 +1,830 @@
+{
+  "scenario_id": "corridor_v0-ls2.25-k2-2-44",
+  "explanation": {
+    "method": "GNNExplainer",
+    "predicted_propagation_path": [
+      {
+        "line_index": 3,
+        "hop": 1,
+        "failure_probability": 0.9514
+      },
+      {
+        "line_index": 45,
+        "hop": 1,
+        "failure_probability": 0.8977
+      }
+    ],
+    "initial_trips": [
+      2,
+      44
+    ],
+    "predicted_cascade_size": 1.71,
+    "predicted_load_loss_mw": 127.87,
+    "critical_propagation_lines": [
+      {
+        "line_index": 70,
+        "attribution_score": 0.675,
+        "failure_probability": 0.0,
+        "mask_weight": 0.675033
+      },
+      {
+        "line_index": 68,
+        "attribution_score": 0.6606,
+        "failure_probability": 0.0,
+        "mask_weight": 0.660561
+      },
+      {
+        "line_index": 48,
+        "attribution_score": 0.6585,
+        "failure_probability": 0.0,
+        "mask_weight": 0.658497
+      },
+      {
+        "line_index": 74,
+        "attribution_score": 0.654,
+        "failure_probability": 0.0004,
+        "mask_weight": 0.654045
+      },
+      {
+        "line_index": 73,
+        "attribution_score": 0.6397,
+        "failure_probability": 0.0001,
+        "mask_weight": 0.639677
+      }
+    ],
+    "critical_buses": [
+      {
+        "bus_index": 19,
+        "attribution_score": 0.6533,
+        "mask_weight": 0.653348
+      },
+      {
+        "bus_index": 10,
+        "attribution_score": 0.6376,
+        "mask_weight": 0.637618
+      },
+      {
+        "bus_index": 18,
+        "attribution_score": 0.6207,
+        "mask_weight": 0.620666
+      },
+      {
+        "bus_index": 1,
+        "attribution_score": 0.62,
+        "mask_weight": 0.619974
+      },
+      {
+        "bus_index": 2,
+        "attribution_score": 0.6185,
+        "mask_weight": 0.618547
+      }
+    ]
+  },
+  "simulator_comparison": {
+    "highlighted_lines": [
+      70,
+      68,
+      48,
+      74,
+      73
+    ],
+    "simulator_failed_lines": [
+      2,
+      3,
+      44,
+      45
+    ],
+    "simulator_propagated_lines": [
+      3,
+      45
+    ],
+    "line_overlap": [],
+    "line_hit_rate": 0.0,
+    "propagated_line_recall": 0.0,
+    "highlighted_buses": [
+      19,
+      10,
+      18,
+      1,
+      2
+    ],
+    "simulator_affected_buses": [
+      11,
+      22,
+      33,
+      38
+    ],
+    "bus_overlap": [],
+    "bus_hit_rate": 0.0
+  },
+  "summary": {
+    "case_count": 6,
+    "mean_line_hit_rate": 0.0,
+    "mean_bus_hit_rate": 0.10000000000000002,
+    "mean_propagated_line_recall": 0.0
+  },
+  "cases": [
+    {
+      "scenario_id": "corridor_v0-ls2.25-k2-2-44",
+      "explanation": {
+        "method": "GNNExplainer",
+        "predicted_propagation_path": [
+          {
+            "line_index": 3,
+            "hop": 1,
+            "failure_probability": 0.9514
+          },
+          {
+            "line_index": 45,
+            "hop": 1,
+            "failure_probability": 0.8977
+          }
+        ],
+        "initial_trips": [
+          2,
+          44
+        ],
+        "predicted_cascade_size": 1.71,
+        "predicted_load_loss_mw": 127.87,
+        "critical_propagation_lines": [
+          {
+            "line_index": 70,
+            "attribution_score": 0.675,
+            "failure_probability": 0.0,
+            "mask_weight": 0.675033
+          },
+          {
+            "line_index": 68,
+            "attribution_score": 0.6606,
+            "failure_probability": 0.0,
+            "mask_weight": 0.660561
+          },
+          {
+            "line_index": 48,
+            "attribution_score": 0.6585,
+            "failure_probability": 0.0,
+            "mask_weight": 0.658497
+          },
+          {
+            "line_index": 74,
+            "attribution_score": 0.654,
+            "failure_probability": 0.0004,
+            "mask_weight": 0.654045
+          },
+          {
+            "line_index": 73,
+            "attribution_score": 0.6397,
+            "failure_probability": 0.0001,
+            "mask_weight": 0.639677
+          }
+        ],
+        "critical_buses": [
+          {
+            "bus_index": 19,
+            "attribution_score": 0.6533,
+            "mask_weight": 0.653348
+          },
+          {
+            "bus_index": 10,
+            "attribution_score": 0.6376,
+            "mask_weight": 0.637618
+          },
+          {
+            "bus_index": 18,
+            "attribution_score": 0.6207,
+            "mask_weight": 0.620666
+          },
+          {
+            "bus_index": 1,
+            "attribution_score": 0.62,
+            "mask_weight": 0.619974
+          },
+          {
+            "bus_index": 2,
+            "attribution_score": 0.6185,
+            "mask_weight": 0.618547
+          }
+        ]
+      },
+      "simulator_comparison": {
+        "highlighted_lines": [
+          70,
+          68,
+          48,
+          74,
+          73
+        ],
+        "simulator_failed_lines": [
+          2,
+          3,
+          44,
+          45
+        ],
+        "simulator_propagated_lines": [
+          3,
+          45
+        ],
+        "line_overlap": [],
+        "line_hit_rate": 0.0,
+        "propagated_line_recall": 0.0,
+        "highlighted_buses": [
+          19,
+          10,
+          18,
+          1,
+          2
+        ],
+        "simulator_affected_buses": [
+          11,
+          22,
+          33,
+          38
+        ],
+        "bus_overlap": [],
+        "bus_hit_rate": 0.0
+      }
+    },
+    {
+      "scenario_id": "corridor_v0-ls2.25-k2-2-69",
+      "explanation": {
+        "method": "GNNExplainer",
+        "predicted_propagation_path": [
+          {
+            "line_index": 3,
+            "hop": 1,
+            "failure_probability": 0.9514
+          }
+        ],
+        "initial_trips": [
+          2,
+          69
+        ],
+        "predicted_cascade_size": 1.85,
+        "predicted_load_loss_mw": 100.39,
+        "critical_propagation_lines": [
+          {
+            "line_index": 35,
+            "attribution_score": 0.6658,
+            "failure_probability": 0.0,
+            "mask_weight": 0.665764
+          },
+          {
+            "line_index": 43,
+            "attribution_score": 0.6568,
+            "failure_probability": 0.0,
+            "mask_weight": 0.656759
+          },
+          {
+            "line_index": 60,
+            "attribution_score": 0.6539,
+            "failure_probability": 0.0,
+            "mask_weight": 0.653853
+          },
+          {
+            "line_index": 39,
+            "attribution_score": 0.6482,
+            "failure_probability": 0.0,
+            "mask_weight": 0.648213
+          },
+          {
+            "line_index": 59,
+            "attribution_score": 0.6434,
+            "failure_probability": 0.0,
+            "mask_weight": 0.643373
+          }
+        ],
+        "critical_buses": [
+          {
+            "bus_index": 20,
+            "attribution_score": 0.6403,
+            "mask_weight": 0.640304
+          },
+          {
+            "bus_index": 37,
+            "attribution_score": 0.6353,
+            "mask_weight": 0.635329
+          },
+          {
+            "bus_index": 23,
+            "attribution_score": 0.6166,
+            "mask_weight": 0.616559
+          },
+          {
+            "bus_index": 8,
+            "attribution_score": 0.616,
+            "mask_weight": 0.61596
+          },
+          {
+            "bus_index": 5,
+            "attribution_score": 0.6139,
+            "mask_weight": 0.613919
+          }
+        ]
+      },
+      "simulator_comparison": {
+        "highlighted_lines": [
+          35,
+          43,
+          60,
+          39,
+          59
+        ],
+        "simulator_failed_lines": [
+          2,
+          3,
+          69
+        ],
+        "simulator_propagated_lines": [
+          3
+        ],
+        "line_overlap": [],
+        "line_hit_rate": 0.0,
+        "propagated_line_recall": 0.0,
+        "highlighted_buses": [
+          20,
+          37,
+          23,
+          8,
+          5
+        ],
+        "simulator_affected_buses": [
+          11,
+          22,
+          33,
+          38
+        ],
+        "bus_overlap": [],
+        "bus_hit_rate": 0.0
+      }
+    },
+    {
+      "scenario_id": "corridor_v0-ls2.25-k2-3-42",
+      "explanation": {
+        "method": "GNNExplainer",
+        "predicted_propagation_path": [
+          {
+            "line_index": 43,
+            "hop": 1,
+            "failure_probability": 0.9712
+          },
+          {
+            "line_index": 2,
+            "hop": 1,
+            "failure_probability": 0.9514
+          }
+        ],
+        "initial_trips": [
+          3,
+          42
+        ],
+        "predicted_cascade_size": 1.74,
+        "predicted_load_loss_mw": 130.77,
+        "critical_propagation_lines": [
+          {
+            "line_index": 66,
+            "attribution_score": 0.6669,
+            "failure_probability": 0.0,
+            "mask_weight": 0.666894
+          },
+          {
+            "line_index": 67,
+            "attribution_score": 0.6453,
+            "failure_probability": 0.0,
+            "mask_weight": 0.645267
+          },
+          {
+            "line_index": 60,
+            "attribution_score": 0.6417,
+            "failure_probability": 0.0,
+            "mask_weight": 0.641729
+          },
+          {
+            "line_index": 22,
+            "attribution_score": 0.6407,
+            "failure_probability": 0.0,
+            "mask_weight": 0.640651
+          },
+          {
+            "line_index": 65,
+            "attribution_score": 0.635,
+            "failure_probability": 0.0,
+            "mask_weight": 0.635019
+          }
+        ],
+        "critical_buses": [
+          {
+            "bus_index": 24,
+            "attribution_score": 0.6514,
+            "mask_weight": 0.651415
+          },
+          {
+            "bus_index": 28,
+            "attribution_score": 0.6392,
+            "mask_weight": 0.639235
+          },
+          {
+            "bus_index": 4,
+            "attribution_score": 0.638,
+            "mask_weight": 0.638045
+          },
+          {
+            "bus_index": 19,
+            "attribution_score": 0.6296,
+            "mask_weight": 0.629556
+          },
+          {
+            "bus_index": 7,
+            "attribution_score": 0.6236,
+            "mask_weight": 0.623586
+          }
+        ]
+      },
+      "simulator_comparison": {
+        "highlighted_lines": [
+          66,
+          67,
+          60,
+          22,
+          65
+        ],
+        "simulator_failed_lines": [
+          2,
+          3,
+          42,
+          43
+        ],
+        "simulator_propagated_lines": [
+          2,
+          43
+        ],
+        "line_overlap": [],
+        "line_hit_rate": 0.0,
+        "propagated_line_recall": 0.0,
+        "highlighted_buses": [
+          24,
+          28,
+          4,
+          19,
+          7
+        ],
+        "simulator_affected_buses": [
+          11,
+          22,
+          33,
+          38
+        ],
+        "bus_overlap": [],
+        "bus_hit_rate": 0.0
+      }
+    },
+    {
+      "scenario_id": "corridor_v0-ls2.25-k3-3-70-74",
+      "explanation": {
+        "method": "GNNExplainer",
+        "predicted_propagation_path": [
+          {
+            "line_index": 2,
+            "hop": 1,
+            "failure_probability": 0.9514
+          }
+        ],
+        "initial_trips": [
+          3,
+          70,
+          74
+        ],
+        "predicted_cascade_size": 2.36,
+        "predicted_load_loss_mw": 102.39,
+        "critical_propagation_lines": [
+          {
+            "line_index": 47,
+            "attribution_score": 0.662,
+            "failure_probability": 0.0,
+            "mask_weight": 0.661973
+          },
+          {
+            "line_index": 40,
+            "attribution_score": 0.6508,
+            "failure_probability": 0.0,
+            "mask_weight": 0.650805
+          },
+          {
+            "line_index": 23,
+            "attribution_score": 0.6448,
+            "failure_probability": 0.0,
+            "mask_weight": 0.644822
+          },
+          {
+            "line_index": 57,
+            "attribution_score": 0.6435,
+            "failure_probability": 0.0,
+            "mask_weight": 0.64347
+          },
+          {
+            "line_index": 45,
+            "attribution_score": 0.6373,
+            "failure_probability": 0.0,
+            "mask_weight": 0.637339
+          }
+        ],
+        "critical_buses": [
+          {
+            "bus_index": 22,
+            "attribution_score": 0.6451,
+            "mask_weight": 0.645073
+          },
+          {
+            "bus_index": 26,
+            "attribution_score": 0.6429,
+            "mask_weight": 0.642925
+          },
+          {
+            "bus_index": 7,
+            "attribution_score": 0.6414,
+            "mask_weight": 0.641368
+          },
+          {
+            "bus_index": 2,
+            "attribution_score": 0.6162,
+            "mask_weight": 0.616232
+          },
+          {
+            "bus_index": 4,
+            "attribution_score": 0.6148,
+            "mask_weight": 0.614751
+          }
+        ]
+      },
+      "simulator_comparison": {
+        "highlighted_lines": [
+          47,
+          40,
+          23,
+          57,
+          45
+        ],
+        "simulator_failed_lines": [
+          2,
+          3,
+          70,
+          74
+        ],
+        "simulator_propagated_lines": [
+          2
+        ],
+        "line_overlap": [],
+        "line_hit_rate": 0.0,
+        "propagated_line_recall": 0.0,
+        "highlighted_buses": [
+          22,
+          26,
+          7,
+          2,
+          4
+        ],
+        "simulator_affected_buses": [
+          11,
+          22,
+          33,
+          38
+        ],
+        "bus_overlap": [
+          22
+        ],
+        "bus_hit_rate": 0.2
+      }
+    },
+    {
+      "scenario_id": "corridor_v0-ls2.25-k3-18-72-74",
+      "explanation": {
+        "method": "GNNExplainer",
+        "predicted_propagation_path": [
+          {
+            "line_index": 19,
+            "hop": 1,
+            "failure_probability": 0.9846
+          }
+        ],
+        "initial_trips": [
+          18,
+          72,
+          74
+        ],
+        "predicted_cascade_size": 2.31,
+        "predicted_load_loss_mw": 113.02,
+        "critical_propagation_lines": [
+          {
+            "line_index": 10,
+            "attribution_score": 0.6803,
+            "failure_probability": 0.0,
+            "mask_weight": 0.680336
+          },
+          {
+            "line_index": 29,
+            "attribution_score": 0.6539,
+            "failure_probability": 0.0,
+            "mask_weight": 0.65389
+          },
+          {
+            "line_index": 58,
+            "attribution_score": 0.6526,
+            "failure_probability": 0.0,
+            "mask_weight": 0.652632
+          },
+          {
+            "line_index": 51,
+            "attribution_score": 0.6521,
+            "failure_probability": 0.0,
+            "mask_weight": 0.652106
+          },
+          {
+            "line_index": 35,
+            "attribution_score": 0.6483,
+            "failure_probability": 0.0,
+            "mask_weight": 0.648258
+          }
+        ],
+        "critical_buses": [
+          {
+            "bus_index": 12,
+            "attribution_score": 0.6471,
+            "mask_weight": 0.64715
+          },
+          {
+            "bus_index": 1,
+            "attribution_score": 0.62,
+            "mask_weight": 0.620043
+          },
+          {
+            "bus_index": 33,
+            "attribution_score": 0.6145,
+            "mask_weight": 0.614514
+          },
+          {
+            "bus_index": 22,
+            "attribution_score": 0.6113,
+            "mask_weight": 0.61126
+          },
+          {
+            "bus_index": 7,
+            "attribution_score": 0.6085,
+            "mask_weight": 0.608479
+          }
+        ]
+      },
+      "simulator_comparison": {
+        "highlighted_lines": [
+          10,
+          29,
+          58,
+          51,
+          35
+        ],
+        "simulator_failed_lines": [
+          18,
+          19,
+          72,
+          74
+        ],
+        "simulator_propagated_lines": [
+          19
+        ],
+        "line_overlap": [],
+        "line_hit_rate": 0.0,
+        "propagated_line_recall": 0.0,
+        "highlighted_buses": [
+          12,
+          1,
+          33,
+          22,
+          7
+        ],
+        "simulator_affected_buses": [
+          11,
+          22,
+          33,
+          38
+        ],
+        "bus_overlap": [
+          22,
+          33
+        ],
+        "bus_hit_rate": 0.4
+      }
+    },
+    {
+      "scenario_id": "corridor_v0-ls2.25-k3-25-69-75",
+      "explanation": {
+        "method": "GNNExplainer",
+        "predicted_propagation_path": [
+          {
+            "line_index": 24,
+            "hop": 1,
+            "failure_probability": 0.9536
+          }
+        ],
+        "initial_trips": [
+          25,
+          69,
+          75
+        ],
+        "predicted_cascade_size": 2.31,
+        "predicted_load_loss_mw": 80.64,
+        "critical_propagation_lines": [
+          {
+            "line_index": 71,
+            "attribution_score": 0.7075,
+            "failure_probability": 0.0063,
+            "mask_weight": 0.707454
+          },
+          {
+            "line_index": 55,
+            "attribution_score": 0.6631,
+            "failure_probability": 0.0,
+            "mask_weight": 0.663127
+          },
+          {
+            "line_index": 62,
+            "attribution_score": 0.6599,
+            "failure_probability": 0.0,
+            "mask_weight": 0.659853
+          },
+          {
+            "line_index": 48,
+            "attribution_score": 0.6561,
+            "failure_probability": 0.0,
+            "mask_weight": 0.656111
+          },
+          {
+            "line_index": 57,
+            "attribution_score": 0.6446,
+            "failure_probability": 0.0,
+            "mask_weight": 0.64461
+          }
+        ],
+        "critical_buses": [
+          {
+            "bus_index": 32,
+            "attribution_score": 0.6264,
+            "mask_weight": 0.626391
+          },
+          {
+            "bus_index": 4,
+            "attribution_score": 0.6127,
+            "mask_weight": 0.612737
+          },
+          {
+            "bus_index": 3,
+            "attribution_score": 0.6068,
+            "mask_weight": 0.606845
+          },
+          {
+            "bus_index": 5,
+            "attribution_score": 0.6064,
+            "mask_weight": 0.606359
+          },
+          {
+            "bus_index": 31,
+            "attribution_score": 0.6062,
+            "mask_weight": 0.606233
+          }
+        ]
+      },
+      "simulator_comparison": {
+        "highlighted_lines": [
+          71,
+          55,
+          62,
+          48,
+          57
+        ],
+        "simulator_failed_lines": [
+          24,
+          25,
+          69,
+          75
+        ],
+        "simulator_propagated_lines": [
+          24
+        ],
+        "line_overlap": [],
+        "line_hit_rate": 0.0,
+        "propagated_line_recall": 0.0,
+        "highlighted_buses": [
+          32,
+          4,
+          3,
+          5,
+          31
+        ],
+        "simulator_affected_buses": [
+          22,
+          33,
+          38
+        ],
+        "bus_overlap": [],
+        "bus_hit_rate": 0.0
+      }
+    }
+  ]
+}

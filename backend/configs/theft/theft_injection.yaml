@@ -1,1 +1,65 @@
-# OWNER: P2 | STATUS: LOCKED (until P1 handoff done)
+# OWNER: P2/P4 | STATUS: FROZEN
+preset_version: "1.0.0"
+frozen_at: "2026-12-05"
+seed: 42
+
+public_dataset_sources:
+  - name: "SGCC Electricity Theft Dataset"
+    source: "State Grid Corporation of China (Zheng et al., 2018)"
+    records: "42,372 consumers, daily kWh (2014-01-01 to 2016-10-31), binary FLAG"
+    usage: "Supervised daily-resolution theft benchmark"
+    loader: "cascadeguard.theft.public_datasets.load_sgcc"
+    committed: false
+  - name: "Irish CER / ISSDA Smart Metering Trial"
+    source: "Commission for Energy Regulation / ISSDA (Jokar et al., 2016)"
+    records: "30-minute residential and SME interval data"
+    usage: "Realistic base-load profile reference for synthetic injection"
+    committed: false
+  - name: "London Low Carbon London Smart Meter Dataset"
+    source: "UK Power Networks / London Datastore"
+    records: "Half-hourly smart meter readings"
+    usage: "Realistic residential load and solar/holiday variability reference"
+    committed: false
+
+synthetic_injection_rules:
+  theft_fraction: 0.25
+  theft_types:
+    meter_bypass:
+      description: "Metered kWh scaled down to 25%-65% of true consumption during event window"
+      scale_range: [0.25, 0.65]
+    meter_stop:
+      description: "Metered kWh forced to 0.0 during event window"
+      scale: 0.0
+    night_tapping:
+      description: "Unmetered feeder load added at night (22:00-05:30), 20%-80% of base load"
+      hours: "22:00-05:30"
+      extra_fraction_range: [0.20, 0.80]
+    hooking:
+      description: "Constant unmetered feeder load (0.4-4.0 kW) added without modifying consumer meter"
+      extra_kw_range: [0.4, 4.0]
+    temporary_tampering:
+      description: "Intermittent (65% probability) meter suppression (0%-35% of base) during event window"
+      duty_cycle: 0.65
+      scale_range: [0.0, 0.35]
+
+legitimate_lookalikes:
+  lookalike_fraction_of_normal: 0.25
+  types:
+    holiday_absence:
+      description: "Multi-day (3-7 days) legitimate absence dropping load to 10%-20% standby baseline"
+      duration_days_range: [3, 7]
+      standby_scale_range: [0.10, 0.20]
+      label_is_event: false
+      label_theft_type: "none"
+    rooftop_solar:
+      description: "Daytime (09:00-16:00) behind-the-meter solar PV offsetting net metered load to 5%-25%"
+      solar_hours: "09:00-16:00"
+      net_scale_range: [0.05, 0.25]
+      label_is_event: false
+      label_theft_type: "none"
+
+splits:
+  train_fraction: 0.70
+  calibration_fraction: 0.15   # stored as 'validation' in meter_readings.parquet
+  test_fraction: 0.15
+  grouping: "consumer_id"      # one consumer never crosses splits

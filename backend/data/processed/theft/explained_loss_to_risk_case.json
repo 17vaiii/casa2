@@ -1,0 +1,62 @@
+{
+  "case_title": "Suspected Peenya Distribution Loss Driving Corridor Cascade Risk",
+  "distribution_loss_evidence": {
+    "substation": "PEENYA",
+    "substation_ntl": {
+      "substation": "PEENYA",
+      "metered_kwh": 7297557.592903318,
+      "est_hidden_kwh": 120671.94901190836,
+      "true_hidden_kwh": 118791.640625,
+      "est_ntl_ratio": 0.0165359365069292,
+      "true_ntl_ratio": 0.016278273807735583
+    },
+    "top_inspection_lead": {
+      "rank": 1,
+      "lead_id": "C0003242",
+      "dt_id": "PEENYA_F04_DT0",
+      "score": 0.9867,
+      "score_interval": [
+        0.9333,
+        1.0
+      ],
+      "confidence": "high",
+      "expected_kwh_at_stake": 9726.4,
+      "reason_codes": [
+        "PEER_DIVERGENCE",
+        "DT_RESIDUAL",
+        "FEEDER_RESIDUAL",
+        "CONSUMPTION_DROP",
+        "STEP_CHANGE",
+        "ZERO_READS",
+        "TAMPER_EVENTS"
+      ],
+      "summary": "Suspected non-technical loss (score 99%, high confidence): Peers of the same type on the same feeder changed by +2% while this consumer changed by -85%; Transformer PEENYA_F04_DT0 unexplained loss rose by 23.7% of its input (z = 100). Requires field verification."
+    }
+  },
+  "modeled_grid_risk_impact": {
+    "season": "monsoon",
+    "intensity": 1.0,
+    "contingency_trips": [
+      "[",
+      "0",
+      "]"
+    ],
+    "scada_view": {
+      "sim_load_lost_mw": 0.0,
+      "sim_cascade": false,
+      "gnn_predicted_load_lost_mw": 79.16,
+      "gnn_cascade_prob": 0.1605
+    },
+    "theft_aware_view": {
+      "sim_load_lost_mw": 310.13,
+      "sim_cascade": true,
+      "gnn_predicted_load_lost_mw": 288.53,
+      "gnn_cascade_prob": 0.8525
+    },
+    "ground_truth_view": {
+      "sim_load_lost_mw": 310.16,
+      "sim_cascade": true
+    },
+    "explanation": "Under SCADA-only demand, N-1 trip ['[', '0', ']'] in monsoon appears safe (0.0 MW lost, cascade=False, GNN prob=0.160). Including estimated unmetered distribution loss (Peenya est_ntl_ratio=0.0165) raises corridor loading so the same N-1 triggers a cascade with 310.13 MW lost (matching ground truth 310.16 MW; GNN prob=0.852)."
+  }
+}

@@ -1,6 +1,57 @@
 [
-  {"strategy": "Random Audit", "visits": 50, "recovered_kwh": 14200, "hits": 7},
-  {"strategy": "Billing Threshold", "visits": 50, "recovered_kwh": 26800, "hits": 16},
-  {"strategy": "Feeder Balance Only", "visits": 50, "recovered_kwh": 34900, "hits": 23},
-  {"strategy": "P4 Fusion (Conformal)", "visits": 50, "recovered_kwh": 51400, "hits": 36}
+  {
+    "strategy":"random",
+    "visits":40.0,
+    "hits":1.4,
+    "precision":0.035,
+    "network_leads":0.85,
+    "recovered_kwh":700.1785326004,
+    "recovered_kwh_per_visit":17.504463315,
+    "travel_km":115.072911946,
+    "net_value_inr":-13975.5730704482
+  },
+  {
+    "strategy":"rule_based",
+    "visits":40.0,
+    "hits":40.0,
+    "precision":1.0,
+    "network_leads":0.0,
+    "recovered_kwh":48997.12109375,
+    "recovered_kwh_per_visit":1224.9280273438,
+    "travel_km":110.9607069763,
+    "net_value_inr":324205.8299818417
+  },
+  {
+    "strategy":"score",
+    "visits":40.0,
+    "hits":40.0,
+    "precision":1.0,
+    "network_leads":0.0,
+    "recovered_kwh":24284.04296875,
+    "recovered_kwh_per_visit":607.1010742188,
+    "travel_km":121.6089354221,
+    "net_value_inr":150948.0773956977
+  },
+  {
+    "strategy":"expected_value",
+    "visits":40.0,
+    "hits":35.0,
+    "precision":0.875,
+    "network_leads":13.0,
+    "recovered_kwh":105926.109375,
+    "recovered_kwh_per_visit":2648.152734375,
+    "travel_km":112.178893121,
+    "net_value_inr":722678.2932969742
+  },
+  {
+    "strategy":"value_route",
+    "visits":40.0,
+    "hits":35.0,
+    "precision":0.875,
+    "network_leads":13.0,
+    "recovered_kwh":105869.390625,
+    "recovered_kwh_per_visit":2646.734765625,
+    "travel_km":110.2318331832,
+    "net_value_inr":722329.9385454212
+  }
 ]

@@ -1,71 +1,112 @@
 # OWNER: P1 | STATUS: ACTIVE
-"""Adversarial worst-case contingency and attack finder for transmission grids.
-
-Implements P1-8:
-  - Beam search and greedy search to discover minimum-k combinations causing maximum corridor blackout
-  - Verifies candidate outages against AC cascade simulation
-"""
+"""Search offline benchmark contingencies and verify a small shortlist with AC simulation."""
 
 from __future__ import annotations
 
-import heapq
+import argparse
+import json
+from pathlib import Path
 from typing import Any
-import pandapower as pp
 
+import pandapower as pp
+import torch
+
+from cascadeguard.cascade_ml.gnn import CascadeGNN
+from cascadeguard.cascade_ml.screening import ContingencyScreener
+from cascadeguard.data.scenario_generator import grid_snapshot
+from cascadeguard.grid.loaders import SUPPORTED_GRIDS, load_grid
 from cascadeguard.sim.cascade_engine import simulate_cascade
-from cascadeguard.sim.outcomes import CascadeResult
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_CHECKPOINT = ROOT / "data/models/cascade_gnn.pt"
+DEFAULT_OUTPUT = ROOT / "data/processed/vulnerability_report.json"
 
 
 def find_worst_case_attack(
     net: pp.pandapowerNet,
     k_max: int = 2,
     beam_width: int = 5,
+    *,
+    top_k: int = 5,
+    checkpoint_path: Path = DEFAULT_CHECKPOINT,
 ) -> dict[str, Any]:
-    """Find the worst-case line outage combinations of size up to k_max using beam search."""
-    num_lines = len(net.line)
-    
-    # Initial beam with single outages
-    beam: list[tuple[float, list[int], CascadeResult]] = []
+    """Rank outages on an offline simulation fixture and verify only the top candidates."""
+    if not 1 <= k_max <= 3 or beam_width < 1 or top_k < 1:
+        raise ValueError("Expected 1 <= k_max <= 3, beam_width >= 1 and top_k >= 1")
+    checkpoint = torch.load(checkpoint_path, map_location="cpu", weights_only=True)
+    model = CascadeGNN(**checkpoint.get("model_config", {}))
+    model.load_state_dict(checkpoint.get("model_state", checkpoint))
+    screener = ContingencyScreener(model)
+    snapshot = grid_snapshot(net)
+    lines = [int(i) for i in net.line.index[net.line.in_service]]
+    if not lines:
+        raise ValueError("The benchmark has no in-service lines")
 
-    for line_idx in range(num_lines):
-        res = simulate_cascade(net, initial_trips=[line_idx])
-        score = res.load_lost_mw * 2.0 + res.total_lines_tripped * 5.0
-        beam.append((score, [line_idx], res))
+    def sort_key(row):
+        return (-row["fitness"], len(row["trips"]), tuple(row["trips"]))
 
-    beam.sort(key=lambda x: x[0], reverse=True)
-    beam = beam[:beam_width]
+    candidates = {(line,) for line in lines}
+    ranked = []
+    screened_count = 0
+    for order in range(1, min(k_max, len(lines)) + 1):
+        screened = screener.screen_contingencies(snapshot, [list(t) for t in sorted(candidates)],
+                                                 top_k=len(candidates))
+        rows = screened["top_contingencies"]
+        for row in rows:
+            row["fitness"] = 2.0 * row["predicted_load_loss_mw"] + 10.0 * row["has_cascade_prob"]
+        rows.sort(key=sort_key)
+        screened_count += len(rows)
+        ranked.extend(rows[:top_k])
+        if order < k_max:
+            candidates = {
+                tuple(sorted([*row["trips"], line]))
+                for row in rows[:beam_width] for line in lines if line not in row["trips"]
+            }
 
-    # Expand beam up to k_max
-    current_k = 1
-    best_overall = beam[0]
-
-    while current_k < k_max:
-        current_k += 1
-        candidates: list[tuple[float, list[int], CascadeResult]] = []
-
-        for score, current_trips, _ in beam:
-            last_trip = current_trips[-1]
-            for next_line in range(last_trip + 1, num_lines):
-                new_trips = current_trips + [next_line]
-                res = simulate_cascade(net, initial_trips=new_trips)
-                new_score = res.load_lost_mw * 2.0 + res.total_lines_tripped * 5.0
-                candidates.append((new_score, new_trips, res))
-
-        if not candidates:
-            break
-
-        candidates.sort(key=lambda x: x[0], reverse=True)
-        beam = candidates[:beam_width]
-        if beam[0][0] > best_overall[0]:
-            best_overall = beam[0]
-
-    worst_score, worst_trips, worst_res = best_overall
+    verified = []
+    for row in sorted(ranked, key=sort_key)[:top_k]:
+        result = simulate_cascade(net, initial_trips=row["trips"])
+        verified.append({
+            "k": len(row["trips"]),
+            "worst_trips": row["trips"],
+            "worst_trip_names": result.initial_trip_names,
+            "total_lines_tripped": result.total_lines_tripped,
+            "load_lost_mw": result.load_lost_mw,
+            "bengaluru_load_lost_mw": result.bengaluru_load_lost_mw,
+            "blackout": result.blackout,
+            "converged": result.converged,
+            "prediction": row,
+        })
+    converged = [row for row in verified if row["converged"]]
+    best = max(converged, key=lambda row: (row["load_lost_mw"], row["total_lines_tripped"], -row["k"]), default=None)
     return {
-        "k": len(worst_trips),
-        "worst_trips": worst_trips,
-        "worst_trip_names": worst_res.initial_trip_names,
-        "total_lines_tripped": worst_res.total_lines_tripped,
-        "load_lost_mw": worst_res.load_lost_mw,
-        "bengaluru_load_lost_mw": worst_res.bengaluru_load_lost_mw,
-        "blackout": worst_res.blackout,
+        **(best or {}),
+        "status": "verified" if best is not None else "no_converged_candidates",
+        "screened_count": screened_count,
+        "verified_count": len(verified),
+        "checkpoint": Path(checkpoint_path).name,
+        "settings": {"k_max": k_max, "beam_width": beam_width, "top_k": top_k},
+        "verified_shortlist": verified,
     }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--grid", choices=sorted(SUPPORTED_GRIDS), default="ieee14")
+    parser.add_argument("--k-max", type=int, default=2)
+    parser.add_argument("--beam-width", type=int, default=5)
+    parser.add_argument("--top-k", type=int, default=5)
+    parser.add_argument("--checkpoint", type=Path, default=DEFAULT_CHECKPOINT)
+    parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    args = parser.parse_args()
+    torch.set_num_threads(2)
+    report = find_worst_case_attack(load_grid(args.grid), args.k_max, args.beam_width,
+                                    top_k=args.top_k, checkpoint_path=args.checkpoint)
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps({"grid": args.grid, **report}, indent=2) + "\n", encoding="utf-8")
+    print(f"{args.grid}: screened {report['screened_count']}, verified {report['verified_count']} using AC simulation.")
+    print(f"Wrote {args.output}")
+
+
+if __name__ == "__main__":
+    main()

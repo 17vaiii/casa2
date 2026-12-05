@@ -6,10 +6,13 @@ Implements P3-2 benchmark comparison against the Cascade GNN.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor, GradientBoostingClassifier
+import yaml
+from sklearn.dummy import DummyClassifier
+from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor, GradientBoostingClassifier, GradientBoostingRegressor
 from sklearn.linear_model import LogisticRegression, Ridge
 from sklearn.metrics import accuracy_score, f1_score, roc_auc_score, mean_absolute_error
 
@@ -83,41 +86,53 @@ def extract_tabular_features(df: pd.DataFrame) -> tuple[np.ndarray, np.ndarray, 
     return X, y_cascade, y_loss
 
 
+def load_baseline_config() -> dict:
+    path = Path(__file__).resolve().parents[2] / "configs/model/baselines.yaml"
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
 class TabularBaselines:
-    """Trains and evaluates tabular baselines on cascade datasets."""
+    """Fit and compare tabular cascade classifiers and regressors."""
 
     def __init__(self, random_state: int = 42):
-        self.rf_clf = RandomForestClassifier(n_estimators=100, max_depth=10, random_state=random_state, n_jobs=-1)
-        self.rf_reg = RandomForestRegressor(n_estimators=100, max_depth=10, random_state=random_state, n_jobs=-1)
-        self.log_reg = LogisticRegression(max_iter=500, random_state=random_state)
-        self.ridge = Ridge(alpha=1.0, random_state=random_state)
-
-    def fit(self, X_train: np.ndarray, y_cascade_train: np.ndarray, y_loss_train: np.ndarray) -> None:
-        self.rf_clf.fit(X_train, y_cascade_train)
-        self.rf_reg.fit(X_train, y_loss_train)
-        self.log_reg.fit(X_train, y_cascade_train)
-        self.ridge.fit(X_train, y_loss_train)
-
-    def evaluate(self, X_test: np.ndarray, y_cascade_test: np.ndarray, y_loss_test: np.ndarray) -> dict[str, Any]:
-        rf_pred = self.rf_clf.predict(X_test)
-        rf_probs = self.rf_clf.predict_proba(X_test)[:, 1]
-        rf_loss_pred = self.rf_reg.predict(X_test)
-
-        log_pred = self.log_reg.predict(X_test)
-        log_probs = self.log_reg.predict_proba(X_test)[:, 1]
-        ridge_loss_pred = self.ridge.predict(X_test)
-
-        return {
-            "random_forest": {
-                "accuracy": float(accuracy_score(y_cascade_test, rf_pred)),
-                "f1": float(f1_score(y_cascade_test, rf_pred, zero_division=0)),
-                "roc_auc": float(roc_auc_score(y_cascade_test, rf_probs)),
-                "load_loss_mae": float(mean_absolute_error(y_loss_test, rf_loss_pred)),
-            },
-            "logistic_regression": {
-                "accuracy": float(accuracy_score(y_cascade_test, log_pred)),
-                "f1": float(f1_score(y_cascade_test, log_pred, zero_division=0)),
-                "roc_auc": float(roc_auc_score(y_cascade_test, log_probs)),
-                "load_loss_mae": float(mean_absolute_error(y_loss_test, ridge_loss_pred)),
-            },
+        cfg = load_baseline_config()
+        self.classifiers = {
+            "random_forest": RandomForestClassifier(**cfg["random_forest"], random_state=random_state),
+            "logistic_regression": LogisticRegression(**cfg["logistic_regression"], random_state=random_state),
+            "gradient_boosting": GradientBoostingClassifier(**cfg["gradient_boosting"], random_state=random_state),
         }
+        self.loss_regressors = {
+            "random_forest": RandomForestRegressor(**cfg["random_forest"], random_state=random_state),
+            "logistic_regression": Ridge(**cfg["ridge"], random_state=random_state),
+            "gradient_boosting": GradientBoostingRegressor(**cfg["gradient_boosting"], random_state=random_state),
+        }
+        self.size_regressor = GradientBoostingRegressor(**cfg["gradient_boosting"], random_state=random_state)
+
+    def fit(self, X_train, y_cascade_train, y_loss_train, y_size_train=None) -> None:
+        single_class = len(np.unique(y_cascade_train)) < 2
+        for name, model in self.classifiers.items():
+            if single_class:
+                model = self.classifiers[name] = DummyClassifier(strategy="most_frequent")
+            model.fit(X_train, y_cascade_train)
+        for model in self.loss_regressors.values():
+            model.fit(X_train, y_loss_train)
+        if y_size_train is not None:
+            self.size_regressor.fit(X_train, y_size_train)
+
+    def evaluate(self, X_test, y_cascade_test, y_loss_test, y_size_test=None) -> dict[str, Any]:
+        metrics = {}
+        for name, model in self.classifiers.items():
+            predictions = model.predict(X_test)
+            probabilities = model.predict_proba(X_test)
+            positive = probabilities[:, list(model.classes_).index(1)] if 1 in model.classes_ else np.zeros(len(X_test))
+            metrics[name] = {
+                "accuracy": float(accuracy_score(y_cascade_test, predictions)),
+                "f1": float(f1_score(y_cascade_test, predictions, zero_division=0)),
+                "roc_auc": float(roc_auc_score(y_cascade_test, positive)) if len(np.unique(y_cascade_test)) == 2 else None,
+                "load_loss_mae": float(mean_absolute_error(y_loss_test, self.loss_regressors[name].predict(X_test))),
+            }
+        if y_size_test is not None:
+            metrics["gradient_boosting"]["cascade_size_mae"] = float(
+                mean_absolute_error(y_size_test, self.size_regressor.predict(X_test))
+            )
+        return metrics

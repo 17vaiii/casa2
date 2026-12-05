@@ -1,0 +1,563 @@
+{
+  "summary": {
+    "no_action": {
+      "scenarios": 12,
+      "mean_load_lost_mw": 124.17,
+      "mean_load_lost_pct": 37.83,
+      "mean_action_count": 0.0,
+      "mean_runtime_s": 0.0924,
+      "total_runtime_s": 1.109,
+      "verification_pass_rate": 0.3333,
+      "fallback_rate": 0.0
+    },
+    "greedy": {
+      "scenarios": 12,
+      "mean_load_lost_mw": 124.17,
+      "mean_load_lost_pct": 37.83,
+      "mean_action_count": 0.0,
+      "mean_runtime_s": 0.2827,
+      "total_runtime_s": 3.3921,
+      "verification_pass_rate": 0.3333,
+      "fallback_rate": 0.0
+    },
+    "optimized_without_retrieval": {
+      "scenarios": 12,
+      "mean_load_lost_mw": 124.17,
+      "mean_load_lost_pct": 37.83,
+      "mean_action_count": 0.0,
+      "mean_runtime_s": 1.0763,
+      "total_runtime_s": 12.9151,
+      "verification_pass_rate": 0.3333,
+      "fallback_rate": 0.0
+    },
+    "optimized_with_retrieval": {
+      "scenarios": 12,
+      "mean_load_lost_mw": 124.17,
+      "mean_load_lost_pct": 37.83,
+      "mean_action_count": 0.0,
+      "mean_runtime_s": 0.8735,
+      "total_runtime_s": 10.4821,
+      "verification_pass_rate": 0.3333,
+      "fallback_rate": 0.0
+    },
+    "retrieval_precision_at_3": 0.0
+  },
+  "records": [
+    {
+      "season": "monsoon",
+      "event": "N-1 [0]",
+      "no_action": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 0.0991,
+        "verified": false,
+        "fallback": false
+      },
+      "greedy": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 0.2699,
+        "verified": false,
+        "fallback": false
+      },
+      "optimized_without_retrieval": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 1.5904,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_optimizer"
+      },
+      "optimized_with_retrieval": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 1.244,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_fallback_greedy",
+        "retrieved_case_ids": [
+          "summer|scada|tie loss",
+          "summer|scada|N-1 [68] + tie loss",
+          "summer|scada|N-1 [69] + tie loss"
+        ]
+      }
+    },
+    {
+      "season": "monsoon",
+      "event": "N-1 [22]",
+      "no_action": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 0.0893,
+        "verified": false,
+        "fallback": false
+      },
+      "greedy": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 0.3521,
+        "verified": false,
+        "fallback": false
+      },
+      "optimized_without_retrieval": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 1.7759,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_optimizer"
+      },
+      "optimized_with_retrieval": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 1.308,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_fallback_greedy",
+        "retrieved_case_ids": [
+          "summer|scada|N-1 [22] + tie loss",
+          "summer|scada|tie loss",
+          "summer|scada|N-1 [69] + tie loss"
+        ]
+      }
+    },
+    {
+      "season": "monsoon",
+      "event": "N-2 [0, 2]",
+      "no_action": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 0.0885,
+        "verified": false,
+        "fallback": false
+      },
+      "greedy": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 0.3755,
+        "verified": false,
+        "fallback": false
+      },
+      "optimized_without_retrieval": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 1.5174,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_optimizer"
+      },
+      "optimized_with_retrieval": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 1.7916,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_fallback_greedy",
+        "retrieved_case_ids": [
+          "summer|scada|N-1 [2] + tie loss",
+          "summer|scada|tie loss",
+          "summer|scada|N-1 [69] + tie loss"
+        ]
+      }
+    },
+    {
+      "season": "monsoon",
+      "event": "tie loss",
+      "no_action": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 0.0581,
+        "verified": false,
+        "fallback": false
+      },
+      "greedy": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 0.2245,
+        "verified": false,
+        "fallback": false
+      },
+      "optimized_without_retrieval": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 1.4398,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_optimizer"
+      },
+      "optimized_with_retrieval": {
+        "load_lost_mw": 132.5,
+        "load_lost_pct": 43.30065359477124,
+        "actions": 0,
+        "time_s": 1.2558,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_fallback_greedy",
+        "retrieved_case_ids": [
+          "summer|scada|tie loss",
+          "summer|scada|N-1 [68] + tie loss",
+          "summer|scada|N-1 [69] + tie loss"
+        ]
+      }
+    },
+    {
+      "season": "post_monsoon",
+      "event": "N-1 [0]",
+      "no_action": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 0.092,
+        "verified": false,
+        "fallback": false
+      },
+      "greedy": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 0.2824,
+        "verified": false,
+        "fallback": false
+      },
+      "optimized_without_retrieval": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 1.5754,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_optimizer"
+      },
+      "optimized_with_retrieval": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 1.2617,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_fallback_greedy",
+        "retrieved_case_ids": [
+          "summer|scada|tie loss",
+          "summer|scada|N-1 [68] + tie loss",
+          "summer|scada|N-1 [69] + tie loss"
+        ]
+      }
+    },
+    {
+      "season": "post_monsoon",
+      "event": "N-2 [1, 51]",
+      "no_action": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 0.094,
+        "verified": false,
+        "fallback": false
+      },
+      "greedy": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 0.2702,
+        "verified": false,
+        "fallback": false
+      },
+      "optimized_without_retrieval": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 1.5866,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_optimizer"
+      },
+      "optimized_with_retrieval": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 1.2655,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_fallback_greedy",
+        "retrieved_case_ids": [
+          "summer|scada|tie loss",
+          "summer|scada|N-1 [68] + tie loss",
+          "summer|scada|N-1 [69] + tie loss"
+        ]
+      }
+    },
+    {
+      "season": "post_monsoon",
+      "event": "N-1 [22]",
+      "no_action": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 0.0899,
+        "verified": false,
+        "fallback": false
+      },
+      "greedy": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 0.272,
+        "verified": false,
+        "fallback": false
+      },
+      "optimized_without_retrieval": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 1.9838,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_optimizer"
+      },
+      "optimized_with_retrieval": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 1.2155,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_fallback_greedy",
+        "retrieved_case_ids": [
+          "summer|scada|N-1 [22] + tie loss",
+          "summer|scada|tie loss",
+          "summer|scada|N-1 [69] + tie loss"
+        ]
+      }
+    },
+    {
+      "season": "post_monsoon",
+      "event": "tie loss",
+      "no_action": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 0.057,
+        "verified": false,
+        "fallback": false
+      },
+      "greedy": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 0.325,
+        "verified": false,
+        "fallback": false
+      },
+      "optimized_without_retrieval": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 1.4458,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_optimizer"
+      },
+      "optimized_with_retrieval": {
+        "load_lost_mw": 240.0,
+        "load_lost_pct": 70.17543859649123,
+        "actions": 0,
+        "time_s": 0.9654,
+        "verified": false,
+        "fallback": false,
+        "stage": "unverified_fallback_greedy",
+        "retrieved_case_ids": [
+          "summer|scada|tie loss",
+          "summer|scada|N-1 [69] + tie loss",
+          "summer|scada|N-1 [68] + tie loss"
+        ]
+      }
+    },
+    {
+      "season": "summer",
+      "event": "N-1 [0]",
+      "no_action": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.089,
+        "verified": true,
+        "fallback": false
+      },
+      "greedy": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.2704,
+        "verified": true,
+        "fallback": false
+      },
+      "optimized_without_retrieval": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.0,
+        "verified": true,
+        "fallback": false,
+        "stage": "no_action_needed"
+      },
+      "optimized_with_retrieval": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.0473,
+        "verified": true,
+        "fallback": false,
+        "stage": "no_action_needed",
+        "retrieved_case_ids": [
+          "post_monsoon|scada|N-1 [0]",
+          "summer|scada|tie loss",
+          "post_monsoon|scada|N-1 [20]"
+        ]
+      }
+    },
+    {
+      "season": "summer",
+      "event": "N-1 [22]",
+      "no_action": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.2093,
+        "verified": true,
+        "fallback": false
+      },
+      "greedy": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.2708,
+        "verified": true,
+        "fallback": false
+      },
+      "optimized_without_retrieval": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.0,
+        "verified": true,
+        "fallback": false,
+        "stage": "no_action_needed"
+      },
+      "optimized_with_retrieval": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.0415,
+        "verified": true,
+        "fallback": false,
+        "stage": "no_action_needed",
+        "retrieved_case_ids": [
+          "summer|scada|N-1 [22] + tie loss",
+          "post_monsoon|scada|N-2 [3, 22]",
+          "summer|scada|tie loss"
+        ]
+      }
+    },
+    {
+      "season": "summer",
+      "event": "N-2 [0, 2]",
+      "no_action": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.0872,
+        "verified": true,
+        "fallback": false
+      },
+      "greedy": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.2715,
+        "verified": true,
+        "fallback": false
+      },
+      "optimized_without_retrieval": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.0,
+        "verified": true,
+        "fallback": false,
+        "stage": "no_action_needed"
+      },
+      "optimized_with_retrieval": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.0432,
+        "verified": true,
+        "fallback": false,
+        "stage": "no_action_needed",
+        "retrieved_case_ids": [
+          "post_monsoon|scada|N-1 [0]",
+          "post_monsoon|scada|N-1 [2]",
+          "post_monsoon|scada|N-2 [2, 46]"
+        ]
+      }
+    },
+    {
+      "season": "summer",
+      "event": "tie loss",
+      "no_action": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.0556,
+        "verified": true,
+        "fallback": false
+      },
+      "greedy": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.2078,
+        "verified": true,
+        "fallback": false
+      },
+      "optimized_without_retrieval": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.0,
+        "verified": true,
+        "fallback": false,
+        "stage": "no_action_needed"
+      },
+      "optimized_with_retrieval": {
+        "load_lost_mw": 0.0,
+        "load_lost_pct": 0.0,
+        "actions": 0,
+        "time_s": 0.0426,
+        "verified": true,
+        "fallback": false,
+        "stage": "no_action_needed",
+        "retrieved_case_ids": [
+          "summer|scada|tie loss",
+          "post_monsoon|scada|N-1 [6] + tie loss",
+          "post_monsoon|scada|N-1 [5] + tie loss"
+        ]
+      }
+    }
+  ]
+}

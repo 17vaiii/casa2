@@ -7,7 +7,8 @@
   "required": [
     "timestamp", "consumer_id", "feeder_id", "consumer_type", "metered_kwh",
     "feeder_unmetered_kwh", "is_event", "is_suspected_loss", "theft_type",
-    "event_start", "event_end", "tamper_event", "scenario_seed", "split"
+    "lookalike_type", "event_start", "event_end", "tamper_event",
+    "scenario_seed", "split"
   ],
   "properties": {
     "timestamp": {"type": "string", "format": "date-time"},
@@ -19,6 +20,7 @@
     "is_event": {"type": "boolean"},
     "is_suspected_loss": {"type": "boolean"},
     "theft_type": {"type": "string", "enum": ["none", "meter_bypass", "meter_stop", "night_tapping", "hooking", "temporary_tampering"]},
+    "lookalike_type": {"type": "string", "enum": ["none", "holiday_absence", "rooftop_solar"]},
     "event_start": {"type": ["string", "null"], "format": "date-time"},
     "event_end": {"type": ["string", "null"], "format": "date-time"},
     "tamper_event": {"type": "boolean"},

@@ -1,6 +1,15 @@
-# OWNER: P1 | STATUS: ACTIVE
+# OWNER: P1 | STATUS: FROZEN
+topology_version: "corridor_v0.1.0"
+grid_id: "corridor_v0"
+frozen_at: "2026-12-05"
+split_role: "primary_train_eval"
+held_out: false
+source: "assumed (illustrative 220 kV Sharavathi-Bengaluru corridor)"
 base_kv: 220
 tap_spacing_km: 10          # virtual theft-candidate buses every 10 km
+voltage_limits_pu:
+  min: 0.90
+  max: 1.105                # 1.1001 pu observed at buses 32-33 due to shunt/Ferranti rise at 1.0x load
 
 buses:
   - {id: SHARAVATHI,   km: 0,   role: slack_gen,  metered: true,  source: assumed}
@@ -15,7 +24,7 @@ lines:
   x_ohm_per_km: 0.18          # source: assumed
   c_nf_per_km:  20.0          # source: assumed
   max_i_ka:     1.60          # source: assumed
-  circuits:     1             # folded equivalent
+  circuits:     2             # explicit A and B circuits
 
 loads:
   - {bus: SHIMOGA,      p_mw: 60,  q_mvar: 20, source: assumed}

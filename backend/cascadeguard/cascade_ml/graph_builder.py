@@ -45,7 +45,7 @@ def build_graph(
     q_mvar = np.asarray(raw_q if raw_q is not None else np.zeros(num_buses, dtype=np.float32), dtype=np.float32)
 
     is_slack = np.zeros(num_buses, dtype=np.float32)
-    is_slack[0] = 1.0  # Sharavathi slack bus (km 0)
+    is_slack[np.asarray(record.get("slack_buses", [0]), dtype=int)] = 1.0
 
     x_nodes = np.column_stack([
         vm_pu,
@@ -73,7 +73,10 @@ def build_graph(
 
     raw_trips = record.get("initial_trips")
     initial_trips = set(raw_trips) if raw_trips is not None else set()
-    is_tripped = np.array([1.0 if i in initial_trips else 0.0 for i in range(num_lines)], dtype=np.float32)
+    line_ids = record.get("line_ids")
+    if line_ids is None:
+        line_ids = range(num_lines)
+    is_tripped = np.array([1.0 if i in initial_trips else 0.0 for i in line_ids], dtype=np.float32)
 
     base_line_feats = np.column_stack([
         r_ohm / 10.0,
@@ -96,13 +99,15 @@ def build_graph(
         num_nodes=num_buses,
     )
     data.line_features = torch.tensor(base_line_feats, dtype=torch.float32)
+    data.physical_line_index = edge_index[:, :num_lines]
+    data.line_ids = torch.as_tensor(list(line_ids), dtype=torch.long)
     data.num_lines = num_lines
     data.num_buses = num_buses
 
     if include_targets and "failed_lines" in record:
         raw_failed = record.get("failed_lines")
         failed_set = set(raw_failed) if raw_failed is not None else set()
-        y_lines = np.array([1.0 if i in failed_set else 0.0 for i in range(num_lines)], dtype=np.float32)
+        y_lines = np.array([1.0 if i in failed_set else 0.0 for i in line_ids], dtype=np.float32)
         data.y_lines = torch.tensor(y_lines, dtype=torch.float32)
         
         load_lost = float(record.get("bengaluru_load_lost_mw", record.get("load_lost_mw", 0.0)))

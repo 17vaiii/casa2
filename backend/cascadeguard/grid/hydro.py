@@ -9,8 +9,10 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+
 import yaml
+
+HYDRO_LIMITS_PATH = Path(__file__).resolve().parents[2] / "configs" / "hydro" / "hydro_limits.yaml"
 
 
 @dataclass
@@ -22,6 +24,16 @@ class ReservoirConfig:
     efficiency: float = 0.88
     head_m: float = 335.0
     source: str = "assumed"
+    max_ramp_up_mw_per_min: float = 15.0
+    max_ramp_down_mw_per_min: float = 20.0
+    max_daily_energy_mwh: float = 18000.0
+
+
+def load_reservoir_config(path: Path = HYDRO_LIMITS_PATH) -> ReservoirConfig:
+    """Read reservoir parameters and operating limits from YAML."""
+    with path.open(encoding="utf-8") as stream:
+        config = yaml.safe_load(stream)
+    return ReservoirConfig(**config["reservoir"], **config["limits"])
 
 
 @dataclass
@@ -48,15 +60,26 @@ def dispatch_hydro(
     daily_energy_limit_mwh: float,
     state: HydroDispatchState,
     duration_hours: float = 1.0,
+    *,
+    ramp_window_minutes: float | None = None,
 ) -> tuple[HydroDispatch, HydroDispatchState]:
     """Calculate feasible dispatch bounded by turbine, ramp, and reservoir daily energy."""
     p_req = max(0.0, float(target_mw))
     limited_by: str | None = None
+    reservoir = load_reservoir_config()
+    ramp_minutes = duration_hours * 60 if ramp_window_minutes is None else ramp_window_minutes
+    season_max_mw = min(season_max_mw, reservoir.turbine_capacity_mw)
+    season_min_mw = min(season_min_mw, season_max_mw)
+    daily_energy_limit_mwh = min(daily_energy_limit_mwh, reservoir.max_daily_energy_mwh)
 
     # Ramp rate constraints
     if state.previous_mw is not None:
-        p_max_ramp = state.previous_mw + ramp_limit_mw
-        p_min_ramp = max(0.0, state.previous_mw - ramp_limit_mw)
+        ramp_up = min(ramp_limit_mw, reservoir.max_ramp_up_mw_per_min * ramp_minutes)
+        ramp_down = min(ramp_limit_mw, reservoir.max_ramp_down_mw_per_min * ramp_minutes)
+        if state.reservoir_mcm is not None and state.reservoir_mcm <= reservoir.min_operating_mcm:
+            ramp_up = 0.0
+        p_max_ramp = state.previous_mw + ramp_up
+        p_min_ramp = max(0.0, state.previous_mw - ramp_down)
         if p_req > p_max_ramp:
             p_req = p_max_ramp
             limited_by = "ramp_up"
@@ -68,7 +91,7 @@ def dispatch_hydro(
     if p_req > season_max_mw:
         p_req = season_max_mw
         limited_by = "capacity_max"
-    elif p_req < season_min_mw:
+    elif p_req < season_min_mw and (state.previous_mw is None or season_min_mw <= p_max_ramp):
         p_req = season_min_mw
         limited_by = "capacity_min"
 
