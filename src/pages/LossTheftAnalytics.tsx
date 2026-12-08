@@ -45,14 +45,25 @@ export function LossTheftAnalytics() {
   const techMwh = (inputMwh * techPct) / 100;
   const ntlMwh = (inputMwh * ntlPct) / 100;
 
-  // Group heatmap rows by feeder_id
+  // Group heatmap rows by node_id (wide format) or feeder_id (long format fallback)
   const heatmapByFeeder = useMemo(() => {
     const rows = heatmap.data ?? [];
     const map = new Map<string, Array<{ week: string; val: number }>>();
-    for (const r of rows as Array<{ feeder_id: string; week: string; residual_pct: number }>) {
-      const list = map.get(r.feeder_id) ?? [];
-      list.push({ week: r.week, val: r.residual_pct });
-      map.set(r.feeder_id, list);
+    for (const r of rows as Array<Record<string, unknown>>) {
+      if (typeof r.node_id === "string") {
+        const weekKeys = Object.keys(r)
+          .filter((k) => k !== "node_id" && /^\d+$/.test(k))
+          .sort((a, b) => Number(a) - Number(b))
+          .slice(-4);
+        map.set(
+          r.node_id,
+          weekKeys.map((wk) => ({ week: `W${Number(wk) + 1}`, val: Number(r[wk]) }))
+        );
+      } else if (typeof r.feeder_id === "string") {
+        const list = map.get(r.feeder_id) ?? [];
+        list.push({ week: String(r.week ?? ""), val: Number(r.residual_pct) });
+        map.set(r.feeder_id, list);
+      }
     }
     return Array.from(map.entries()).slice(0, 8);
   }, [heatmap.data]);
@@ -61,10 +72,16 @@ export function LossTheftAnalytics() {
   const totalTxLossMw = (sectionLosses.data ?? []).reduce((sum, r) => sum + r.loss_mw, 0);
 
   const getLeadRef = (lead: Record<string, unknown>) => String(lead.consumer_ref ?? lead.lead_id ?? "");
+  const getLeadFeeder = (lead: Record<string, unknown>) =>
+    typeof lead.feeder_id === "string"
+      ? lead.feeder_id
+      : typeof lead.dt_id === "string"
+      ? lead.dt_id.replace(/_DT\d+$/, "")
+      : String(lead.substation ?? "—");
 
   const rankedLeads = useMemo(() => {
     const list = [...(leads.data ?? [])].filter(
-      (l: { feeder_id?: string }) => selectedFeeder === "all" || l.feeder_id === selectedFeeder
+      (l: Record<string, unknown>) => selectedFeeder === "all" || getLeadFeeder(l) === selectedFeeder
     );
     if (sortMode === "score") {
       list.sort((a, b) => Number(b.score ?? 0) - Number(a.score ?? 0));
@@ -79,17 +96,18 @@ export function LossTheftAnalytics() {
   );
 
   const stratRows = strategies.data ?? [];
-  const fusionStrat = stratRows.find((s: Record<string, unknown>) =>
-    String(s.strategy ?? "").toLowerCase().includes("fusion")
-  );
-  const zStrat = stratRows.find((s: Record<string, unknown>) =>
-    String(s.strategy ?? "").toLowerCase().includes("z")
-  );
-  const randStrat = stratRows.find((s: Record<string, unknown>) =>
-    String(s.strategy ?? "").toLowerCase().includes("random")
-  );
+  const evStrat =
+    stratRows.find((s) => s.strategy === "expected_value") ??
+    stratRows.find((s) => s.strategy === "value_route");
+  const scoreStrat =
+    stratRows.find((s) => s.strategy === "score") ??
+    stratRows.find((s) => s.strategy === "rule_based");
+  const randStrat = stratRows.find((s) => s.strategy === "random");
 
-  const fairness = theft.data?.fairness?.groups ?? [];
+  const fairness =
+    theft.data?.fairness?.operating_points?.threshold?.by_group ??
+    theft.data?.fairness?.operating_points?.top_k?.by_group ??
+    [];
 
   return (
     <div className="flex-1 flex flex-col p-4 gap-4 min-w-0">
@@ -155,10 +173,10 @@ export function LossTheftAnalytics() {
               <thead>
                 <tr className="text-dark-outline border-b border-dark-outline-variant">
                   <th className="text-left py-2 px-2">Feeder</th>
-                  <th className="py-2 px-2">W1</th>
-                  <th className="py-2 px-2">W2</th>
-                  <th className="py-2 px-2">W3</th>
-                  <th className="py-2 px-2">W4</th>
+                  <th className="py-2 px-2">{heatmapByFeeder[0]?.[1]?.[0]?.week ?? "W1"}</th>
+                  <th className="py-2 px-2">{heatmapByFeeder[0]?.[1]?.[1]?.week ?? "W2"}</th>
+                  <th className="py-2 px-2">{heatmapByFeeder[0]?.[1]?.[2]?.week ?? "W3"}</th>
+                  <th className="py-2 px-2">{heatmapByFeeder[0]?.[1]?.[3]?.week ?? "W4"}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-dark-outline-variant">
@@ -317,7 +335,7 @@ export function LossTheftAnalytics() {
                     >
                       <td className="px-3 py-2 text-dark-primary tabular-nums">#{lead.rank}</td>
                       <td className="px-3 py-2 text-dark-primary">{revealIds ? id : hashConsumerId(id)}</td>
-                      <td className="px-3 py-2">{lead.feeder_id ?? "—"}</td>
+                      <td className="px-3 py-2">{getLeadFeeder(lead as Record<string, unknown>)}</td>
                       <td className={`px-3 py-2 tabular-nums ${score >= 0.7 ? "text-status-critical" : "text-status-high"}`}>
                         {score.toFixed(3)} [{lead.score_interval?.join("–") ?? "—"}]
                       </td>
@@ -350,51 +368,65 @@ export function LossTheftAnalytics() {
           </div>
 
           <div className="flex flex-col gap-2.5 font-mono text-mono-sm">
-            {[
-              {
-                label: "CascadeGuard Fusion",
-                row: fusionStrat,
-                fallback: { kwh: 142800, hits: 44, visits: 50 },
-                color: "text-chart-cyan",
-                bar: "bg-chart-cyan",
-                pct: 92,
-              },
-              {
-                label: "Residual Z-Score Only",
-                row: zStrat,
-                fallback: { kwh: 96400, hits: 29, visits: 50 },
-                color: "text-chart-amber",
-                bar: "bg-chart-amber",
-                pct: 62,
-              },
-              {
-                label: "Random / Cyclic Audit",
-                row: randStrat,
-                fallback: { kwh: 31200, hits: 9, visits: 50 },
-                color: "text-dark-outline",
-                bar: "bg-dark-outline",
-                pct: 20,
-              },
-            ].map((item) => {
-              const r = item.row as Record<string, unknown> | undefined;
-              const val =
-                strategyMetric === "kwh"
-                  ? `${Number(r?.recovered_kwh ?? item.fallback.kwh).toLocaleString()} kWh`
-                  : strategyMetric === "hits"
-                  ? `${Number(r?.confirmed_hits ?? item.fallback.hits)} hits`
-                  : `${Number(r?.inspections ?? item.fallback.visits)} visits`;
-              return (
-                <div key={item.label}>
-                  <div className="flex justify-between mb-1">
-                    <span>{item.label}</span>
-                    <span className={`${item.color} tabular-nums`}>{val}</span>
-                  </div>
-                  <div className="h-2.5 rounded bg-dark-surface-container-low overflow-hidden">
-                    <div style={{ width: `${item.pct}%` }} className={`h-full ${item.bar}`} />
-                  </div>
-                </div>
+            {(() => {
+              const items = [
+                {
+                  label: "CascadeGuard Expected Value",
+                  row: evStrat,
+                  color: "text-chart-cyan",
+                  bar: "bg-chart-cyan",
+                },
+                {
+                  label: "Model Score Ranking",
+                  row: scoreStrat,
+                  color: "text-chart-amber",
+                  bar: "bg-chart-amber",
+                },
+                {
+                  label: "Random / Cyclic Audit",
+                  row: randStrat,
+                  color: "text-dark-outline",
+                  bar: "bg-dark-outline",
+                },
+              ];
+              const maxMetric = Math.max(
+                1,
+                ...items.map((it) =>
+                  strategyMetric === "kwh"
+                    ? Number(it.row?.recovered_kwh ?? 0)
+                    : strategyMetric === "hits"
+                    ? Number(it.row?.hits ?? 0)
+                    : Number(it.row?.visits ?? 0)
+                )
               );
-            })}
+              return items.map((item) => {
+                const rawVal =
+                  strategyMetric === "kwh"
+                    ? Number(item.row?.recovered_kwh ?? 0)
+                    : strategyMetric === "hits"
+                    ? Number(item.row?.hits ?? 0)
+                    : Number(item.row?.visits ?? 0);
+                const val = !item.row
+                  ? "—"
+                  : strategyMetric === "kwh"
+                  ? `${Math.round(rawVal).toLocaleString()} kWh`
+                  : strategyMetric === "hits"
+                  ? `${rawVal} hits`
+                  : `${rawVal} visits`;
+                const barPct = item.row ? Math.max(4, Math.round((rawVal / maxMetric) * 100)) : 0;
+                return (
+                  <div key={item.label}>
+                    <div className="flex justify-between mb-1">
+                      <span>{item.label}</span>
+                      <span className={`${item.color} tabular-nums`}>{val}</span>
+                    </div>
+                    <div className="h-2.5 rounded bg-dark-surface-container-low overflow-hidden">
+                      <div style={{ width: `${barPct}%` }} className={`h-full ${item.bar}`} />
+                    </div>
+                  </div>
+                );
+              });
+            })()}
           </div>
         </section>
       </div>
@@ -427,14 +459,16 @@ export function LossTheftAnalytics() {
               </tr>
             </thead>
             <tbody className="divide-y divide-dark-outline-variant tabular-nums">
-              {fairness.map((g: Record<string, unknown>) => (
-                <tr key={String(g.group)}>
-                  <td className="px-3 py-2 font-body text-body-sm">{String(g.group)}</td>
+              {fairness.map((g) => (
+                <tr key={`${g.group_by}-${g.group}`}>
+                  <td className="px-3 py-2 font-body text-body-sm">
+                    {g.group_by.replace(/_/g, " ")}: {g.group}
+                  </td>
                   <td className="px-3 py-2">{String(g.n ?? "—")}</td>
                   <td className="px-3 py-2">{String(g.positives ?? "—")}</td>
                   <td className="px-3 py-2">{g.flag_rate != null ? `${(Number(g.flag_rate) * 100).toFixed(1)}%` : "—"}</td>
                   <td className="px-3 py-2 text-status-normal">
-                    {g.fpr != null ? `${(Number(g.fpr) * 100).toFixed(1)}%` : "Unavailable"}
+                    {g.fpr != null ? `${(Number(g.fpr) * 100).toFixed(2)}%` : "Unavailable"}
                   </td>
                   <td className="px-3 py-2">
                     {g.precision != null ? `${(Number(g.precision) * 100).toFixed(1)}%` : "Unavailable"}
@@ -463,7 +497,7 @@ export function LossTheftAnalytics() {
                     : hashConsumerId(getLeadRef(activeLead as Record<string, unknown>))}
                 </h2>
                 <p className="font-mono text-mono-sm text-dark-on-surface-variant">
-                  {activeLead.feeder_id ?? "Feeder"} · Fused Score {Number(activeLead.score).toFixed(3)}
+                  {getLeadFeeder(activeLead as Record<string, unknown>)} · Fused Score {Number(activeLead.score).toFixed(3)}
                 </p>
               </div>
               <button

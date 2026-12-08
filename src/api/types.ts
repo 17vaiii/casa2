@@ -71,9 +71,11 @@ export interface PredictResponse {
   has_cascade_prob: number;
   line_failure_probabilities: Record<string, number>;
   critical_lines: Array<{
-    name: string;
-    loading_pct: number;
-    reason: string;
+    line_index: number;
+    name?: string;
+    attribution_score: number;
+    failure_probability: number;
+    mask_weight: number;
   }>;
   confidence: {
     conformal_coverage: number;
@@ -103,19 +105,22 @@ export interface MitigateResponse {
     tie_loss: boolean;
     label: string;
   };
-  stage: "verified" | "unverified" | "unmitigable" | "no_action_needed";
+  stage: string;
+  verification_status?: string;
   before: {
     total_lost_mw: number;
     load_lost_pct: number;
+    max_loading_pct?: number | null;
     cascade: boolean;
     ufls_mw: number;
     verified: boolean;
     trip_sequence: Array<{
       iteration: number;
-      line_idx: number;
+      line?: number;
+      line_idx?: number;
       name: string;
       reason: string;
-      loading_pct?: number;
+      loading_pct?: number | null;
     }>;
     critical_lines: Array<{
       line: number;
@@ -125,15 +130,18 @@ export interface MitigateResponse {
   };
   recommendation: {
     actions: {
+      tie_delta_mw?: number;
+      shed_mw?: Record<string, number>;
+      open_lines?: number[];
+      caps_off?: string[];
       hydro_mw?: number;
       tie_mw?: number;
-      shed_mw?: Record<string, number>;
       switch_lines?: number[];
     };
     verified: boolean;
     total_lost_mw: number;
     load_lost_pct: number;
-    max_loading_pct: number;
+    max_loading_pct: number | null;
     hydro_mw: number;
     tie_mw: number;
     n_actions: number;
@@ -143,8 +151,11 @@ export interface MitigateResponse {
     base_mw: number;
     min_mw: number;
     max_mw: number;
-    ramp_mw_per_min: number;
-    daily_energy_mwh: number;
+    ramp_limit_mw: number;
+    energy_cap_mw: number;
+    limited_by_up?: string | null;
+    limited_by_down?: string | null;
+    ramp_up_allowed?: boolean;
   };
   hidden_load_mw: number;
   requires_operator_approval: true;
@@ -232,8 +243,13 @@ export interface FeederBalanceRow {
 export interface InspectionStrategyRow {
   strategy: string;
   visits: number;
-  recovered_kwh: number;
   hits: number;
+  precision?: number;
+  network_leads?: number;
+  recovered_kwh: number;
+  recovered_kwh_per_visit?: number;
+  travel_km?: number;
+  net_value_inr?: number;
 }
 
 export interface MitigationResultRow {
@@ -269,8 +285,36 @@ export interface TheftMetrics {
     split_history: { ntl_pct_est: number };
     corridor: { transmission_loss_pct: number };
   };
+  consumer_models_test?: {
+    fusion?: {
+      n: number;
+      positives: number;
+      k: number;
+      auroc: number;
+      pr_auc: number;
+      precision_at_k: number;
+      recall_at_k: number;
+    };
+  };
+  calibration?: {
+    ece_fusion_calibrated?: number;
+    conformal_coverage_test?: number;
+  };
   fairness: {
+    k?: number;
+    threshold?: number;
     operating_points: {
+      top_k?: {
+        by_group: Array<{
+          group_by: string;
+          group: string;
+          n: number;
+          positives: number;
+          flag_rate: number;
+          fpr: number;
+          precision: number | null;
+        }>;
+      };
       threshold: {
         by_group: Array<{
           group_by: string;
@@ -279,13 +323,13 @@ export interface TheftMetrics {
           positives: number;
           flag_rate: number;
           fpr: number;
-          precision: number;
+          precision: number | null;
         }>;
         fpr_disparity_ratio: Record<string, number>;
       };
     };
   };
-  fusion: { pr_auc: number; ece: number; conformal_coverage: number };
+  fusion?: { pr_auc: number; ece: number; conformal_coverage: number };
 }
 
 export interface MitigationMetrics {

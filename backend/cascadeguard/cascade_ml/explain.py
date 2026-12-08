@@ -77,7 +77,8 @@ class CascadeExplainer:
 
         with torch.no_grad():
             out = self.model.predict_graph(data)
-        with torch.enable_grad():
+        with torch.enable_grad(), torch.random.fork_rng():
+            torch.manual_seed(42)
             masks = self.explainer(data.x, data.edge_index, edge_attr=data.edge_attr,
                                    physical_line_index=data.physical_line_index,
                                    line_features=data.line_features)
@@ -100,7 +101,7 @@ class CascadeExplainer:
                 "mask_weight": round(float(grad), 6),
             })
 
-        critical_lines.sort(key=lambda x: x["attribution_score"], reverse=True)
+        critical_lines.sort(key=lambda x: (x["failure_probability"], x["attribution_score"]), reverse=True)
 
         critical_buses = [
             {"bus_index": int(bi), "attribution_score": round(float(bg), 4), "mask_weight": round(float(bg), 6)}

@@ -223,15 +223,19 @@ export function ResultsBenchmarks() {
               </span>
             </div>
             <div className="p-2.5 rounded bg-dark-surface-container-low border border-dark-outline-variant">
-              <span className="block text-dark-outline">Precision@50</span>
+              <span className="block text-dark-outline">Precision@{fusion?.k ?? 40}</span>
               <span className="text-mono-md text-status-normal">
-                {theft.data?.fusion?.precision_at_50 ?? "—"}
+                {fusion?.precision_at_k != null ? `${(fusion.precision_at_k * 100).toFixed(1)}%` : "—"}
               </span>
             </div>
             <div className="p-2.5 rounded bg-dark-surface-container-low border border-dark-outline-variant">
-              <span className="block text-dark-outline">Conformal Coverage</span>
+              <span className="block text-dark-outline">Theft Conformal Cov.</span>
               <span className="text-mono-md text-dark-on-surface">
-                {gnn ? `${(gnn.conformal_coverage * 100).toFixed(1)}%` : "—"}
+                {theft.data?.calibration?.conformal_coverage_test != null
+                  ? `${(theft.data.calibration.conformal_coverage_test * 100).toFixed(1)}%`
+                  : gnn
+                  ? `${(gnn.conformal_coverage * 100).toFixed(1)}%`
+                  : "—"}
               </span>
             </div>
           </div>

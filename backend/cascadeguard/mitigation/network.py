@@ -108,17 +108,12 @@ def build_state(season: str, hidden: list[dict[str, Any]] | None = None, config:
     idx = pp.create_sgen(net, bus=tie_bus, p_mw=0.0, q_mvar=0.0, name="STATE_GRID_TIE")
     net["tie_sgen_idx"] = int(idx)
 
-    # Set initial hydro dispatch based on estimated demand (before solving)
-    total_load = float(net.load.p_mw.sum())
-    hydro0 = base_hydro_dispatch(profile, total_load, float(cfg["dispatch"].get("budget_use_fraction", 1.0)))
-    hydro_idx = int(net["hydro_sgen_idx"])
-    net.sgen.at[hydro_idx, "p_mw"] = hydro0
-    net.sgen.at[hydro_idx, "q_mvar"] = hydro0 * np.tan(np.arccos(0.95))  # assume 0.95 pf
-
-    # Set initial tie import to help voltage profile (system needs tie for convergence)
-    initial_tie_mw = min(tie["max_import_mw"], max(tie["min_import_mw"], total_load * 0.3))
-    net.sgen.at[idx, "p_mw"] = initial_tie_mw
-    net.sgen.at[idx, "q_mvar"] = initial_tie_mw * np.tan(np.arccos(tie["power_factor"]))
+    # Sharavathi slack (ext_grid) represents Linganamakki hydro dispatch; keep the auxiliary
+    # sgen at 0 MW so base_mw, optimizer sensitivities, and post_contingency read one source.
+    if "hydro_sgen_idx" in net:
+        hydro_idx = int(net["hydro_sgen_idx"])
+        net.sgen.at[hydro_idx, "p_mw"] = 0.0
+        net.sgen.at[hydro_idx, "q_mvar"] = 0.0
 
     pp.runpp(net, algorithm="nr", init="dc", numba=False)
     demand = float(net.res_ext_grid.p_mw.sum())                     # load + losses with no import
@@ -126,7 +121,7 @@ def build_state(season: str, hidden: list[dict[str, Any]] | None = None, config:
     tie_mw = float(np.clip(demand - hydro0, tie["min_import_mw"], tie["max_import_mw"]))
     for _ in range(3):                                              # losses shift with the import
         _set_tie(net, tie_mw, tie["power_factor"])
-        # Update hydro to match the new demand
+        pp.runpp(net, algorithm="nr", init="dc", numba=False)
         hydro_now = float(net.res_ext_grid.p_mw.sum())
         tie_mw = float(np.clip(tie_mw + (hydro_now - hydro0), tie["min_import_mw"], tie["max_import_mw"]))
     _set_tie(net, tie_mw, tie["power_factor"])
@@ -233,9 +228,8 @@ def post_contingency(state: OperatingState, event: Event, actions: Actions | Non
     energised = net.res_bus.vm_pu.notna()
     info["vm_min"] = float(net.res_bus.vm_pu[energised].min())
     info["vm_max"] = float(net.res_bus.vm_pu[energised].max())
-    # Get hydro generation from the hydro sgen (not ext_grid which is the slack)
-    hydro_idx = int(net["hydro_sgen_idx"])
-    info["hydro_mw"] = float(net.res_sgen.at[hydro_idx, "p_mw"])
+    # Sharavathi slack (ext_grid) represents the hydro units; matches build_state and optimizer.
+    info["hydro_mw"] = float(net.res_ext_grid.p_mw.sum())
     return net, info
 
 

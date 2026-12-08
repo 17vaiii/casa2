@@ -30,7 +30,7 @@ _cors_origins = [
     origin.strip()
     for origin in os.getenv(
         "CASCADEGUARD_CORS_ORIGINS",
-        "http://localhost:5173,http://127.0.0.1:5173",
+        "http://localhost:3000,http://127.0.0.1:3000,http://localhost:5173,http://127.0.0.1:5173",
     ).split(",")
     if origin.strip()
 ]
@@ -141,6 +141,17 @@ def predict(req: DataRequest) -> dict[str, Any]:
         # Explain top critical lines
         explainer = CascadeExplainer(model)
         explanation = explainer.explain_scenario(g, top_k_lines=5)
+        line_id_to_pos = {int(lid): idx for idx, lid in enumerate(g.line_ids.tolist())}
+        critical_lines = []
+        for item in explanation["critical_propagation_lines"]:
+            lid = int(item["line_index"])
+            pos = line_id_to_pos.get(lid)
+            cal_prob = round(float(calibrated_probs[pos]), 4) if pos is not None else item["failure_probability"]
+            critical_lines.append({
+                **item,
+                "name": f"Line {lid}",
+                "failure_probability": cal_prob,
+            })
 
         return {
             "scenario_id": req.snapshot.get("scenario_id", "live_query"),
@@ -149,7 +160,7 @@ def predict(req: DataRequest) -> dict[str, Any]:
             "load_loss_conformal_interval": [round(lower_loss, 2), round(upper_loss, 2)],
             "has_cascade_prob": round(has_casc_prob, 4),
             "line_failure_probabilities": line_probs_dict,
-            "critical_lines": explanation["critical_propagation_lines"],
+            "critical_lines": critical_lines,
             "confidence": {
                 "conformal_coverage": 0.90,
                 "temperature": round(temperature, 4),

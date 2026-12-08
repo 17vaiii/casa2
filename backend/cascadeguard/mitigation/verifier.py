@@ -89,9 +89,18 @@ def describe_actions(actions: dict[str, Any], outcome: dict[str, Any], state: Op
                      f"{state.cfg['grid_tie']['bus']} by {abs(tie):.0f} MW "
                      f"(Sharavathi hydro {'down' if tie > 0 else 'up'} accordingly).")
     hd = outcome.get("hydro_delta_mw") or 0.0
-    if hd > 1.0:
-        lines.append(f"Sharavathi hydro ramps up {hd:.0f} MW, within the {state.hydro.ramp_limit_mw:.0f} MW "
-                     f"ramp window and the reservoir energy budget (max {state.hydro.max_mw:.0f} MW).")
+    hydro_mw = outcome.get("hydro_mw")
+    n_actions = int(outcome.get("n_actions", 0))
+    if hd > 1.0 and (not outcome.get("verified") or n_actions > 0 or tie < -0.5):
+        within_ramp = hd <= state.hydro.ramp_limit_mw + 0.5
+        within_budget = hydro_mw is None or float(hydro_mw) <= state.hydro.max_mw + 0.5
+        if within_ramp and within_budget:
+            lines.append(f"Sharavathi hydro ramps up {hd:.0f} MW, within the {state.hydro.ramp_limit_mw:.0f} MW "
+                         f"ramp window and the reservoir energy budget (max {state.hydro.max_mw:.0f} MW).")
+        else:
+            lines.append(f"Sharavathi hydro output ({float(hydro_mw or 0.0):.0f} MW, +{hd:.0f} MW) exceeds "
+                         f"the {state.hydro.ramp_limit_mw:.0f} MW ramp window or reservoir budget "
+                         f"(max {state.hydro.max_mw:.0f} MW).")
     for bus, mw in sorted(actions.get("shed_mw", {}).items()):
         if mw > 0.5:
             lines.append(f"Shed {mw:.0f} MW of load at {bus}.")

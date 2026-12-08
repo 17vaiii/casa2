@@ -49,10 +49,16 @@ export function ManagerDashboard() {
 
   const getLeadId = (lead: Record<string, unknown>): string =>
     String(lead.consumer_ref ?? lead.lead_id ?? "");
+  const getLeadFeeder = (lead: Record<string, unknown>): string =>
+    typeof lead.feeder_id === "string"
+      ? lead.feeder_id
+      : typeof lead.dt_id === "string"
+      ? lead.dt_id.replace(/_DT\d+$/, "")
+      : "—";
   const getLeadLocation = (lead: Record<string, unknown>): string =>
     String(
       lead.substation ??
-        feeders.find((f) => f.node_id === lead.feeder_id)?.substation ??
+        feeders.find((f) => f.node_id === getLeadFeeder(lead))?.substation ??
         "Corridor"
     );
 
@@ -93,7 +99,7 @@ export function ManagerDashboard() {
     return (
       (severity === "all" || band === severity) &&
       (!q ||
-        [id, hashConsumerId(id), row.feeder_id, loc].some((v) =>
+        [id, hashConsumerId(id), getLeadFeeder(row as Record<string, unknown>), loc].some((v) =>
           String(v ?? "").toLowerCase().includes(q)
         ))
     );
@@ -265,7 +271,7 @@ export function ManagerDashboard() {
                 type="button"
                 onClick={() =>
                   setSelectedLoc({
-                    name: f.substation ?? f.node_id,
+                    name: f.substation ?? f.node_id.split("_F")[0] ?? f.node_id,
                     feeder: f.node_id,
                     state: f.flagged ? "Flagged" : "Normal",
                     loss: `${f.change_pct.toFixed(1)}% change (Z: ${f.z.toFixed(2)})`,
@@ -276,7 +282,7 @@ export function ManagerDashboard() {
                 <div>
                   <span className="font-mono text-mono-md text-dark-primary">{f.node_id}</span>
                   <span className="block font-body text-body-sm text-dark-on-surface-variant">
-                    {f.substation ?? "Corridor"} · {f.change_pct.toFixed(1)}% change
+                    {f.substation ?? f.node_id.split("_F")[0] ?? "Corridor"} · {f.change_pct.toFixed(1)}% change
                   </span>
                 </div>
                 <div className="text-right">
@@ -372,7 +378,7 @@ export function ManagerDashboard() {
                   >
                     <td className="px-3 py-2.5 tabular-nums">#{row.rank}</td>
                     <td className="px-3 py-2.5 font-body text-body-sm">{loc}</td>
-                    <td className="px-3 py-2.5 text-dark-primary">{row.feeder_id ?? "—"}</td>
+                    <td className="px-3 py-2.5 text-dark-primary">{getLeadFeeder(row as Record<string, unknown>)}</td>
                     <td className="px-3 py-2.5">{hashConsumerId(id)}</td>
                     <td
                       className={`px-3 py-2.5 tabular-nums ${
@@ -422,7 +428,7 @@ export function ManagerDashboard() {
                   {hashConsumerId(getLeadId(activeLead as Record<string, unknown>))}
                 </h2>
                 <p className="font-mono text-mono-sm text-dark-on-surface-variant">
-                  {activeLead.feeder_id ?? "Feeder"} · {getLeadLocation(activeLead as Record<string, unknown>)} · Score{" "}
+                  {getLeadFeeder(activeLead as Record<string, unknown>)} · {getLeadLocation(activeLead as Record<string, unknown>)} · Score{" "}
                   {Number(activeLead.score).toFixed(2)}
                 </p>
               </div>
