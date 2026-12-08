@@ -5,6 +5,7 @@ import { scoreTheftRisk, verifyRecommendation } from "@api/client";
 import { SEASON_HYDRO_MW, type Season } from "@api/types";
 import { useCorridorSections, useGridSimulation, useGridSnapshots } from "@hooks/useGridSimulation";
 import { useFeederBalanceData } from "@hooks/useStaticData";
+import { buildSyntheticReadings } from "@hooks/useTheftScoring";
 
 type TabId = "overview" | "timeline" | "mitigation" | "evidence" | "screening";
 type MapLayer = "resilience" | "loss" | "combined";
@@ -128,19 +129,17 @@ export function SimulationControlCenter() {
 
   const labMutation = useMutation({
     mutationFn: () => {
-      const now = new Date().toISOString();
-      const readings = Array.from({ length: labAffected }, (_, i) => ({
-        timestamp: now,
-        consumer_id: `SYN-${labFeeder}-${i + 1}`,
-        feeder_id: labFeeder,
-        consumer_type: "small_industrial" as const,
-        metered_kwh: Math.max(10, 120 / labIntensity),
-      }));
-      return scoreTheftRisk({
-        readings,
-        history_end: now,
-        top_k: 5,
+      const theftType = labPattern === "night_drift" ? "night_tapping" : "meter_bypass";
+      const payload = buildSyntheticReadings({
+        feederId: labFeeder,
+        theftType,
+        intensity: labIntensity,
+        duration: labDuration,
+        affected: labAffected,
+        startDay: 7,
+        startDate: "2025-04-01",
       });
+      return scoreTheftRisk({ ...payload, top_k: 5 });
     },
   });
 
@@ -193,7 +192,7 @@ export function SimulationControlCenter() {
 
   const trippedSet = useMemo(() => {
     const activeSteps = replaying ? steps.slice(0, sim.timelineEvent + 1) : steps;
-    return new Set(activeSteps.map((s) => s.line_idx));
+    return new Set(activeSteps.map((s) => s.line ?? s.line_idx ?? -1).filter((idx) => idx >= 0));
   }, [replaying, steps, sim.timelineEvent]);
 
   const overrideLoadingMap = useMemo(() => {
@@ -1021,27 +1020,30 @@ export function SimulationControlCenter() {
                       </thead>
                       <tbody className="divide-y divide-dark-outline-variant font-mono text-mono-md">
                         {steps.length > 0 ? (
-                          steps.map((step, i) => (
-                            <tr
-                              key={`${step.iteration}-${step.line_idx}`}
-                              onClick={() => {
-                                sim.setTimelineEvent(i);
-                                setSelectedLineIdx(step.line_idx);
-                                setSelectedAssetId(step.name || `Line ${step.line_idx}`);
-                              }}
-                              aria-selected={i === sim.timelineEvent}
-                              className={
-                                i === sim.timelineEvent
-                                  ? "cursor-pointer bg-dark-surface-container-high"
-                                  : "cursor-pointer hover:bg-dark-surface-container-high"
-                              }
-                            >
-                              <td className="px-3 py-2 tabular-nums">{step.iteration}</td>
-                              <td className="px-3 py-2 text-dark-primary">Line {step.line_idx}</td>
-                              <td className="px-3 py-2 font-body text-body-sm">{step.name}</td>
-                              <td className="px-3 py-2 font-body text-body-sm">{step.reason}</td>
-                            </tr>
-                          ))
+                          steps.map((step, i) => {
+                            const lineId = step.line ?? step.line_idx ?? i;
+                            return (
+                              <tr
+                                key={`${step.iteration}-${lineId}-${i}`}
+                                onClick={() => {
+                                  sim.setTimelineEvent(i);
+                                  setSelectedLineIdx(lineId);
+                                  setSelectedAssetId(step.name || `Line ${lineId}`);
+                                }}
+                                aria-selected={i === sim.timelineEvent}
+                                className={
+                                  i === sim.timelineEvent
+                                    ? "cursor-pointer bg-dark-surface-container-high"
+                                    : "cursor-pointer hover:bg-dark-surface-container-high"
+                                }
+                              >
+                                <td className="px-3 py-2 tabular-nums">{step.iteration}</td>
+                                <td className="px-3 py-2 text-dark-primary">Line {lineId}</td>
+                                <td className="px-3 py-2 font-body text-body-sm">{step.name}</td>
+                                <td className="px-3 py-2 font-body text-body-sm">{step.reason}</td>
+                              </tr>
+                            );
+                          })
                         ) : (
                           <tr>
                             <td colSpan={4} className="px-3 py-4 text-center text-dark-outline">
@@ -1064,7 +1066,9 @@ export function SimulationControlCenter() {
                       <div className="p-2 rounded bg-dark-surface-container border border-dark-outline-variant">
                         <span className="text-dark-primary">Critical Lines:</span>{" "}
                         {sim.prediction?.critical_lines?.length
-                          ? sim.prediction.critical_lines.join(", ")
+                          ? sim.prediction.critical_lines
+                              .map((c) => `${c.name ?? `Line ${c.line_index}`} (${(c.failure_probability * 100).toFixed(1)}%)`)
+                              .join(", ")
                           : "L-104, L-201 (run simulation for live GNN attribution)"}
                       </div>
                       <div className="p-2 rounded bg-dark-surface-container border border-dark-outline-variant">
@@ -1146,7 +1150,7 @@ export function SimulationControlCenter() {
                       <div className="flex items-center justify-between">
                         <h3 className="font-title text-title-sm text-dark-on-surface">Hydro Feasibility & Actions</h3>
                         <span className="px-2 py-0.5 rounded bg-dark-surface-container-high text-status-normal font-mono text-mono-sm">
-                          Ramp ≤ {result.hydro_bounds.ramp_mw_per_min} MW/min · Daily {result.hydro_bounds.daily_energy_mwh} MWh
+                          Ramp ≤ {result.hydro_bounds.ramp_limit_mw.toFixed(0)} MW · Max {result.hydro_bounds.max_mw.toFixed(0)} MW · Cap {result.hydro_bounds.energy_cap_mw.toFixed(0)} MW
                         </span>
                       </div>
                       <ul className="list-disc pl-5 font-mono text-mono-sm text-dark-on-surface-variant space-y-1">
@@ -1207,7 +1211,7 @@ export function SimulationControlCenter() {
                     </div>
                     <span className="font-mono text-mono-sm text-dark-outline">
                       {sim.prediction
-                        ? `Conformal: ${sim.prediction.load_loss_conformal_interval.join("–")} · Critical: ${sim.prediction.critical_lines.map((c) => c.name).join(", ") || "None"}`
+                        ? `Conformal: ${sim.prediction.load_loss_conformal_interval.join("–")} · Critical: ${sim.prediction.critical_lines.map((c) => c.name ?? `Line ${c.line_index}`).join(", ") || "None"}`
                         : "Run simulation to score current snapshot with GNN."}
                     </span>
                   </div>
@@ -1492,6 +1496,11 @@ export function SimulationControlCenter() {
                 />
               </label>
             </div>
+            {labMutation.isError && (
+              <p role="alert" className="p-2.5 rounded bg-dark-error-container text-dark-on-error-container font-mono text-mono-sm">
+                {labMutation.error instanceof Error ? labMutation.error.message : "Failed to score synthetic readings"}
+              </p>
+            )}
             {labMutation.data && (
               <div className="p-3 rounded bg-dark-surface-container border border-dark-outline-variant grid grid-cols-3 gap-2 font-mono text-mono-sm">
                 <div>

@@ -10,3 +10,5 @@ coverage/
 venv/
 __pycache__/
 *.pyc
+VERIFICATION_REPORT.md
+CascadeGuard_Verification_Report.pdf

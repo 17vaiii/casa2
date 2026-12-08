@@ -12,6 +12,7 @@ from cascadeguard.api.main import app
 from cascadeguard.copilot.citations import check_brief
 from cascadeguard.mitigation import verifier
 from cascadeguard.mitigation.network import Actions, Event, build_state, evaluate_outcome
+from cascadeguard.mitigation.verifier import describe_actions
 
 
 class MitigationTests(TestCase):
@@ -41,6 +42,20 @@ class MitigationTests(TestCase):
         self.assertEqual(invalid["unsupported_numbers"], [99])
         self.assertFalse(invalid["grounded"])
 
+    def test_describe_actions_checks_hydro_bounds_and_no_action(self):
+        state = build_state("post_monsoon")
+        self.assertEqual(
+            describe_actions(Actions().as_dict(), {"verified": True, "n_actions": 0, "hydro_delta_mw": 2.5}, state),
+            ["No action required."],
+        )
+        over_text = describe_actions(
+            {"tie_delta_mw": 0.0, "shed_mw": {}, "open_lines": [], "caps_off": []},
+            {"verified": False, "n_actions": 1, "hydro_delta_mw": 300.0, "hydro_mw": state.hydro.max_mw + 100.0},
+            state,
+        )
+        self.assertTrue(any("exceeds" in line for line in over_text))
+        self.assertFalse(any("within the" in line for line in over_text))
+
 
 class ApiTests(TestCase):
     @classmethod
@@ -59,6 +74,18 @@ class ApiTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {"status": "ok", "storage_mode": "local"})
 
+    def test_cors_allows_frontend_port_3000(self):
+        response = self.client.options(
+            "/api/predict",
+            headers={
+                "Origin": "http://localhost:3000",
+                "Access-Control-Request-Method": "POST",
+                "Access-Control-Request-Headers": "Content-Type",
+            },
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers.get("access-control-allow-origin"), "http://localhost:3000")
+
     def test_predict(self):
         response = self.client.post("/api/predict", json={"snapshot": self.snapshot()})
         self.assertEqual(response.status_code, 200, response.text)
@@ -66,6 +93,7 @@ class ApiTests(TestCase):
         self.assertEqual(result["scenario_id"], "api-fixture")
         self.assertEqual(set(result["line_failure_probabilities"]), {"line_0", "line_1"})
         self.assertTrue(all(0 <= p <= 1 for p in result["line_failure_probabilities"].values()))
+        self.assertTrue(all("name" in line for line in result["critical_lines"]))
         lower, upper = result["load_loss_conformal_interval"]
         self.assertLessEqual(lower, result["predicted_load_lost_mw"])
         self.assertGreaterEqual(upper, result["predicted_load_lost_mw"])
@@ -90,6 +118,7 @@ class ApiTests(TestCase):
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
         self.assertTrue(body["requires_operator_approval"])
+        self.assertIn("max_loading_pct", body["before"])
         saved = self.client.get(f"/api/audit/recommendations/{body['audit_id']}")
         self.assertEqual(saved.status_code, 200, saved.text)
         self.assertEqual(saved.json()["verification"]["verified"], body["recommendation"]["verified"])
