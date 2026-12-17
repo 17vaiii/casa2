@@ -12,3 +12,8 @@ __pycache__/
 *.pyc
 VERIFICATION_REPORT.md
 CascadeGuard_Verification_Report.pdf
+
+# Local run output
+*.sqlite3
+mlflow.db
+.pytest_cache/

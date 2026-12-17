@@ -15,6 +15,7 @@ import numpy as np
 import torch
 
 from cascadeguard.api.audit import create_recommendation, get_audit, record_verification
+from cascadeguard.twin.api import router as twin_router
 
 app = FastAPI(
     title="CascadeGuard API",
@@ -41,6 +42,7 @@ app.add_middleware(
     allow_methods=["GET", "POST", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "X-Request-ID"],
 )
+app.include_router(twin_router)
 
 
 class DataRequest(BaseModel):
