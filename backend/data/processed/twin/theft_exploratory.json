@@ -1,0 +1,245 @@
+{
+  "experiment": "theft_exploratory",
+  "generated_by": "backend/scripts/twin_experiments.py",
+  "generated_at": "2026-12-17T17:38:19+00:00",
+  "git_commit": "6abf5ae",
+  "twin_code_modified": false,
+  "python": "3.10.0",
+  "machine": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "label": "EXPLORATORY",
+  "setup": {
+    "season": "post_monsoon",
+    "seed": 31,
+    "ticks_per_case": 3,
+    "n_taps_ranked": 34,
+    "power_factor": 0.95,
+    "rank": "1 = tap with the largest normalised residual on its zero-injection rows",
+    "hidden_mw_0": "same tap without hidden load: the chance-level reference"
+  },
+  "cases": [
+    {
+      "tap": "TAP_50",
+      "hidden_mw": 0.0,
+      "ranks": [
+        22,
+        6,
+        10
+      ],
+      "top3": {
+        "hits": 0,
+        "total": 3,
+        "rate": 0.0
+      }
+    },
+    {
+      "tap": "TAP_50",
+      "hidden_mw": 2.0,
+      "ranks": [
+        5,
+        5,
+        9
+      ],
+      "top3": {
+        "hits": 0,
+        "total": 3,
+        "rate": 0.0
+      }
+    },
+    {
+      "tap": "TAP_50",
+      "hidden_mw": 5.0,
+      "ranks": [
+        6,
+        1,
+        6
+      ],
+      "top3": {
+        "hits": 1,
+        "total": 3,
+        "rate": 0.3333333333333333
+      }
+    },
+    {
+      "tap": "TAP_50",
+      "hidden_mw": 10.0,
+      "ranks": [
+        6,
+        10,
+        6
+      ],
+      "top3": {
+        "hits": 0,
+        "total": 3,
+        "rate": 0.0
+      }
+    },
+    {
+      "tap": "TAP_150",
+      "hidden_mw": 0.0,
+      "ranks": [
+        11,
+        26,
+        8
+      ],
+      "top3": {
+        "hits": 0,
+        "total": 3,
+        "rate": 0.0
+      }
+    },
+    {
+      "tap": "TAP_150",
+      "hidden_mw": 2.0,
+      "ranks": [
+        17,
+        9,
+        20
+      ],
+      "top3": {
+        "hits": 0,
+        "total": 3,
+        "rate": 0.0
+      }
+    },
+    {
+      "tap": "TAP_150",
+      "hidden_mw": 5.0,
+      "ranks": [
+        26,
+        16,
+        26
+      ],
+      "top3": {
+        "hits": 0,
+        "total": 3,
+        "rate": 0.0
+      }
+    },
+    {
+      "tap": "TAP_150",
+      "hidden_mw": 10.0,
+      "ranks": [
+        22,
+        26,
+        26
+      ],
+      "top3": {
+        "hits": 0,
+        "total": 3,
+        "rate": 0.0
+      }
+    },
+    {
+      "tap": "TAP_250",
+      "hidden_mw": 0.0,
+      "ranks": [
+        34,
+        34,
+        34
+      ],
+      "top3": {
+        "hits": 0,
+        "total": 3,
+        "rate": 0.0
+      }
+    },
+    {
+      "tap": "TAP_250",
+      "hidden_mw": 2.0,
+      "ranks": [
+        34,
+        34,
+        34
+      ],
+      "top3": {
+        "hits": 0,
+        "total": 3,
+        "rate": 0.0
+      }
+    },
+    {
+      "tap": "TAP_250",
+      "hidden_mw": 5.0,
+      "ranks": [
+        34,
+        34,
+        34
+      ],
+      "top3": {
+        "hits": 0,
+        "total": 3,
+        "rate": 0.0
+      }
+    },
+    {
+      "tap": "TAP_250",
+      "hidden_mw": 10.0,
+      "ranks": [
+        34,
+        34,
+        34
+      ],
+      "top3": {
+        "hits": 0,
+        "total": 3,
+        "rate": 0.0
+      }
+    },
+    {
+      "tap": "TAP_340",
+      "hidden_mw": 0.0,
+      "ranks": [
+        24,
+        24,
+        24
+      ],
+      "top3": {
+        "hits": 0,
+        "total": 3,
+        "rate": 0.0
+      }
+    },
+    {
+      "tap": "TAP_340",
+      "hidden_mw": 2.0,
+      "ranks": [
+        12,
+        13,
+        3
+      ],
+      "top3": {
+        "hits": 1,
+        "total": 3,
+        "rate": 0.3333333333333333
+      }
+    },
+    {
+      "tap": "TAP_340",
+      "hidden_mw": 5.0,
+      "ranks": [
+        3,
+        3,
+        3
+      ],
+      "top3": {
+        "hits": 3,
+        "total": 3,
+        "rate": 1.0
+      }
+    },
+    {
+      "tap": "TAP_340",
+      "hidden_mw": 10.0,
+      "ranks": [
+        3,
+        2,
+        3
+      ],
+      "top3": {
+        "hits": 3,
+        "total": 3,
+        "rate": 1.0
+      }
+    }
+  ]
+}

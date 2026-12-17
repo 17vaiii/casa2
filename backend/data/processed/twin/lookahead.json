@@ -1,0 +1,4505 @@
+{
+  "experiment": "lookahead",
+  "generated_by": "backend/scripts/twin_experiments.py",
+  "generated_at": "2026-12-17T17:31:37+00:00",
+  "git_commit": "6abf5ae",
+  "twin_code_modified": false,
+  "python": "3.10.0",
+  "machine": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "setup": {
+    "season": "summer",
+    "minutes_per_tick": 5,
+    "lookahead_every_ticks": 6,
+    "horizon_min": 30,
+    "end_minute": 960,
+    "line_tripped": 0,
+    "demand": "profile x scripted factor (1 until 08:00, linear to 'peak' at 14:00); the forecast only knows the profile",
+    "lead_min": "first truth overload (or collapse) minus first flag, minutes; None = flag never raised or no truth event"
+  },
+  "days": {
+    "overload_1": {
+      "peak": 1.95,
+      "trip": 540,
+      "seed": 21,
+      "first_minute": {
+        "insecure": 545,
+        "forecast_overload": 815,
+        "cascade_outcome": 815,
+        "truth_overload": 815
+      },
+      "lead_min": {
+        "insecure": 270,
+        "forecast_overload": 0,
+        "cascade_outcome": 0
+      },
+      "ticks": [
+        {
+          "time": "06:05",
+          "minute": 365,
+          "pf": "converged",
+          "max_loading_true": 19.97,
+          "risk": "secure",
+          "forecast_max_loading": 19.79,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "06:10",
+          "minute": 370,
+          "pf": "converged",
+          "max_loading_true": 19.95
+        },
+        {
+          "time": "06:15",
+          "minute": 375,
+          "pf": "converged",
+          "max_loading_true": 19.94
+        },
+        {
+          "time": "06:20",
+          "minute": 380,
+          "pf": "converged",
+          "max_loading_true": 19.92
+        },
+        {
+          "time": "06:25",
+          "minute": 385,
+          "pf": "converged",
+          "max_loading_true": 19.91
+        },
+        {
+          "time": "06:30",
+          "minute": 390,
+          "pf": "converged",
+          "max_loading_true": 19.89
+        },
+        {
+          "time": "06:35",
+          "minute": 395,
+          "pf": "converged",
+          "max_loading_true": 19.87,
+          "risk": "secure",
+          "forecast_max_loading": 19.88,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "06:40",
+          "minute": 400,
+          "pf": "converged",
+          "max_loading_true": 19.86
+        },
+        {
+          "time": "06:45",
+          "minute": 405,
+          "pf": "converged",
+          "max_loading_true": 19.84
+        },
+        {
+          "time": "06:50",
+          "minute": 410,
+          "pf": "converged",
+          "max_loading_true": 19.82
+        },
+        {
+          "time": "06:55",
+          "minute": 415,
+          "pf": "converged",
+          "max_loading_true": 19.81
+        },
+        {
+          "time": "07:00",
+          "minute": 420,
+          "pf": "converged",
+          "max_loading_true": 19.79
+        },
+        {
+          "time": "07:05",
+          "minute": 425,
+          "pf": "converged",
+          "max_loading_true": 19.77,
+          "risk": "secure",
+          "forecast_max_loading": 19.62,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "07:10",
+          "minute": 430,
+          "pf": "converged",
+          "max_loading_true": 19.75
+        },
+        {
+          "time": "07:15",
+          "minute": 435,
+          "pf": "converged",
+          "max_loading_true": 19.73
+        },
+        {
+          "time": "07:20",
+          "minute": 440,
+          "pf": "converged",
+          "max_loading_true": 19.71
+        },
+        {
+          "time": "07:25",
+          "minute": 445,
+          "pf": "converged",
+          "max_loading_true": 19.69
+        },
+        {
+          "time": "07:30",
+          "minute": 450,
+          "pf": "converged",
+          "max_loading_true": 19.67
+        },
+        {
+          "time": "07:35",
+          "minute": 455,
+          "pf": "converged",
+          "max_loading_true": 19.65,
+          "risk": "secure",
+          "forecast_max_loading": 19.52,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "07:40",
+          "minute": 460,
+          "pf": "converged",
+          "max_loading_true": 19.63
+        },
+        {
+          "time": "07:45",
+          "minute": 465,
+          "pf": "converged",
+          "max_loading_true": 19.61
+        },
+        {
+          "time": "07:50",
+          "minute": 470,
+          "pf": "converged",
+          "max_loading_true": 19.59
+        },
+        {
+          "time": "07:55",
+          "minute": 475,
+          "pf": "converged",
+          "max_loading_true": 19.57
+        },
+        {
+          "time": "08:00",
+          "minute": 480,
+          "pf": "converged",
+          "max_loading_true": 19.55
+        },
+        {
+          "time": "08:05",
+          "minute": 485,
+          "pf": "converged",
+          "max_loading_true": 19.47,
+          "risk": "secure",
+          "forecast_max_loading": 19.39,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "08:10",
+          "minute": 490,
+          "pf": "converged",
+          "max_loading_true": 19.39
+        },
+        {
+          "time": "08:15",
+          "minute": 495,
+          "pf": "converged",
+          "max_loading_true": 19.31
+        },
+        {
+          "time": "08:20",
+          "minute": 500,
+          "pf": "converged",
+          "max_loading_true": 19.22
+        },
+        {
+          "time": "08:25",
+          "minute": 505,
+          "pf": "converged",
+          "max_loading_true": 19.15
+        },
+        {
+          "time": "08:30",
+          "minute": 510,
+          "pf": "converged",
+          "max_loading_true": 19.07
+        },
+        {
+          "time": "08:35",
+          "minute": 515,
+          "pf": "converged",
+          "max_loading_true": 18.99,
+          "risk": "secure",
+          "forecast_max_loading": 18.68,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "08:40",
+          "minute": 520,
+          "pf": "converged",
+          "max_loading_true": 18.91
+        },
+        {
+          "time": "08:45",
+          "minute": 525,
+          "pf": "converged",
+          "max_loading_true": 18.83
+        },
+        {
+          "time": "08:50",
+          "minute": 530,
+          "pf": "converged",
+          "max_loading_true": 18.75
+        },
+        {
+          "time": "08:55",
+          "minute": 535,
+          "pf": "converged",
+          "max_loading_true": 18.68
+        },
+        {
+          "time": "09:00",
+          "minute": 540,
+          "pf": "converged",
+          "max_loading_true": 36.99
+        },
+        {
+          "time": "09:05",
+          "minute": 545,
+          "pf": "converged",
+          "max_loading_true": 36.84,
+          "risk": "insecure",
+          "forecast_max_loading": 38.19,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "09:10",
+          "minute": 550,
+          "pf": "converged",
+          "max_loading_true": 36.69
+        },
+        {
+          "time": "09:15",
+          "minute": 555,
+          "pf": "converged",
+          "max_loading_true": 37.19
+        },
+        {
+          "time": "09:20",
+          "minute": 560,
+          "pf": "converged",
+          "max_loading_true": 38.01
+        },
+        {
+          "time": "09:25",
+          "minute": 565,
+          "pf": "converged",
+          "max_loading_true": 38.87
+        },
+        {
+          "time": "09:30",
+          "minute": 570,
+          "pf": "converged",
+          "max_loading_true": 39.75
+        },
+        {
+          "time": "09:35",
+          "minute": 575,
+          "pf": "converged",
+          "max_loading_true": 40.66,
+          "risk": "insecure",
+          "forecast_max_loading": 41.47,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "09:40",
+          "minute": 580,
+          "pf": "converged",
+          "max_loading_true": 41.6
+        },
+        {
+          "time": "09:45",
+          "minute": 585,
+          "pf": "converged",
+          "max_loading_true": 42.57
+        },
+        {
+          "time": "09:50",
+          "minute": 590,
+          "pf": "converged",
+          "max_loading_true": 43.56
+        },
+        {
+          "time": "09:55",
+          "minute": 595,
+          "pf": "converged",
+          "max_loading_true": 44.58
+        },
+        {
+          "time": "10:00",
+          "minute": 600,
+          "pf": "converged",
+          "max_loading_true": 45.62
+        },
+        {
+          "time": "10:05",
+          "minute": 605,
+          "pf": "converged",
+          "max_loading_true": 46.61,
+          "risk": "insecure",
+          "forecast_max_loading": 48.3,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "10:10",
+          "minute": 610,
+          "pf": "converged",
+          "max_loading_true": 47.61
+        },
+        {
+          "time": "10:15",
+          "minute": 615,
+          "pf": "converged",
+          "max_loading_true": 48.64
+        },
+        {
+          "time": "10:20",
+          "minute": 620,
+          "pf": "converged",
+          "max_loading_true": 49.69
+        },
+        {
+          "time": "10:25",
+          "minute": 625,
+          "pf": "converged",
+          "max_loading_true": 50.76
+        },
+        {
+          "time": "10:30",
+          "minute": 630,
+          "pf": "converged",
+          "max_loading_true": 51.85
+        },
+        {
+          "time": "10:35",
+          "minute": 635,
+          "pf": "converged",
+          "max_loading_true": 52.96,
+          "risk": "insecure",
+          "forecast_max_loading": 55.1,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "10:40",
+          "minute": 640,
+          "pf": "converged",
+          "max_loading_true": 54.1
+        },
+        {
+          "time": "10:45",
+          "minute": 645,
+          "pf": "converged",
+          "max_loading_true": 55.25
+        },
+        {
+          "time": "10:50",
+          "minute": 650,
+          "pf": "converged",
+          "max_loading_true": 56.44
+        },
+        {
+          "time": "10:55",
+          "minute": 655,
+          "pf": "converged",
+          "max_loading_true": 57.64
+        },
+        {
+          "time": "11:00",
+          "minute": 660,
+          "pf": "converged",
+          "max_loading_true": 58.87
+        },
+        {
+          "time": "11:05",
+          "minute": 665,
+          "pf": "converged",
+          "max_loading_true": 60.0,
+          "risk": "insecure",
+          "forecast_max_loading": 59.88,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "11:10",
+          "minute": 670,
+          "pf": "converged",
+          "max_loading_true": 61.14
+        },
+        {
+          "time": "11:15",
+          "minute": 675,
+          "pf": "converged",
+          "max_loading_true": 62.3
+        },
+        {
+          "time": "11:20",
+          "minute": 680,
+          "pf": "converged",
+          "max_loading_true": 63.47
+        },
+        {
+          "time": "11:25",
+          "minute": 685,
+          "pf": "converged",
+          "max_loading_true": 64.67
+        },
+        {
+          "time": "11:30",
+          "minute": 690,
+          "pf": "converged",
+          "max_loading_true": 65.88
+        },
+        {
+          "time": "11:35",
+          "minute": 695,
+          "pf": "converged",
+          "max_loading_true": 67.11,
+          "risk": "insecure",
+          "forecast_max_loading": 69.13,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "11:40",
+          "minute": 700,
+          "pf": "converged",
+          "max_loading_true": 68.36
+        },
+        {
+          "time": "11:45",
+          "minute": 705,
+          "pf": "converged",
+          "max_loading_true": 69.62
+        },
+        {
+          "time": "11:50",
+          "minute": 710,
+          "pf": "converged",
+          "max_loading_true": 70.91
+        },
+        {
+          "time": "11:55",
+          "minute": 715,
+          "pf": "converged",
+          "max_loading_true": 72.21
+        },
+        {
+          "time": "12:00",
+          "minute": 720,
+          "pf": "converged",
+          "max_loading_true": 73.54
+        },
+        {
+          "time": "12:05",
+          "minute": 725,
+          "pf": "converged",
+          "max_loading_true": 74.83,
+          "risk": "insecure",
+          "forecast_max_loading": 77.35,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "12:10",
+          "minute": 730,
+          "pf": "converged",
+          "max_loading_true": 76.14
+        },
+        {
+          "time": "12:15",
+          "minute": 735,
+          "pf": "converged",
+          "max_loading_true": 77.47
+        },
+        {
+          "time": "12:20",
+          "minute": 740,
+          "pf": "converged",
+          "max_loading_true": 78.82
+        },
+        {
+          "time": "12:25",
+          "minute": 745,
+          "pf": "converged",
+          "max_loading_true": 80.19
+        },
+        {
+          "time": "12:30",
+          "minute": 750,
+          "pf": "converged",
+          "max_loading_true": 81.58
+        },
+        {
+          "time": "12:35",
+          "minute": 755,
+          "pf": "converged",
+          "max_loading_true": 82.99,
+          "risk": "insecure",
+          "forecast_max_loading": 82.95,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "12:40",
+          "minute": 760,
+          "pf": "converged",
+          "max_loading_true": 84.42
+        },
+        {
+          "time": "12:45",
+          "minute": 765,
+          "pf": "converged",
+          "max_loading_true": 85.88
+        },
+        {
+          "time": "12:50",
+          "minute": 770,
+          "pf": "converged",
+          "max_loading_true": 87.36
+        },
+        {
+          "time": "12:55",
+          "minute": 775,
+          "pf": "converged",
+          "max_loading_true": 88.86
+        },
+        {
+          "time": "13:00",
+          "minute": 780,
+          "pf": "converged",
+          "max_loading_true": 90.39
+        },
+        {
+          "time": "13:05",
+          "minute": 785,
+          "pf": "converged",
+          "max_loading_true": 91.84,
+          "risk": "insecure",
+          "forecast_max_loading": 93.68,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "13:10",
+          "minute": 790,
+          "pf": "converged",
+          "max_loading_true": 93.31
+        },
+        {
+          "time": "13:15",
+          "minute": 795,
+          "pf": "converged",
+          "max_loading_true": 94.8
+        },
+        {
+          "time": "13:20",
+          "minute": 800,
+          "pf": "converged",
+          "max_loading_true": 96.32
+        },
+        {
+          "time": "13:25",
+          "minute": 805,
+          "pf": "converged",
+          "max_loading_true": 97.87
+        },
+        {
+          "time": "13:30",
+          "minute": 810,
+          "pf": "converged",
+          "max_loading_true": 99.44
+        },
+        {
+          "time": "13:35",
+          "minute": 815,
+          "pf": "converged",
+          "max_loading_true": 101.04,
+          "risk": "insecure",
+          "forecast_max_loading": 100.43,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "13:40",
+          "minute": 820,
+          "pf": "converged",
+          "max_loading_true": 102.68
+        },
+        {
+          "time": "13:45",
+          "minute": 825,
+          "pf": "converged",
+          "max_loading_true": 104.35
+        },
+        {
+          "time": "13:50",
+          "minute": 830,
+          "pf": "converged",
+          "max_loading_true": 106.05
+        },
+        {
+          "time": "13:55",
+          "minute": 835,
+          "pf": "converged",
+          "max_loading_true": 107.79
+        },
+        {
+          "time": "14:00",
+          "minute": 840,
+          "pf": "converged",
+          "max_loading_true": 109.57
+        },
+        {
+          "time": "14:05",
+          "minute": 845,
+          "pf": "converged",
+          "max_loading_true": 109.3,
+          "risk": "insecure",
+          "forecast_max_loading": 107.05,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "14:10",
+          "minute": 850,
+          "pf": "converged",
+          "max_loading_true": 109.02
+        },
+        {
+          "time": "14:15",
+          "minute": 855,
+          "pf": "converged",
+          "max_loading_true": 108.75
+        },
+        {
+          "time": "14:20",
+          "minute": 860,
+          "pf": "converged",
+          "max_loading_true": 108.48
+        },
+        {
+          "time": "14:25",
+          "minute": 865,
+          "pf": "converged",
+          "max_loading_true": 108.21
+        },
+        {
+          "time": "14:30",
+          "minute": 870,
+          "pf": "converged",
+          "max_loading_true": 107.94
+        },
+        {
+          "time": "14:35",
+          "minute": 875,
+          "pf": "converged",
+          "max_loading_true": 107.67,
+          "risk": "insecure",
+          "forecast_max_loading": 106.1,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "14:40",
+          "minute": 880,
+          "pf": "converged",
+          "max_loading_true": 107.4
+        },
+        {
+          "time": "14:45",
+          "minute": 885,
+          "pf": "converged",
+          "max_loading_true": 107.13
+        },
+        {
+          "time": "14:50",
+          "minute": 890,
+          "pf": "converged",
+          "max_loading_true": 106.87
+        },
+        {
+          "time": "14:55",
+          "minute": 895,
+          "pf": "converged",
+          "max_loading_true": 106.6
+        },
+        {
+          "time": "15:00",
+          "minute": 900,
+          "pf": "converged",
+          "max_loading_true": 106.34
+        },
+        {
+          "time": "15:05",
+          "minute": 905,
+          "pf": "converged",
+          "max_loading_true": 105.5,
+          "risk": "insecure",
+          "forecast_max_loading": 99.75,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "15:10",
+          "minute": 910,
+          "pf": "converged",
+          "max_loading_true": 104.66
+        },
+        {
+          "time": "15:15",
+          "minute": 915,
+          "pf": "converged",
+          "max_loading_true": 103.84
+        },
+        {
+          "time": "15:20",
+          "minute": 920,
+          "pf": "converged",
+          "max_loading_true": 103.02
+        },
+        {
+          "time": "15:25",
+          "minute": 925,
+          "pf": "converged",
+          "max_loading_true": 102.21
+        },
+        {
+          "time": "15:30",
+          "minute": 930,
+          "pf": "converged",
+          "max_loading_true": 101.4
+        },
+        {
+          "time": "15:35",
+          "minute": 935,
+          "pf": "converged",
+          "max_loading_true": 100.61,
+          "risk": "insecure",
+          "forecast_max_loading": 97.26,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "15:40",
+          "minute": 940,
+          "pf": "converged",
+          "max_loading_true": 99.81
+        },
+        {
+          "time": "15:45",
+          "minute": 945,
+          "pf": "converged",
+          "max_loading_true": 99.03
+        },
+        {
+          "time": "15:50",
+          "minute": 950,
+          "pf": "converged",
+          "max_loading_true": 98.25
+        },
+        {
+          "time": "15:55",
+          "minute": 955,
+          "pf": "converged",
+          "max_loading_true": 97.48
+        },
+        {
+          "time": "16:00",
+          "minute": 960,
+          "pf": "converged",
+          "max_loading_true": 96.71
+        }
+      ]
+    },
+    "overload_2": {
+      "peak": 2.05,
+      "trip": 600,
+      "seed": 22,
+      "first_minute": {
+        "insecure": 605,
+        "forecast_overload": 785,
+        "cascade_outcome": 785,
+        "truth_overload": 785
+      },
+      "lead_min": {
+        "insecure": 180,
+        "forecast_overload": 0,
+        "cascade_outcome": 0
+      },
+      "ticks": [
+        {
+          "time": "06:05",
+          "minute": 365,
+          "pf": "converged",
+          "max_loading_true": 19.97,
+          "risk": "secure",
+          "forecast_max_loading": 20.03,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "06:10",
+          "minute": 370,
+          "pf": "converged",
+          "max_loading_true": 19.95
+        },
+        {
+          "time": "06:15",
+          "minute": 375,
+          "pf": "converged",
+          "max_loading_true": 19.94
+        },
+        {
+          "time": "06:20",
+          "minute": 380,
+          "pf": "converged",
+          "max_loading_true": 19.92
+        },
+        {
+          "time": "06:25",
+          "minute": 385,
+          "pf": "converged",
+          "max_loading_true": 19.91
+        },
+        {
+          "time": "06:30",
+          "minute": 390,
+          "pf": "converged",
+          "max_loading_true": 19.89
+        },
+        {
+          "time": "06:35",
+          "minute": 395,
+          "pf": "converged",
+          "max_loading_true": 19.87,
+          "risk": "secure",
+          "forecast_max_loading": 19.8,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "06:40",
+          "minute": 400,
+          "pf": "converged",
+          "max_loading_true": 19.86
+        },
+        {
+          "time": "06:45",
+          "minute": 405,
+          "pf": "converged",
+          "max_loading_true": 19.84
+        },
+        {
+          "time": "06:50",
+          "minute": 410,
+          "pf": "converged",
+          "max_loading_true": 19.82
+        },
+        {
+          "time": "06:55",
+          "minute": 415,
+          "pf": "converged",
+          "max_loading_true": 19.81
+        },
+        {
+          "time": "07:00",
+          "minute": 420,
+          "pf": "converged",
+          "max_loading_true": 19.79
+        },
+        {
+          "time": "07:05",
+          "minute": 425,
+          "pf": "converged",
+          "max_loading_true": 19.77,
+          "risk": "secure",
+          "forecast_max_loading": 19.65,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "07:10",
+          "minute": 430,
+          "pf": "converged",
+          "max_loading_true": 19.75
+        },
+        {
+          "time": "07:15",
+          "minute": 435,
+          "pf": "converged",
+          "max_loading_true": 19.73
+        },
+        {
+          "time": "07:20",
+          "minute": 440,
+          "pf": "converged",
+          "max_loading_true": 19.71
+        },
+        {
+          "time": "07:25",
+          "minute": 445,
+          "pf": "converged",
+          "max_loading_true": 19.69
+        },
+        {
+          "time": "07:30",
+          "minute": 450,
+          "pf": "converged",
+          "max_loading_true": 19.67
+        },
+        {
+          "time": "07:35",
+          "minute": 455,
+          "pf": "converged",
+          "max_loading_true": 19.65,
+          "risk": "secure",
+          "forecast_max_loading": 19.46,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "07:40",
+          "minute": 460,
+          "pf": "converged",
+          "max_loading_true": 19.63
+        },
+        {
+          "time": "07:45",
+          "minute": 465,
+          "pf": "converged",
+          "max_loading_true": 19.61
+        },
+        {
+          "time": "07:50",
+          "minute": 470,
+          "pf": "converged",
+          "max_loading_true": 19.59
+        },
+        {
+          "time": "07:55",
+          "minute": 475,
+          "pf": "converged",
+          "max_loading_true": 19.57
+        },
+        {
+          "time": "08:00",
+          "minute": 480,
+          "pf": "converged",
+          "max_loading_true": 19.55
+        },
+        {
+          "time": "08:05",
+          "minute": 485,
+          "pf": "converged",
+          "max_loading_true": 19.46,
+          "risk": "secure",
+          "forecast_max_loading": 19.32,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "08:10",
+          "minute": 490,
+          "pf": "converged",
+          "max_loading_true": 19.37
+        },
+        {
+          "time": "08:15",
+          "minute": 495,
+          "pf": "converged",
+          "max_loading_true": 19.29
+        },
+        {
+          "time": "08:20",
+          "minute": 500,
+          "pf": "converged",
+          "max_loading_true": 19.2
+        },
+        {
+          "time": "08:25",
+          "minute": 505,
+          "pf": "converged",
+          "max_loading_true": 19.12
+        },
+        {
+          "time": "08:30",
+          "minute": 510,
+          "pf": "converged",
+          "max_loading_true": 19.03
+        },
+        {
+          "time": "08:35",
+          "minute": 515,
+          "pf": "converged",
+          "max_loading_true": 18.95,
+          "risk": "secure",
+          "forecast_max_loading": 18.8,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "08:40",
+          "minute": 520,
+          "pf": "converged",
+          "max_loading_true": 18.86
+        },
+        {
+          "time": "08:45",
+          "minute": 525,
+          "pf": "converged",
+          "max_loading_true": 18.78
+        },
+        {
+          "time": "08:50",
+          "minute": 530,
+          "pf": "converged",
+          "max_loading_true": 18.7
+        },
+        {
+          "time": "08:55",
+          "minute": 535,
+          "pf": "converged",
+          "max_loading_true": 18.62
+        },
+        {
+          "time": "09:00",
+          "minute": 540,
+          "pf": "converged",
+          "max_loading_true": 18.54
+        },
+        {
+          "time": "09:05",
+          "minute": 545,
+          "pf": "converged",
+          "max_loading_true": 18.45,
+          "risk": "secure",
+          "forecast_max_loading": 19.38,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "09:10",
+          "minute": 550,
+          "pf": "converged",
+          "max_loading_true": 18.68
+        },
+        {
+          "time": "09:15",
+          "minute": 555,
+          "pf": "converged",
+          "max_loading_true": 19.12
+        },
+        {
+          "time": "09:20",
+          "minute": 560,
+          "pf": "converged",
+          "max_loading_true": 19.57
+        },
+        {
+          "time": "09:25",
+          "minute": 565,
+          "pf": "converged",
+          "max_loading_true": 20.04
+        },
+        {
+          "time": "09:30",
+          "minute": 570,
+          "pf": "converged",
+          "max_loading_true": 20.52
+        },
+        {
+          "time": "09:35",
+          "minute": 575,
+          "pf": "converged",
+          "max_loading_true": 21.02,
+          "risk": "secure",
+          "forecast_max_loading": 21.92,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "09:40",
+          "minute": 580,
+          "pf": "converged",
+          "max_loading_true": 21.54
+        },
+        {
+          "time": "09:45",
+          "minute": 585,
+          "pf": "converged",
+          "max_loading_true": 22.06
+        },
+        {
+          "time": "09:50",
+          "minute": 590,
+          "pf": "converged",
+          "max_loading_true": 22.61
+        },
+        {
+          "time": "09:55",
+          "minute": 595,
+          "pf": "converged",
+          "max_loading_true": 23.17
+        },
+        {
+          "time": "10:00",
+          "minute": 600,
+          "pf": "converged",
+          "max_loading_true": 47.41
+        },
+        {
+          "time": "10:05",
+          "minute": 605,
+          "pf": "converged",
+          "max_loading_true": 48.51,
+          "risk": "insecure",
+          "forecast_max_loading": 50.64,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "10:10",
+          "minute": 610,
+          "pf": "converged",
+          "max_loading_true": 49.63
+        },
+        {
+          "time": "10:15",
+          "minute": 615,
+          "pf": "converged",
+          "max_loading_true": 50.78
+        },
+        {
+          "time": "10:20",
+          "minute": 620,
+          "pf": "converged",
+          "max_loading_true": 51.95
+        },
+        {
+          "time": "10:25",
+          "minute": 625,
+          "pf": "converged",
+          "max_loading_true": 53.14
+        },
+        {
+          "time": "10:30",
+          "minute": 630,
+          "pf": "converged",
+          "max_loading_true": 54.36
+        },
+        {
+          "time": "10:35",
+          "minute": 635,
+          "pf": "converged",
+          "max_loading_true": 55.6,
+          "risk": "insecure",
+          "forecast_max_loading": 56.81,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "10:40",
+          "minute": 640,
+          "pf": "converged",
+          "max_loading_true": 56.88
+        },
+        {
+          "time": "10:45",
+          "minute": 645,
+          "pf": "converged",
+          "max_loading_true": 58.18
+        },
+        {
+          "time": "10:50",
+          "minute": 650,
+          "pf": "converged",
+          "max_loading_true": 59.5
+        },
+        {
+          "time": "10:55",
+          "minute": 655,
+          "pf": "converged",
+          "max_loading_true": 60.85
+        },
+        {
+          "time": "11:00",
+          "minute": 660,
+          "pf": "converged",
+          "max_loading_true": 62.22
+        },
+        {
+          "time": "11:05",
+          "minute": 665,
+          "pf": "converged",
+          "max_loading_true": 63.49,
+          "risk": "insecure",
+          "forecast_max_loading": 65.81,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "11:10",
+          "minute": 670,
+          "pf": "converged",
+          "max_loading_true": 64.77
+        },
+        {
+          "time": "11:15",
+          "minute": 675,
+          "pf": "converged",
+          "max_loading_true": 66.08
+        },
+        {
+          "time": "11:20",
+          "minute": 680,
+          "pf": "converged",
+          "max_loading_true": 67.41
+        },
+        {
+          "time": "11:25",
+          "minute": 685,
+          "pf": "converged",
+          "max_loading_true": 68.76
+        },
+        {
+          "time": "11:30",
+          "minute": 690,
+          "pf": "converged",
+          "max_loading_true": 70.13
+        },
+        {
+          "time": "11:35",
+          "minute": 695,
+          "pf": "converged",
+          "max_loading_true": 71.52,
+          "risk": "insecure",
+          "forecast_max_loading": 73.99,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "11:40",
+          "minute": 700,
+          "pf": "converged",
+          "max_loading_true": 72.93
+        },
+        {
+          "time": "11:45",
+          "minute": 705,
+          "pf": "converged",
+          "max_loading_true": 74.37
+        },
+        {
+          "time": "11:50",
+          "minute": 710,
+          "pf": "converged",
+          "max_loading_true": 75.83
+        },
+        {
+          "time": "11:55",
+          "minute": 715,
+          "pf": "converged",
+          "max_loading_true": 77.32
+        },
+        {
+          "time": "12:00",
+          "minute": 720,
+          "pf": "converged",
+          "max_loading_true": 78.83
+        },
+        {
+          "time": "12:05",
+          "minute": 725,
+          "pf": "converged",
+          "max_loading_true": 80.3,
+          "risk": "insecure",
+          "forecast_max_loading": 80.77,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "12:10",
+          "minute": 730,
+          "pf": "converged",
+          "max_loading_true": 81.8
+        },
+        {
+          "time": "12:15",
+          "minute": 735,
+          "pf": "converged",
+          "max_loading_true": 83.33
+        },
+        {
+          "time": "12:20",
+          "minute": 740,
+          "pf": "converged",
+          "max_loading_true": 84.88
+        },
+        {
+          "time": "12:25",
+          "minute": 745,
+          "pf": "converged",
+          "max_loading_true": 86.46
+        },
+        {
+          "time": "12:30",
+          "minute": 750,
+          "pf": "converged",
+          "max_loading_true": 88.06
+        },
+        {
+          "time": "12:35",
+          "minute": 755,
+          "pf": "converged",
+          "max_loading_true": 89.7,
+          "risk": "insecure",
+          "forecast_max_loading": 90.99,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "12:40",
+          "minute": 760,
+          "pf": "converged",
+          "max_loading_true": 91.36
+        },
+        {
+          "time": "12:45",
+          "minute": 765,
+          "pf": "converged",
+          "max_loading_true": 93.06
+        },
+        {
+          "time": "12:50",
+          "minute": 770,
+          "pf": "converged",
+          "max_loading_true": 94.79
+        },
+        {
+          "time": "12:55",
+          "minute": 775,
+          "pf": "converged",
+          "max_loading_true": 96.56
+        },
+        {
+          "time": "13:00",
+          "minute": 780,
+          "pf": "converged",
+          "max_loading_true": 98.36
+        },
+        {
+          "time": "13:05",
+          "minute": 785,
+          "pf": "converged",
+          "max_loading_true": 100.08,
+          "risk": "insecure",
+          "forecast_max_loading": 101.51,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "13:10",
+          "minute": 790,
+          "pf": "converged",
+          "max_loading_true": 101.83
+        },
+        {
+          "time": "13:15",
+          "minute": 795,
+          "pf": "converged",
+          "max_loading_true": 103.62
+        },
+        {
+          "time": "13:20",
+          "minute": 800,
+          "pf": "converged",
+          "max_loading_true": 105.45
+        },
+        {
+          "time": "13:25",
+          "minute": 805,
+          "pf": "converged",
+          "max_loading_true": 107.32
+        },
+        {
+          "time": "13:30",
+          "minute": 810,
+          "pf": "converged",
+          "max_loading_true": 109.24
+        },
+        {
+          "time": "13:35",
+          "minute": 815,
+          "pf": "converged",
+          "max_loading_true": 111.2,
+          "risk": "insecure",
+          "forecast_max_loading": 111.36,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "13:40",
+          "minute": 820,
+          "pf": "converged",
+          "max_loading_true": 113.22
+        },
+        {
+          "time": "13:45",
+          "minute": 825,
+          "pf": "converged",
+          "max_loading_true": 115.3
+        },
+        {
+          "time": "13:50",
+          "minute": 830,
+          "pf": "converged",
+          "max_loading_true": 117.45
+        },
+        {
+          "time": "13:55",
+          "minute": 835,
+          "pf": "converged",
+          "max_loading_true": 119.66
+        },
+        {
+          "time": "14:00",
+          "minute": 840,
+          "pf": "converged",
+          "max_loading_true": 121.96
+        },
+        {
+          "time": "14:05",
+          "minute": 845,
+          "pf": "converged",
+          "max_loading_true": 121.62,
+          "risk": "insecure",
+          "forecast_max_loading": 119.98,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "14:10",
+          "minute": 850,
+          "pf": "converged",
+          "max_loading_true": 121.28
+        },
+        {
+          "time": "14:15",
+          "minute": 855,
+          "pf": "converged",
+          "max_loading_true": 120.94
+        },
+        {
+          "time": "14:20",
+          "minute": 860,
+          "pf": "converged",
+          "max_loading_true": 120.6
+        },
+        {
+          "time": "14:25",
+          "minute": 865,
+          "pf": "converged",
+          "max_loading_true": 120.27
+        },
+        {
+          "time": "14:30",
+          "minute": 870,
+          "pf": "converged",
+          "max_loading_true": 119.94
+        },
+        {
+          "time": "14:35",
+          "minute": 875,
+          "pf": "converged",
+          "max_loading_true": 119.61,
+          "risk": "insecure",
+          "forecast_max_loading": 116.55,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "14:40",
+          "minute": 880,
+          "pf": "converged",
+          "max_loading_true": 119.28
+        },
+        {
+          "time": "14:45",
+          "minute": 885,
+          "pf": "converged",
+          "max_loading_true": 118.95
+        },
+        {
+          "time": "14:50",
+          "minute": 890,
+          "pf": "converged",
+          "max_loading_true": 118.62
+        },
+        {
+          "time": "14:55",
+          "minute": 895,
+          "pf": "converged",
+          "max_loading_true": 118.3
+        },
+        {
+          "time": "15:00",
+          "minute": 900,
+          "pf": "converged",
+          "max_loading_true": 117.98
+        },
+        {
+          "time": "15:05",
+          "minute": 905,
+          "pf": "converged",
+          "max_loading_true": 116.95,
+          "risk": "insecure",
+          "forecast_max_loading": 110.31,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "15:10",
+          "minute": 910,
+          "pf": "converged",
+          "max_loading_true": 115.95
+        },
+        {
+          "time": "15:15",
+          "minute": 915,
+          "pf": "converged",
+          "max_loading_true": 114.95
+        },
+        {
+          "time": "15:20",
+          "minute": 920,
+          "pf": "converged",
+          "max_loading_true": 113.97
+        },
+        {
+          "time": "15:25",
+          "minute": 925,
+          "pf": "converged",
+          "max_loading_true": 113.0
+        },
+        {
+          "time": "15:30",
+          "minute": 930,
+          "pf": "converged",
+          "max_loading_true": 112.04
+        },
+        {
+          "time": "15:35",
+          "minute": 935,
+          "pf": "converged",
+          "max_loading_true": 111.09,
+          "risk": "insecure",
+          "forecast_max_loading": 106.54,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "15:40",
+          "minute": 940,
+          "pf": "converged",
+          "max_loading_true": 110.16
+        },
+        {
+          "time": "15:45",
+          "minute": 945,
+          "pf": "converged",
+          "max_loading_true": 109.23
+        },
+        {
+          "time": "15:50",
+          "minute": 950,
+          "pf": "converged",
+          "max_loading_true": 108.32
+        },
+        {
+          "time": "15:55",
+          "minute": 955,
+          "pf": "converged",
+          "max_loading_true": 107.42
+        },
+        {
+          "time": "16:00",
+          "minute": 960,
+          "pf": "converged",
+          "max_loading_true": 106.52
+        }
+      ]
+    },
+    "overload_3": {
+      "peak": 2.15,
+      "trip": 660,
+      "seed": 23,
+      "first_minute": {
+        "insecure": 665,
+        "cascade_outcome": 755,
+        "truth_overload": 765,
+        "forecast_overload": 785
+      },
+      "lead_min": {
+        "insecure": 100,
+        "forecast_overload": -20,
+        "cascade_outcome": 10
+      },
+      "ticks": [
+        {
+          "time": "06:05",
+          "minute": 365,
+          "pf": "converged",
+          "max_loading_true": 19.97,
+          "risk": "secure",
+          "forecast_max_loading": 19.85,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "06:10",
+          "minute": 370,
+          "pf": "converged",
+          "max_loading_true": 19.95
+        },
+        {
+          "time": "06:15",
+          "minute": 375,
+          "pf": "converged",
+          "max_loading_true": 19.94
+        },
+        {
+          "time": "06:20",
+          "minute": 380,
+          "pf": "converged",
+          "max_loading_true": 19.92
+        },
+        {
+          "time": "06:25",
+          "minute": 385,
+          "pf": "converged",
+          "max_loading_true": 19.91
+        },
+        {
+          "time": "06:30",
+          "minute": 390,
+          "pf": "converged",
+          "max_loading_true": 19.89
+        },
+        {
+          "time": "06:35",
+          "minute": 395,
+          "pf": "converged",
+          "max_loading_true": 19.87,
+          "risk": "secure",
+          "forecast_max_loading": 19.73,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "06:40",
+          "minute": 400,
+          "pf": "converged",
+          "max_loading_true": 19.86
+        },
+        {
+          "time": "06:45",
+          "minute": 405,
+          "pf": "converged",
+          "max_loading_true": 19.84
+        },
+        {
+          "time": "06:50",
+          "minute": 410,
+          "pf": "converged",
+          "max_loading_true": 19.82
+        },
+        {
+          "time": "06:55",
+          "minute": 415,
+          "pf": "converged",
+          "max_loading_true": 19.81
+        },
+        {
+          "time": "07:00",
+          "minute": 420,
+          "pf": "converged",
+          "max_loading_true": 19.79
+        },
+        {
+          "time": "07:05",
+          "minute": 425,
+          "pf": "converged",
+          "max_loading_true": 19.77,
+          "risk": "secure",
+          "forecast_max_loading": 19.56,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "07:10",
+          "minute": 430,
+          "pf": "converged",
+          "max_loading_true": 19.75
+        },
+        {
+          "time": "07:15",
+          "minute": 435,
+          "pf": "converged",
+          "max_loading_true": 19.73
+        },
+        {
+          "time": "07:20",
+          "minute": 440,
+          "pf": "converged",
+          "max_loading_true": 19.71
+        },
+        {
+          "time": "07:25",
+          "minute": 445,
+          "pf": "converged",
+          "max_loading_true": 19.69
+        },
+        {
+          "time": "07:30",
+          "minute": 450,
+          "pf": "converged",
+          "max_loading_true": 19.67
+        },
+        {
+          "time": "07:35",
+          "minute": 455,
+          "pf": "converged",
+          "max_loading_true": 19.65,
+          "risk": "secure",
+          "forecast_max_loading": 19.54,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "07:40",
+          "minute": 460,
+          "pf": "converged",
+          "max_loading_true": 19.63
+        },
+        {
+          "time": "07:45",
+          "minute": 465,
+          "pf": "converged",
+          "max_loading_true": 19.61
+        },
+        {
+          "time": "07:50",
+          "minute": 470,
+          "pf": "converged",
+          "max_loading_true": 19.59
+        },
+        {
+          "time": "07:55",
+          "minute": 475,
+          "pf": "converged",
+          "max_loading_true": 19.57
+        },
+        {
+          "time": "08:00",
+          "minute": 480,
+          "pf": "converged",
+          "max_loading_true": 19.55
+        },
+        {
+          "time": "08:05",
+          "minute": 485,
+          "pf": "converged",
+          "max_loading_true": 19.45,
+          "risk": "secure",
+          "forecast_max_loading": 19.3,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "08:10",
+          "minute": 490,
+          "pf": "converged",
+          "max_loading_true": 19.36
+        },
+        {
+          "time": "08:15",
+          "minute": 495,
+          "pf": "converged",
+          "max_loading_true": 19.27
+        },
+        {
+          "time": "08:20",
+          "minute": 500,
+          "pf": "converged",
+          "max_loading_true": 19.18
+        },
+        {
+          "time": "08:25",
+          "minute": 505,
+          "pf": "converged",
+          "max_loading_true": 19.09
+        },
+        {
+          "time": "08:30",
+          "minute": 510,
+          "pf": "converged",
+          "max_loading_true": 19.0
+        },
+        {
+          "time": "08:35",
+          "minute": 515,
+          "pf": "converged",
+          "max_loading_true": 18.91,
+          "risk": "secure",
+          "forecast_max_loading": 18.73,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "08:40",
+          "minute": 520,
+          "pf": "converged",
+          "max_loading_true": 18.82
+        },
+        {
+          "time": "08:45",
+          "minute": 525,
+          "pf": "converged",
+          "max_loading_true": 18.73
+        },
+        {
+          "time": "08:50",
+          "minute": 530,
+          "pf": "converged",
+          "max_loading_true": 18.64
+        },
+        {
+          "time": "08:55",
+          "minute": 535,
+          "pf": "converged",
+          "max_loading_true": 18.56
+        },
+        {
+          "time": "09:00",
+          "minute": 540,
+          "pf": "converged",
+          "max_loading_true": 18.47
+        },
+        {
+          "time": "09:05",
+          "minute": 545,
+          "pf": "converged",
+          "max_loading_true": 18.62,
+          "risk": "secure",
+          "forecast_max_loading": 19.51,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "09:10",
+          "minute": 550,
+          "pf": "converged",
+          "max_loading_true": 19.08
+        },
+        {
+          "time": "09:15",
+          "minute": 555,
+          "pf": "converged",
+          "max_loading_true": 19.56
+        },
+        {
+          "time": "09:20",
+          "minute": 560,
+          "pf": "converged",
+          "max_loading_true": 20.06
+        },
+        {
+          "time": "09:25",
+          "minute": 565,
+          "pf": "converged",
+          "max_loading_true": 20.57
+        },
+        {
+          "time": "09:30",
+          "minute": 570,
+          "pf": "converged",
+          "max_loading_true": 21.11
+        },
+        {
+          "time": "09:35",
+          "minute": 575,
+          "pf": "converged",
+          "max_loading_true": 21.65,
+          "risk": "secure",
+          "forecast_max_loading": 23.26,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "09:40",
+          "minute": 580,
+          "pf": "converged",
+          "max_loading_true": 22.22
+        },
+        {
+          "time": "09:45",
+          "minute": 585,
+          "pf": "converged",
+          "max_loading_true": 22.8
+        },
+        {
+          "time": "09:50",
+          "minute": 590,
+          "pf": "converged",
+          "max_loading_true": 23.4
+        },
+        {
+          "time": "09:55",
+          "minute": 595,
+          "pf": "converged",
+          "max_loading_true": 24.02
+        },
+        {
+          "time": "10:00",
+          "minute": 600,
+          "pf": "converged",
+          "max_loading_true": 24.65
+        },
+        {
+          "time": "10:05",
+          "minute": 605,
+          "pf": "converged",
+          "max_loading_true": 25.29,
+          "risk": "secure",
+          "forecast_max_loading": 25.75,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "10:10",
+          "minute": 610,
+          "pf": "converged",
+          "max_loading_true": 25.99
+        },
+        {
+          "time": "10:15",
+          "minute": 615,
+          "pf": "converged",
+          "max_loading_true": 26.7
+        },
+        {
+          "time": "10:20",
+          "minute": 620,
+          "pf": "converged",
+          "max_loading_true": 27.42
+        },
+        {
+          "time": "10:25",
+          "minute": 625,
+          "pf": "converged",
+          "max_loading_true": 28.15
+        },
+        {
+          "time": "10:30",
+          "minute": 630,
+          "pf": "converged",
+          "max_loading_true": 28.9
+        },
+        {
+          "time": "10:35",
+          "minute": 635,
+          "pf": "converged",
+          "max_loading_true": 29.65,
+          "risk": "secure",
+          "forecast_max_loading": 30.86,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "10:40",
+          "minute": 640,
+          "pf": "converged",
+          "max_loading_true": 30.42
+        },
+        {
+          "time": "10:45",
+          "minute": 645,
+          "pf": "converged",
+          "max_loading_true": 31.2
+        },
+        {
+          "time": "10:50",
+          "minute": 650,
+          "pf": "converged",
+          "max_loading_true": 31.99
+        },
+        {
+          "time": "10:55",
+          "minute": 655,
+          "pf": "converged",
+          "max_loading_true": 32.79
+        },
+        {
+          "time": "11:00",
+          "minute": 660,
+          "pf": "converged",
+          "max_loading_true": 65.68
+        },
+        {
+          "time": "11:05",
+          "minute": 665,
+          "pf": "converged",
+          "max_loading_true": 67.1,
+          "risk": "insecure",
+          "forecast_max_loading": 69.46,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "11:10",
+          "minute": 670,
+          "pf": "converged",
+          "max_loading_true": 68.53
+        },
+        {
+          "time": "11:15",
+          "minute": 675,
+          "pf": "converged",
+          "max_loading_true": 70.0
+        },
+        {
+          "time": "11:20",
+          "minute": 680,
+          "pf": "converged",
+          "max_loading_true": 71.48
+        },
+        {
+          "time": "11:25",
+          "minute": 685,
+          "pf": "converged",
+          "max_loading_true": 73.0
+        },
+        {
+          "time": "11:30",
+          "minute": 690,
+          "pf": "converged",
+          "max_loading_true": 74.54
+        },
+        {
+          "time": "11:35",
+          "minute": 695,
+          "pf": "converged",
+          "max_loading_true": 76.1,
+          "risk": "insecure",
+          "forecast_max_loading": 78.87,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "11:40",
+          "minute": 700,
+          "pf": "converged",
+          "max_loading_true": 77.7
+        },
+        {
+          "time": "11:45",
+          "minute": 705,
+          "pf": "converged",
+          "max_loading_true": 79.32
+        },
+        {
+          "time": "11:50",
+          "minute": 710,
+          "pf": "converged",
+          "max_loading_true": 80.97
+        },
+        {
+          "time": "11:55",
+          "minute": 715,
+          "pf": "converged",
+          "max_loading_true": 82.65
+        },
+        {
+          "time": "12:00",
+          "minute": 720,
+          "pf": "converged",
+          "max_loading_true": 84.36
+        },
+        {
+          "time": "12:05",
+          "minute": 725,
+          "pf": "converged",
+          "max_loading_true": 86.05,
+          "risk": "insecure",
+          "forecast_max_loading": 87.74,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "12:10",
+          "minute": 730,
+          "pf": "converged",
+          "max_loading_true": 87.76
+        },
+        {
+          "time": "12:15",
+          "minute": 735,
+          "pf": "converged",
+          "max_loading_true": 89.51
+        },
+        {
+          "time": "12:20",
+          "minute": 740,
+          "pf": "converged",
+          "max_loading_true": 91.29
+        },
+        {
+          "time": "12:25",
+          "minute": 745,
+          "pf": "converged",
+          "max_loading_true": 93.11
+        },
+        {
+          "time": "12:30",
+          "minute": 750,
+          "pf": "converged",
+          "max_loading_true": 94.96
+        },
+        {
+          "time": "12:35",
+          "minute": 755,
+          "pf": "converged",
+          "max_loading_true": 96.86,
+          "risk": "insecure",
+          "forecast_max_loading": 99.77,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "12:40",
+          "minute": 760,
+          "pf": "converged",
+          "max_loading_true": 98.79
+        },
+        {
+          "time": "12:45",
+          "minute": 765,
+          "pf": "converged",
+          "max_loading_true": 100.78
+        },
+        {
+          "time": "12:50",
+          "minute": 770,
+          "pf": "converged",
+          "max_loading_true": 102.81
+        },
+        {
+          "time": "12:55",
+          "minute": 775,
+          "pf": "converged",
+          "max_loading_true": 104.9
+        },
+        {
+          "time": "13:00",
+          "minute": 780,
+          "pf": "converged",
+          "max_loading_true": 107.04
+        },
+        {
+          "time": "13:05",
+          "minute": 785,
+          "pf": "converged",
+          "max_loading_true": 109.1,
+          "risk": "insecure",
+          "forecast_max_loading": 110.29,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "13:10",
+          "minute": 790,
+          "pf": "converged",
+          "max_loading_true": 111.21
+        },
+        {
+          "time": "13:15",
+          "minute": 795,
+          "pf": "converged",
+          "max_loading_true": 113.39
+        },
+        {
+          "time": "13:20",
+          "minute": 800,
+          "pf": "converged",
+          "max_loading_true": 115.63
+        },
+        {
+          "time": "13:25",
+          "minute": 805,
+          "pf": "converged",
+          "max_loading_true": 117.95
+        },
+        {
+          "time": "13:30",
+          "minute": 810,
+          "pf": "converged",
+          "max_loading_true": 120.35
+        },
+        {
+          "time": "13:35",
+          "minute": 815,
+          "pf": "converged",
+          "max_loading_true": 122.85,
+          "risk": "insecure",
+          "forecast_max_loading": 124.77,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "13:40",
+          "minute": 820,
+          "pf": "converged",
+          "max_loading_true": 125.46
+        },
+        {
+          "time": "13:45",
+          "minute": 825,
+          "pf": "converged",
+          "max_loading_true": 128.2
+        },
+        {
+          "time": "13:50",
+          "minute": 830,
+          "pf": "converged",
+          "max_loading_true": 131.09
+        },
+        {
+          "time": "13:55",
+          "minute": 835,
+          "pf": "converged",
+          "max_loading_true": 134.16
+        },
+        {
+          "time": "14:00",
+          "minute": 840,
+          "pf": "converged",
+          "max_loading_true": 137.45
+        },
+        {
+          "time": "14:05",
+          "minute": 845,
+          "pf": "converged",
+          "max_loading_true": 136.97,
+          "risk": "insecure",
+          "forecast_max_loading": 132.18,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "14:10",
+          "minute": 850,
+          "pf": "converged",
+          "max_loading_true": 136.5
+        },
+        {
+          "time": "14:15",
+          "minute": 855,
+          "pf": "converged",
+          "max_loading_true": 136.03
+        },
+        {
+          "time": "14:20",
+          "minute": 860,
+          "pf": "converged",
+          "max_loading_true": 135.56
+        },
+        {
+          "time": "14:25",
+          "minute": 865,
+          "pf": "converged",
+          "max_loading_true": 135.1
+        },
+        {
+          "time": "14:30",
+          "minute": 870,
+          "pf": "converged",
+          "max_loading_true": 134.65
+        },
+        {
+          "time": "14:35",
+          "minute": 875,
+          "pf": "converged",
+          "max_loading_true": 134.2,
+          "risk": "insecure",
+          "forecast_max_loading": 128.64,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "14:40",
+          "minute": 880,
+          "pf": "converged",
+          "max_loading_true": 133.75
+        },
+        {
+          "time": "14:45",
+          "minute": 885,
+          "pf": "converged",
+          "max_loading_true": 133.31
+        },
+        {
+          "time": "14:50",
+          "minute": 890,
+          "pf": "converged",
+          "max_loading_true": 132.87
+        },
+        {
+          "time": "14:55",
+          "minute": 895,
+          "pf": "converged",
+          "max_loading_true": 132.44
+        },
+        {
+          "time": "15:00",
+          "minute": 900,
+          "pf": "converged",
+          "max_loading_true": 132.01
+        },
+        {
+          "time": "15:05",
+          "minute": 905,
+          "pf": "converged",
+          "max_loading_true": 130.66,
+          "risk": "insecure",
+          "forecast_max_loading": 125.02,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "15:10",
+          "minute": 910,
+          "pf": "converged",
+          "max_loading_true": 129.34
+        },
+        {
+          "time": "15:15",
+          "minute": 915,
+          "pf": "converged",
+          "max_loading_true": 128.05
+        },
+        {
+          "time": "15:20",
+          "minute": 920,
+          "pf": "converged",
+          "max_loading_true": 126.8
+        },
+        {
+          "time": "15:25",
+          "minute": 925,
+          "pf": "converged",
+          "max_loading_true": 125.57
+        },
+        {
+          "time": "15:30",
+          "minute": 930,
+          "pf": "converged",
+          "max_loading_true": 124.37
+        },
+        {
+          "time": "15:35",
+          "minute": 935,
+          "pf": "converged",
+          "max_loading_true": 123.18,
+          "risk": "insecure",
+          "forecast_max_loading": 115.51,
+          "forecast_collapse": false,
+          "outcomes": [
+            "overload_cascade",
+            "overload_cascade",
+            "overload_cascade"
+          ]
+        },
+        {
+          "time": "15:40",
+          "minute": 940,
+          "pf": "converged",
+          "max_loading_true": 122.03
+        },
+        {
+          "time": "15:45",
+          "minute": 945,
+          "pf": "converged",
+          "max_loading_true": 120.89
+        },
+        {
+          "time": "15:50",
+          "minute": 950,
+          "pf": "converged",
+          "max_loading_true": 119.77
+        },
+        {
+          "time": "15:55",
+          "minute": 955,
+          "pf": "converged",
+          "max_loading_true": 118.67
+        },
+        {
+          "time": "16:00",
+          "minute": 960,
+          "pf": "converged",
+          "max_loading_true": 117.59
+        }
+      ]
+    },
+    "control_ramp": {
+      "peak": 1.6,
+      "trip": 600,
+      "seed": 24,
+      "first_minute": {
+        "insecure": 605
+      },
+      "lead_min": {
+        "insecure": null,
+        "forecast_overload": null,
+        "cascade_outcome": null
+      },
+      "ticks": [
+        {
+          "time": "06:05",
+          "minute": 365,
+          "pf": "converged",
+          "max_loading_true": 19.97,
+          "risk": "secure",
+          "forecast_max_loading": 19.89,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "06:10",
+          "minute": 370,
+          "pf": "converged",
+          "max_loading_true": 19.95
+        },
+        {
+          "time": "06:15",
+          "minute": 375,
+          "pf": "converged",
+          "max_loading_true": 19.94
+        },
+        {
+          "time": "06:20",
+          "minute": 380,
+          "pf": "converged",
+          "max_loading_true": 19.92
+        },
+        {
+          "time": "06:25",
+          "minute": 385,
+          "pf": "converged",
+          "max_loading_true": 19.91
+        },
+        {
+          "time": "06:30",
+          "minute": 390,
+          "pf": "converged",
+          "max_loading_true": 19.89
+        },
+        {
+          "time": "06:35",
+          "minute": 395,
+          "pf": "converged",
+          "max_loading_true": 19.87,
+          "risk": "secure",
+          "forecast_max_loading": 19.77,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "06:40",
+          "minute": 400,
+          "pf": "converged",
+          "max_loading_true": 19.86
+        },
+        {
+          "time": "06:45",
+          "minute": 405,
+          "pf": "converged",
+          "max_loading_true": 19.84
+        },
+        {
+          "time": "06:50",
+          "minute": 410,
+          "pf": "converged",
+          "max_loading_true": 19.82
+        },
+        {
+          "time": "06:55",
+          "minute": 415,
+          "pf": "converged",
+          "max_loading_true": 19.81
+        },
+        {
+          "time": "07:00",
+          "minute": 420,
+          "pf": "converged",
+          "max_loading_true": 19.79
+        },
+        {
+          "time": "07:05",
+          "minute": 425,
+          "pf": "converged",
+          "max_loading_true": 19.77,
+          "risk": "secure",
+          "forecast_max_loading": 19.69,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "07:10",
+          "minute": 430,
+          "pf": "converged",
+          "max_loading_true": 19.75
+        },
+        {
+          "time": "07:15",
+          "minute": 435,
+          "pf": "converged",
+          "max_loading_true": 19.73
+        },
+        {
+          "time": "07:20",
+          "minute": 440,
+          "pf": "converged",
+          "max_loading_true": 19.71
+        },
+        {
+          "time": "07:25",
+          "minute": 445,
+          "pf": "converged",
+          "max_loading_true": 19.69
+        },
+        {
+          "time": "07:30",
+          "minute": 450,
+          "pf": "converged",
+          "max_loading_true": 19.67
+        },
+        {
+          "time": "07:35",
+          "minute": 455,
+          "pf": "converged",
+          "max_loading_true": 19.65,
+          "risk": "secure",
+          "forecast_max_loading": 19.52,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "07:40",
+          "minute": 460,
+          "pf": "converged",
+          "max_loading_true": 19.63
+        },
+        {
+          "time": "07:45",
+          "minute": 465,
+          "pf": "converged",
+          "max_loading_true": 19.61
+        },
+        {
+          "time": "07:50",
+          "minute": 470,
+          "pf": "converged",
+          "max_loading_true": 19.59
+        },
+        {
+          "time": "07:55",
+          "minute": 475,
+          "pf": "converged",
+          "max_loading_true": 19.57
+        },
+        {
+          "time": "08:00",
+          "minute": 480,
+          "pf": "converged",
+          "max_loading_true": 19.55
+        },
+        {
+          "time": "08:05",
+          "minute": 485,
+          "pf": "converged",
+          "max_loading_true": 19.49,
+          "risk": "secure",
+          "forecast_max_loading": 19.42,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "08:10",
+          "minute": 490,
+          "pf": "converged",
+          "max_loading_true": 19.43
+        },
+        {
+          "time": "08:15",
+          "minute": 495,
+          "pf": "converged",
+          "max_loading_true": 19.37
+        },
+        {
+          "time": "08:20",
+          "minute": 500,
+          "pf": "converged",
+          "max_loading_true": 19.31
+        },
+        {
+          "time": "08:25",
+          "minute": 505,
+          "pf": "converged",
+          "max_loading_true": 19.25
+        },
+        {
+          "time": "08:30",
+          "minute": 510,
+          "pf": "converged",
+          "max_loading_true": 19.19
+        },
+        {
+          "time": "08:35",
+          "minute": 515,
+          "pf": "converged",
+          "max_loading_true": 19.13,
+          "risk": "secure",
+          "forecast_max_loading": 18.94,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "08:40",
+          "minute": 520,
+          "pf": "converged",
+          "max_loading_true": 19.07
+        },
+        {
+          "time": "08:45",
+          "minute": 525,
+          "pf": "converged",
+          "max_loading_true": 19.01
+        },
+        {
+          "time": "08:50",
+          "minute": 530,
+          "pf": "converged",
+          "max_loading_true": 18.95
+        },
+        {
+          "time": "08:55",
+          "minute": 535,
+          "pf": "converged",
+          "max_loading_true": 18.9
+        },
+        {
+          "time": "09:00",
+          "minute": 540,
+          "pf": "converged",
+          "max_loading_true": 18.84
+        },
+        {
+          "time": "09:05",
+          "minute": 545,
+          "pf": "converged",
+          "max_loading_true": 18.78,
+          "risk": "secure",
+          "forecast_max_loading": 18.61,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "09:10",
+          "minute": 550,
+          "pf": "converged",
+          "max_loading_true": 18.72
+        },
+        {
+          "time": "09:15",
+          "minute": 555,
+          "pf": "converged",
+          "max_loading_true": 18.66
+        },
+        {
+          "time": "09:20",
+          "minute": 560,
+          "pf": "converged",
+          "max_loading_true": 18.6
+        },
+        {
+          "time": "09:25",
+          "minute": 565,
+          "pf": "converged",
+          "max_loading_true": 18.54
+        },
+        {
+          "time": "09:30",
+          "minute": 570,
+          "pf": "converged",
+          "max_loading_true": 18.48
+        },
+        {
+          "time": "09:35",
+          "minute": 575,
+          "pf": "converged",
+          "max_loading_true": 18.43,
+          "risk": "secure",
+          "forecast_max_loading": 19.12,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "09:40",
+          "minute": 580,
+          "pf": "converged",
+          "max_loading_true": 18.7
+        },
+        {
+          "time": "09:45",
+          "minute": 585,
+          "pf": "converged",
+          "max_loading_true": 19.01
+        },
+        {
+          "time": "09:50",
+          "minute": 590,
+          "pf": "converged",
+          "max_loading_true": 19.33
+        },
+        {
+          "time": "09:55",
+          "minute": 595,
+          "pf": "converged",
+          "max_loading_true": 19.65
+        },
+        {
+          "time": "10:00",
+          "minute": 600,
+          "pf": "converged",
+          "max_loading_true": 39.8
+        },
+        {
+          "time": "10:05",
+          "minute": 605,
+          "pf": "converged",
+          "max_loading_true": 40.42,
+          "risk": "insecure",
+          "forecast_max_loading": 41.18,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "10:10",
+          "minute": 610,
+          "pf": "converged",
+          "max_loading_true": 41.05
+        },
+        {
+          "time": "10:15",
+          "minute": 615,
+          "pf": "converged",
+          "max_loading_true": 41.69
+        },
+        {
+          "time": "10:20",
+          "minute": 620,
+          "pf": "converged",
+          "max_loading_true": 42.35
+        },
+        {
+          "time": "10:25",
+          "minute": 625,
+          "pf": "converged",
+          "max_loading_true": 43.02
+        },
+        {
+          "time": "10:30",
+          "minute": 630,
+          "pf": "converged",
+          "max_loading_true": 43.7
+        },
+        {
+          "time": "10:35",
+          "minute": 635,
+          "pf": "converged",
+          "max_loading_true": 44.4,
+          "risk": "insecure",
+          "forecast_max_loading": 45.46,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "10:40",
+          "minute": 640,
+          "pf": "converged",
+          "max_loading_true": 45.1
+        },
+        {
+          "time": "10:45",
+          "minute": 645,
+          "pf": "converged",
+          "max_loading_true": 45.82
+        },
+        {
+          "time": "10:50",
+          "minute": 650,
+          "pf": "converged",
+          "max_loading_true": 46.56
+        },
+        {
+          "time": "10:55",
+          "minute": 655,
+          "pf": "converged",
+          "max_loading_true": 47.3
+        },
+        {
+          "time": "11:00",
+          "minute": 660,
+          "pf": "converged",
+          "max_loading_true": 48.06
+        },
+        {
+          "time": "11:05",
+          "minute": 665,
+          "pf": "converged",
+          "max_loading_true": 48.73,
+          "risk": "insecure",
+          "forecast_max_loading": 49.2,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "11:10",
+          "minute": 670,
+          "pf": "converged",
+          "max_loading_true": 49.41
+        },
+        {
+          "time": "11:15",
+          "minute": 675,
+          "pf": "converged",
+          "max_loading_true": 50.11
+        },
+        {
+          "time": "11:20",
+          "minute": 680,
+          "pf": "converged",
+          "max_loading_true": 50.81
+        },
+        {
+          "time": "11:25",
+          "minute": 685,
+          "pf": "converged",
+          "max_loading_true": 51.52
+        },
+        {
+          "time": "11:30",
+          "minute": 690,
+          "pf": "converged",
+          "max_loading_true": 52.24
+        },
+        {
+          "time": "11:35",
+          "minute": 695,
+          "pf": "converged",
+          "max_loading_true": 52.97,
+          "risk": "insecure",
+          "forecast_max_loading": 54.92,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "11:40",
+          "minute": 700,
+          "pf": "converged",
+          "max_loading_true": 53.7
+        },
+        {
+          "time": "11:45",
+          "minute": 705,
+          "pf": "converged",
+          "max_loading_true": 54.45
+        },
+        {
+          "time": "11:50",
+          "minute": 710,
+          "pf": "converged",
+          "max_loading_true": 55.21
+        },
+        {
+          "time": "11:55",
+          "minute": 715,
+          "pf": "converged",
+          "max_loading_true": 55.98
+        },
+        {
+          "time": "12:00",
+          "minute": 720,
+          "pf": "converged",
+          "max_loading_true": 56.76
+        },
+        {
+          "time": "12:05",
+          "minute": 725,
+          "pf": "converged",
+          "max_loading_true": 57.51,
+          "risk": "insecure",
+          "forecast_max_loading": 58.24,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "12:10",
+          "minute": 730,
+          "pf": "converged",
+          "max_loading_true": 58.26
+        },
+        {
+          "time": "12:15",
+          "minute": 735,
+          "pf": "converged",
+          "max_loading_true": 59.03
+        },
+        {
+          "time": "12:20",
+          "minute": 740,
+          "pf": "converged",
+          "max_loading_true": 59.8
+        },
+        {
+          "time": "12:25",
+          "minute": 745,
+          "pf": "converged",
+          "max_loading_true": 60.58
+        },
+        {
+          "time": "12:30",
+          "minute": 750,
+          "pf": "converged",
+          "max_loading_true": 61.37
+        },
+        {
+          "time": "12:35",
+          "minute": 755,
+          "pf": "converged",
+          "max_loading_true": 62.17,
+          "risk": "insecure",
+          "forecast_max_loading": 63.61,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "12:40",
+          "minute": 760,
+          "pf": "converged",
+          "max_loading_true": 62.98
+        },
+        {
+          "time": "12:45",
+          "minute": 765,
+          "pf": "converged",
+          "max_loading_true": 63.79
+        },
+        {
+          "time": "12:50",
+          "minute": 770,
+          "pf": "converged",
+          "max_loading_true": 64.61
+        },
+        {
+          "time": "12:55",
+          "minute": 775,
+          "pf": "converged",
+          "max_loading_true": 65.44
+        },
+        {
+          "time": "13:00",
+          "minute": 780,
+          "pf": "converged",
+          "max_loading_true": 66.29
+        },
+        {
+          "time": "13:05",
+          "minute": 785,
+          "pf": "converged",
+          "max_loading_true": 67.06,
+          "risk": "insecure",
+          "forecast_max_loading": 67.82,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "13:10",
+          "minute": 790,
+          "pf": "converged",
+          "max_loading_true": 67.84
+        },
+        {
+          "time": "13:15",
+          "minute": 795,
+          "pf": "converged",
+          "max_loading_true": 68.63
+        },
+        {
+          "time": "13:20",
+          "minute": 800,
+          "pf": "converged",
+          "max_loading_true": 69.42
+        },
+        {
+          "time": "13:25",
+          "minute": 805,
+          "pf": "converged",
+          "max_loading_true": 70.23
+        },
+        {
+          "time": "13:30",
+          "minute": 810,
+          "pf": "converged",
+          "max_loading_true": 71.04
+        },
+        {
+          "time": "13:35",
+          "minute": 815,
+          "pf": "converged",
+          "max_loading_true": 71.85,
+          "risk": "insecure",
+          "forecast_max_loading": 71.85,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "13:40",
+          "minute": 820,
+          "pf": "converged",
+          "max_loading_true": 72.68
+        },
+        {
+          "time": "13:45",
+          "minute": 825,
+          "pf": "converged",
+          "max_loading_true": 73.51
+        },
+        {
+          "time": "13:50",
+          "minute": 830,
+          "pf": "converged",
+          "max_loading_true": 74.35
+        },
+        {
+          "time": "13:55",
+          "minute": 835,
+          "pf": "converged",
+          "max_loading_true": 75.2
+        },
+        {
+          "time": "14:00",
+          "minute": 840,
+          "pf": "converged",
+          "max_loading_true": 76.05
+        },
+        {
+          "time": "14:05",
+          "minute": 845,
+          "pf": "converged",
+          "max_loading_true": 75.89,
+          "risk": "insecure",
+          "forecast_max_loading": 75.82,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "14:10",
+          "minute": 850,
+          "pf": "converged",
+          "max_loading_true": 75.73
+        },
+        {
+          "time": "14:15",
+          "minute": 855,
+          "pf": "converged",
+          "max_loading_true": 75.57
+        },
+        {
+          "time": "14:20",
+          "minute": 860,
+          "pf": "converged",
+          "max_loading_true": 75.41
+        },
+        {
+          "time": "14:25",
+          "minute": 865,
+          "pf": "converged",
+          "max_loading_true": 75.24
+        },
+        {
+          "time": "14:30",
+          "minute": 870,
+          "pf": "converged",
+          "max_loading_true": 75.08
+        },
+        {
+          "time": "14:35",
+          "minute": 875,
+          "pf": "converged",
+          "max_loading_true": 74.92,
+          "risk": "insecure",
+          "forecast_max_loading": 74.91,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "14:40",
+          "minute": 880,
+          "pf": "converged",
+          "max_loading_true": 74.76
+        },
+        {
+          "time": "14:45",
+          "minute": 885,
+          "pf": "converged",
+          "max_loading_true": 74.6
+        },
+        {
+          "time": "14:50",
+          "minute": 890,
+          "pf": "converged",
+          "max_loading_true": 74.44
+        },
+        {
+          "time": "14:55",
+          "minute": 895,
+          "pf": "converged",
+          "max_loading_true": 74.28
+        },
+        {
+          "time": "15:00",
+          "minute": 900,
+          "pf": "converged",
+          "max_loading_true": 74.12
+        },
+        {
+          "time": "15:05",
+          "minute": 905,
+          "pf": "converged",
+          "max_loading_true": 73.61,
+          "risk": "insecure",
+          "forecast_max_loading": 69.86,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "15:10",
+          "minute": 910,
+          "pf": "converged",
+          "max_loading_true": 73.1
+        },
+        {
+          "time": "15:15",
+          "minute": 915,
+          "pf": "converged",
+          "max_loading_true": 72.6
+        },
+        {
+          "time": "15:20",
+          "minute": 920,
+          "pf": "converged",
+          "max_loading_true": 72.1
+        },
+        {
+          "time": "15:25",
+          "minute": 925,
+          "pf": "converged",
+          "max_loading_true": 71.59
+        },
+        {
+          "time": "15:30",
+          "minute": 930,
+          "pf": "converged",
+          "max_loading_true": 71.09
+        },
+        {
+          "time": "15:35",
+          "minute": 935,
+          "pf": "converged",
+          "max_loading_true": 70.6,
+          "risk": "insecure",
+          "forecast_max_loading": 68.0,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "islanding"
+          ]
+        },
+        {
+          "time": "15:40",
+          "minute": 940,
+          "pf": "converged",
+          "max_loading_true": 70.1
+        },
+        {
+          "time": "15:45",
+          "minute": 945,
+          "pf": "converged",
+          "max_loading_true": 69.61
+        },
+        {
+          "time": "15:50",
+          "minute": 950,
+          "pf": "converged",
+          "max_loading_true": 69.12
+        },
+        {
+          "time": "15:55",
+          "minute": 955,
+          "pf": "converged",
+          "max_loading_true": 68.63
+        },
+        {
+          "time": "16:00",
+          "minute": 960,
+          "pf": "converged",
+          "max_loading_true": 68.15
+        }
+      ]
+    },
+    "control_flat": {
+      "peak": 1.0,
+      "trip": 600,
+      "seed": 25,
+      "first_minute": {
+        "insecure": 605
+      },
+      "lead_min": {
+        "insecure": null,
+        "forecast_overload": null,
+        "cascade_outcome": null
+      },
+      "ticks": [
+        {
+          "time": "06:05",
+          "minute": 365,
+          "pf": "converged",
+          "max_loading_true": 19.97,
+          "risk": "secure",
+          "forecast_max_loading": 19.94,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "06:10",
+          "minute": 370,
+          "pf": "converged",
+          "max_loading_true": 19.95
+        },
+        {
+          "time": "06:15",
+          "minute": 375,
+          "pf": "converged",
+          "max_loading_true": 19.94
+        },
+        {
+          "time": "06:20",
+          "minute": 380,
+          "pf": "converged",
+          "max_loading_true": 19.92
+        },
+        {
+          "time": "06:25",
+          "minute": 385,
+          "pf": "converged",
+          "max_loading_true": 19.91
+        },
+        {
+          "time": "06:30",
+          "minute": 390,
+          "pf": "converged",
+          "max_loading_true": 19.89
+        },
+        {
+          "time": "06:35",
+          "minute": 395,
+          "pf": "converged",
+          "max_loading_true": 19.87,
+          "risk": "secure",
+          "forecast_max_loading": 19.77,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "06:40",
+          "minute": 400,
+          "pf": "converged",
+          "max_loading_true": 19.86
+        },
+        {
+          "time": "06:45",
+          "minute": 405,
+          "pf": "converged",
+          "max_loading_true": 19.84
+        },
+        {
+          "time": "06:50",
+          "minute": 410,
+          "pf": "converged",
+          "max_loading_true": 19.82
+        },
+        {
+          "time": "06:55",
+          "minute": 415,
+          "pf": "converged",
+          "max_loading_true": 19.81
+        },
+        {
+          "time": "07:00",
+          "minute": 420,
+          "pf": "converged",
+          "max_loading_true": 19.79
+        },
+        {
+          "time": "07:05",
+          "minute": 425,
+          "pf": "converged",
+          "max_loading_true": 19.77,
+          "risk": "secure",
+          "forecast_max_loading": 19.61,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "07:10",
+          "minute": 430,
+          "pf": "converged",
+          "max_loading_true": 19.75
+        },
+        {
+          "time": "07:15",
+          "minute": 435,
+          "pf": "converged",
+          "max_loading_true": 19.73
+        },
+        {
+          "time": "07:20",
+          "minute": 440,
+          "pf": "converged",
+          "max_loading_true": 19.71
+        },
+        {
+          "time": "07:25",
+          "minute": 445,
+          "pf": "converged",
+          "max_loading_true": 19.69
+        },
+        {
+          "time": "07:30",
+          "minute": 450,
+          "pf": "converged",
+          "max_loading_true": 19.67
+        },
+        {
+          "time": "07:35",
+          "minute": 455,
+          "pf": "converged",
+          "max_loading_true": 19.65,
+          "risk": "secure",
+          "forecast_max_loading": 19.59,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "07:40",
+          "minute": 460,
+          "pf": "converged",
+          "max_loading_true": 19.63
+        },
+        {
+          "time": "07:45",
+          "minute": 465,
+          "pf": "converged",
+          "max_loading_true": 19.61
+        },
+        {
+          "time": "07:50",
+          "minute": 470,
+          "pf": "converged",
+          "max_loading_true": 19.59
+        },
+        {
+          "time": "07:55",
+          "minute": 475,
+          "pf": "converged",
+          "max_loading_true": 19.57
+        },
+        {
+          "time": "08:00",
+          "minute": 480,
+          "pf": "converged",
+          "max_loading_true": 19.55
+        },
+        {
+          "time": "08:05",
+          "minute": 485,
+          "pf": "converged",
+          "max_loading_true": 19.52,
+          "risk": "secure",
+          "forecast_max_loading": 19.3,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "08:10",
+          "minute": 490,
+          "pf": "converged",
+          "max_loading_true": 19.5
+        },
+        {
+          "time": "08:15",
+          "minute": 495,
+          "pf": "converged",
+          "max_loading_true": 19.48
+        },
+        {
+          "time": "08:20",
+          "minute": 500,
+          "pf": "converged",
+          "max_loading_true": 19.46
+        },
+        {
+          "time": "08:25",
+          "minute": 505,
+          "pf": "converged",
+          "max_loading_true": 19.43
+        },
+        {
+          "time": "08:30",
+          "minute": 510,
+          "pf": "converged",
+          "max_loading_true": 19.41
+        },
+        {
+          "time": "08:35",
+          "minute": 515,
+          "pf": "converged",
+          "max_loading_true": 19.39,
+          "risk": "secure",
+          "forecast_max_loading": 19.31,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "08:40",
+          "minute": 520,
+          "pf": "converged",
+          "max_loading_true": 19.36
+        },
+        {
+          "time": "08:45",
+          "minute": 525,
+          "pf": "converged",
+          "max_loading_true": 19.34
+        },
+        {
+          "time": "08:50",
+          "minute": 530,
+          "pf": "converged",
+          "max_loading_true": 19.32
+        },
+        {
+          "time": "08:55",
+          "minute": 535,
+          "pf": "converged",
+          "max_loading_true": 19.3
+        },
+        {
+          "time": "09:00",
+          "minute": 540,
+          "pf": "converged",
+          "max_loading_true": 19.27
+        },
+        {
+          "time": "09:05",
+          "minute": 545,
+          "pf": "converged",
+          "max_loading_true": 19.25,
+          "risk": "secure",
+          "forecast_max_loading": 18.98,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "09:10",
+          "minute": 550,
+          "pf": "converged",
+          "max_loading_true": 19.22
+        },
+        {
+          "time": "09:15",
+          "minute": 555,
+          "pf": "converged",
+          "max_loading_true": 19.2
+        },
+        {
+          "time": "09:20",
+          "minute": 560,
+          "pf": "converged",
+          "max_loading_true": 19.17
+        },
+        {
+          "time": "09:25",
+          "minute": 565,
+          "pf": "converged",
+          "max_loading_true": 19.15
+        },
+        {
+          "time": "09:30",
+          "minute": 570,
+          "pf": "converged",
+          "max_loading_true": 19.12
+        },
+        {
+          "time": "09:35",
+          "minute": 575,
+          "pf": "converged",
+          "max_loading_true": 19.1,
+          "risk": "secure",
+          "forecast_max_loading": 18.96,
+          "forecast_collapse": false,
+          "outcomes": [
+            "secure",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "09:40",
+          "minute": 580,
+          "pf": "converged",
+          "max_loading_true": 19.08
+        },
+        {
+          "time": "09:45",
+          "minute": 585,
+          "pf": "converged",
+          "max_loading_true": 19.05
+        },
+        {
+          "time": "09:50",
+          "minute": 590,
+          "pf": "converged",
+          "max_loading_true": 19.03
+        },
+        {
+          "time": "09:55",
+          "minute": 595,
+          "pf": "converged",
+          "max_loading_true": 19.0
+        },
+        {
+          "time": "10:00",
+          "minute": 600,
+          "pf": "converged",
+          "max_loading_true": 37.73
+        },
+        {
+          "time": "10:05",
+          "minute": 605,
+          "pf": "converged",
+          "max_loading_true": 37.7,
+          "risk": "insecure",
+          "forecast_max_loading": 37.45,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "10:10",
+          "minute": 610,
+          "pf": "converged",
+          "max_loading_true": 37.66
+        },
+        {
+          "time": "10:15",
+          "minute": 615,
+          "pf": "converged",
+          "max_loading_true": 37.62
+        },
+        {
+          "time": "10:20",
+          "minute": 620,
+          "pf": "converged",
+          "max_loading_true": 37.59
+        },
+        {
+          "time": "10:25",
+          "minute": 625,
+          "pf": "converged",
+          "max_loading_true": 37.55
+        },
+        {
+          "time": "10:30",
+          "minute": 630,
+          "pf": "converged",
+          "max_loading_true": 37.52
+        },
+        {
+          "time": "10:35",
+          "minute": 635,
+          "pf": "converged",
+          "max_loading_true": 37.49,
+          "risk": "insecure",
+          "forecast_max_loading": 37.31,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "10:40",
+          "minute": 640,
+          "pf": "converged",
+          "max_loading_true": 37.45
+        },
+        {
+          "time": "10:45",
+          "minute": 645,
+          "pf": "converged",
+          "max_loading_true": 37.42
+        },
+        {
+          "time": "10:50",
+          "minute": 650,
+          "pf": "converged",
+          "max_loading_true": 37.38
+        },
+        {
+          "time": "10:55",
+          "minute": 655,
+          "pf": "converged",
+          "max_loading_true": 37.35
+        },
+        {
+          "time": "11:00",
+          "minute": 660,
+          "pf": "converged",
+          "max_loading_true": 37.31
+        },
+        {
+          "time": "11:05",
+          "minute": 665,
+          "pf": "converged",
+          "max_loading_true": 37.29,
+          "risk": "insecure",
+          "forecast_max_loading": 37.31,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "11:10",
+          "minute": 670,
+          "pf": "converged",
+          "max_loading_true": 37.27
+        },
+        {
+          "time": "11:15",
+          "minute": 675,
+          "pf": "converged",
+          "max_loading_true": 37.25
+        },
+        {
+          "time": "11:20",
+          "minute": 680,
+          "pf": "converged",
+          "max_loading_true": 37.22
+        },
+        {
+          "time": "11:25",
+          "minute": 685,
+          "pf": "converged",
+          "max_loading_true": 37.2
+        },
+        {
+          "time": "11:30",
+          "minute": 690,
+          "pf": "converged",
+          "max_loading_true": 37.18
+        },
+        {
+          "time": "11:35",
+          "minute": 695,
+          "pf": "converged",
+          "max_loading_true": 37.16,
+          "risk": "insecure",
+          "forecast_max_loading": 36.9,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "11:40",
+          "minute": 700,
+          "pf": "converged",
+          "max_loading_true": 37.13
+        },
+        {
+          "time": "11:45",
+          "minute": 705,
+          "pf": "converged",
+          "max_loading_true": 37.11
+        },
+        {
+          "time": "11:50",
+          "minute": 710,
+          "pf": "converged",
+          "max_loading_true": 37.09
+        },
+        {
+          "time": "11:55",
+          "minute": 715,
+          "pf": "converged",
+          "max_loading_true": 37.07
+        },
+        {
+          "time": "12:00",
+          "minute": 720,
+          "pf": "converged",
+          "max_loading_true": 37.04
+        },
+        {
+          "time": "12:05",
+          "minute": 725,
+          "pf": "converged",
+          "max_loading_true": 37.03,
+          "risk": "insecure",
+          "forecast_max_loading": 36.96,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "12:10",
+          "minute": 730,
+          "pf": "converged",
+          "max_loading_true": 37.01
+        },
+        {
+          "time": "12:15",
+          "minute": 735,
+          "pf": "converged",
+          "max_loading_true": 36.99
+        },
+        {
+          "time": "12:20",
+          "minute": 740,
+          "pf": "converged",
+          "max_loading_true": 36.97
+        },
+        {
+          "time": "12:25",
+          "minute": 745,
+          "pf": "converged",
+          "max_loading_true": 36.95
+        },
+        {
+          "time": "12:30",
+          "minute": 750,
+          "pf": "converged",
+          "max_loading_true": 36.94
+        },
+        {
+          "time": "12:35",
+          "minute": 755,
+          "pf": "converged",
+          "max_loading_true": 36.92,
+          "risk": "insecure",
+          "forecast_max_loading": 36.79,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "12:40",
+          "minute": 760,
+          "pf": "converged",
+          "max_loading_true": 36.9
+        },
+        {
+          "time": "12:45",
+          "minute": 765,
+          "pf": "converged",
+          "max_loading_true": 36.88
+        },
+        {
+          "time": "12:50",
+          "minute": 770,
+          "pf": "converged",
+          "max_loading_true": 36.86
+        },
+        {
+          "time": "12:55",
+          "minute": 775,
+          "pf": "converged",
+          "max_loading_true": 36.85
+        },
+        {
+          "time": "13:00",
+          "minute": 780,
+          "pf": "converged",
+          "max_loading_true": 36.83
+        },
+        {
+          "time": "13:05",
+          "minute": 785,
+          "pf": "converged",
+          "max_loading_true": 36.82,
+          "risk": "insecure",
+          "forecast_max_loading": 36.67,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "13:10",
+          "minute": 790,
+          "pf": "converged",
+          "max_loading_true": 36.8
+        },
+        {
+          "time": "13:15",
+          "minute": 795,
+          "pf": "converged",
+          "max_loading_true": 36.79
+        },
+        {
+          "time": "13:20",
+          "minute": 800,
+          "pf": "converged",
+          "max_loading_true": 36.78
+        },
+        {
+          "time": "13:25",
+          "minute": 805,
+          "pf": "converged",
+          "max_loading_true": 36.77
+        },
+        {
+          "time": "13:30",
+          "minute": 810,
+          "pf": "converged",
+          "max_loading_true": 36.76
+        },
+        {
+          "time": "13:35",
+          "minute": 815,
+          "pf": "converged",
+          "max_loading_true": 36.75,
+          "risk": "insecure",
+          "forecast_max_loading": 36.9,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "13:40",
+          "minute": 820,
+          "pf": "converged",
+          "max_loading_true": 36.73
+        },
+        {
+          "time": "13:45",
+          "minute": 825,
+          "pf": "converged",
+          "max_loading_true": 36.72
+        },
+        {
+          "time": "13:50",
+          "minute": 830,
+          "pf": "converged",
+          "max_loading_true": 36.71
+        },
+        {
+          "time": "13:55",
+          "minute": 835,
+          "pf": "converged",
+          "max_loading_true": 36.7
+        },
+        {
+          "time": "14:00",
+          "minute": 840,
+          "pf": "converged",
+          "max_loading_true": 36.69
+        },
+        {
+          "time": "14:05",
+          "minute": 845,
+          "pf": "converged",
+          "max_loading_true": 36.7,
+          "risk": "insecure",
+          "forecast_max_loading": 36.54,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "14:10",
+          "minute": 850,
+          "pf": "converged",
+          "max_loading_true": 36.71
+        },
+        {
+          "time": "14:15",
+          "minute": 855,
+          "pf": "converged",
+          "max_loading_true": 36.72
+        },
+        {
+          "time": "14:20",
+          "minute": 860,
+          "pf": "converged",
+          "max_loading_true": 36.73
+        },
+        {
+          "time": "14:25",
+          "minute": 865,
+          "pf": "converged",
+          "max_loading_true": 36.74
+        },
+        {
+          "time": "14:30",
+          "minute": 870,
+          "pf": "converged",
+          "max_loading_true": 36.75
+        },
+        {
+          "time": "14:35",
+          "minute": 875,
+          "pf": "converged",
+          "max_loading_true": 36.76,
+          "risk": "insecure",
+          "forecast_max_loading": 36.87,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "14:40",
+          "minute": 880,
+          "pf": "converged",
+          "max_loading_true": 36.77
+        },
+        {
+          "time": "14:45",
+          "minute": 885,
+          "pf": "converged",
+          "max_loading_true": 36.79
+        },
+        {
+          "time": "14:50",
+          "minute": 890,
+          "pf": "converged",
+          "max_loading_true": 36.8
+        },
+        {
+          "time": "14:55",
+          "minute": 895,
+          "pf": "converged",
+          "max_loading_true": 36.81
+        },
+        {
+          "time": "15:00",
+          "minute": 900,
+          "pf": "converged",
+          "max_loading_true": 36.82
+        },
+        {
+          "time": "15:05",
+          "minute": 905,
+          "pf": "converged",
+          "max_loading_true": 36.85,
+          "risk": "insecure",
+          "forecast_max_loading": 37.06,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "15:10",
+          "minute": 910,
+          "pf": "converged",
+          "max_loading_true": 36.89
+        },
+        {
+          "time": "15:15",
+          "minute": 915,
+          "pf": "converged",
+          "max_loading_true": 36.93
+        },
+        {
+          "time": "15:20",
+          "minute": 920,
+          "pf": "converged",
+          "max_loading_true": 36.96
+        },
+        {
+          "time": "15:25",
+          "minute": 925,
+          "pf": "converged",
+          "max_loading_true": 37.0
+        },
+        {
+          "time": "15:30",
+          "minute": 930,
+          "pf": "converged",
+          "max_loading_true": 37.04
+        },
+        {
+          "time": "15:35",
+          "minute": 935,
+          "pf": "converged",
+          "max_loading_true": 37.07,
+          "risk": "insecure",
+          "forecast_max_loading": 37.28,
+          "forecast_collapse": false,
+          "outcomes": [
+            "islanding",
+            "secure",
+            "secure"
+          ]
+        },
+        {
+          "time": "15:40",
+          "minute": 940,
+          "pf": "converged",
+          "max_loading_true": 37.11
+        },
+        {
+          "time": "15:45",
+          "minute": 945,
+          "pf": "converged",
+          "max_loading_true": 37.15
+        },
+        {
+          "time": "15:50",
+          "minute": 950,
+          "pf": "converged",
+          "max_loading_true": 37.18
+        },
+        {
+          "time": "15:55",
+          "minute": 955,
+          "pf": "converged",
+          "max_loading_true": 37.22
+        },
+        {
+          "time": "16:00",
+          "minute": 960,
+          "pf": "converged",
+          "max_loading_true": 37.26
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "experiment": "false_alarms",
+  "generated_by": "backend/scripts/twin_experiments.py",
+  "generated_at": "2026-12-17T17:37:21+00:00",
+  "git_commit": "6abf5ae",
+  "twin_code_modified": false,
+  "python": "3.10.0",
+  "machine": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "setup": {
+    "season": "post_monsoon",
+    "seed": 11,
+    "faults": "none",
+    "minutes_per_tick": 5
+  },
+  "by_alpha": {
+    "0.01": {
+      "ticks": 144,
+      "ticks_with_estimate": 144,
+      "flagged": {
+        "hits": 2,
+        "total": 144,
+        "rate": 0.013888888888888888
+      },
+      "confirmed_by_pandapower": {
+        "hits": 2,
+        "total": 144,
+        "rate": 0.013888888888888888
+      },
+      "chi2": {
+        "n": 144,
+        "mean": 51.11340277777778,
+        "p50": 50.474999999999994,
+        "p95": 65.1725,
+        "max": 89.51
+      },
+      "threshold": 77.39
+    },
+    "0.05": {
+      "ticks": 144,
+      "ticks_with_estimate": 144,
+      "flagged": {
+        "hits": 4,
+        "total": 144,
+        "rate": 0.027777777777777776
+      },
+      "confirmed_by_pandapower": {
+        "hits": 4,
+        "total": 144,
+        "rate": 0.027777777777777776
+      },
+      "chi2": {
+        "n": 144,
+        "mean": 51.11340277777778,
+        "p50": 50.474999999999994,
+        "p95": 65.1725,
+        "max": 89.51
+      },
+      "threshold": 68.67
+    }
+  }
+}

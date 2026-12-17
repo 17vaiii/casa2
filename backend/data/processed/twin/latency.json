@@ -1,0 +1,77 @@
+{
+  "experiment": "latency",
+  "generated_by": "backend/scripts/twin_experiments.py",
+  "generated_at": "2026-12-17T17:38:07+00:00",
+  "git_commit": "6abf5ae",
+  "twin_code_modified": false,
+  "python": "3.10.0",
+  "machine": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "setup": {
+    "season": "post_monsoon",
+    "ticks": 120,
+    "lookahead_every": 6,
+    "note": "wall-clock ms on this machine; single process; includes the first tick"
+  },
+  "all_ticks": {
+    "pf": {
+      "n": 120,
+      "mean": 54.05058333333333,
+      "p50": 42.705,
+      "p95": 99.3565,
+      "max": 189.38
+    },
+    "se": {
+      "n": 120,
+      "mean": 165.12741666666668,
+      "p50": 172.075,
+      "p95": 281.1315,
+      "max": 371.32
+    },
+    "chi2": {
+      "n": 120,
+      "mean": 10.077583333333333,
+      "p50": 8.23,
+      "p95": 20.446499999999997,
+      "max": 57.06
+    },
+    "predict": {
+      "n": 120,
+      "mean": 70.64725,
+      "p50": 0.0,
+      "p95": 530.1634999999999,
+      "max": 605.96
+    },
+    "total": {
+      "n": 120,
+      "mean": 299.956,
+      "p50": 276.155,
+      "p95": 856.9,
+      "max": 1053.77
+    }
+  },
+  "lookahead_ticks": {
+    "predict": {
+      "n": 20,
+      "mean": 423.8834999999999,
+      "p50": 420.115,
+      "p95": 593.3155,
+      "max": 605.96
+    },
+    "total": {
+      "n": 20,
+      "mean": 677.4390000000001,
+      "p50": 708.85,
+      "p95": 974.3025,
+      "max": 1053.77
+    }
+  },
+  "other_ticks": {
+    "total": {
+      "n": 100,
+      "mean": 224.4594,
+      "p50": 201.97,
+      "p95": 390.84999999999997,
+      "max": 469.5
+    }
+  }
+}

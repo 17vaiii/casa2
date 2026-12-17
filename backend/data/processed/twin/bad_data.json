@@ -1,0 +1,1702 @@
+{
+  "experiment": "bad_data",
+  "generated_by": "backend/scripts/twin_experiments.py",
+  "generated_at": "2026-12-17T17:36:36+00:00",
+  "git_commit": "6abf5ae",
+  "twin_code_modified": false,
+  "python": "3.10.0",
+  "machine": "Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",
+  "setup": {
+    "season": "post_monsoon",
+    "seed": 7,
+    "chi2_prob_false": 0.01,
+    "faults": "every meter once per factor, one at a time, each followed by a clean tick",
+    "factors": [
+      0.9,
+      1.2
+    ]
+  },
+  "overall": {
+    "detected": {
+      "hits": 79,
+      "total": 120,
+      "rate": 0.6583333333333333
+    },
+    "faulty_meter_removed_when_detected": {
+      "hits": 79,
+      "total": 79,
+      "rate": 1.0
+    },
+    "a_good_meter_also_removed": {
+      "hits": 32,
+      "total": 79,
+      "rate": 0.4050632911392405
+    },
+    "estimator_not_ok": 0
+  },
+  "by_factor": {
+    "0.9": {
+      "detected": {
+        "hits": 21,
+        "total": 60,
+        "rate": 0.35
+      },
+      "faulty_meter_removed_when_detected": {
+        "hits": 21,
+        "total": 21,
+        "rate": 1.0
+      },
+      "a_good_meter_also_removed": {
+        "hits": 10,
+        "total": 21,
+        "rate": 0.47619047619047616
+      },
+      "estimator_not_ok": 0,
+      "error_sigma": {
+        "n": 60,
+        "mean": 5.333333333333332,
+        "p50": 4.999999999999999,
+        "p95": 9.999999999999998,
+        "max": 9.999999999999998
+      }
+    },
+    "1.2": {
+      "detected": {
+        "hits": 58,
+        "total": 60,
+        "rate": 0.9666666666666667
+      },
+      "faulty_meter_removed_when_detected": {
+        "hits": 58,
+        "total": 58,
+        "rate": 1.0
+      },
+      "a_good_meter_also_removed": {
+        "hits": 22,
+        "total": 58,
+        "rate": 0.3793103448275862
+      },
+      "estimator_not_ok": 0,
+      "error_sigma": {
+        "n": 60,
+        "mean": 10.659063351711385,
+        "p50": 9.999999999999998,
+        "p95": 19.999999999999993,
+        "max": 19.999999999999996
+      }
+    }
+  },
+  "by_kind": {
+    "P flow": {
+      "detected": {
+        "hits": 33,
+        "total": 48,
+        "rate": 0.6875
+      },
+      "faulty_meter_removed_when_detected": {
+        "hits": 33,
+        "total": 33,
+        "rate": 1.0
+      },
+      "a_good_meter_also_removed": {
+        "hits": 10,
+        "total": 33,
+        "rate": 0.30303030303030304
+      },
+      "estimator_not_ok": 0
+    },
+    "P injection": {
+      "detected": {
+        "hits": 3,
+        "total": 8,
+        "rate": 0.375
+      },
+      "faulty_meter_removed_when_detected": {
+        "hits": 3,
+        "total": 3,
+        "rate": 1.0
+      },
+      "a_good_meter_also_removed": {
+        "hits": 0,
+        "total": 3,
+        "rate": 0.0
+      },
+      "estimator_not_ok": 0
+    },
+    "Q flow": {
+      "detected": {
+        "hits": 32,
+        "total": 48,
+        "rate": 0.6666666666666666
+      },
+      "faulty_meter_removed_when_detected": {
+        "hits": 32,
+        "total": 32,
+        "rate": 1.0
+      },
+      "a_good_meter_also_removed": {
+        "hits": 16,
+        "total": 32,
+        "rate": 0.5
+      },
+      "estimator_not_ok": 0
+    },
+    "Q injection": {
+      "detected": {
+        "hits": 3,
+        "total": 8,
+        "rate": 0.375
+      },
+      "faulty_meter_removed_when_detected": {
+        "hits": 3,
+        "total": 3,
+        "rate": 1.0
+      },
+      "a_good_meter_also_removed": {
+        "hits": 2,
+        "total": 3,
+        "rate": 0.6666666666666666
+      },
+      "estimator_not_ok": 0
+    },
+    "voltage": {
+      "detected": {
+        "hits": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "faulty_meter_removed_when_detected": {
+        "hits": 8,
+        "total": 8,
+        "rate": 1.0
+      },
+      "a_good_meter_also_removed": {
+        "hits": 4,
+        "total": 8,
+        "rate": 0.5
+      },
+      "estimator_not_ok": 0
+    }
+  },
+  "trials": [
+    {
+      "index": 0,
+      "label": "SHARAVATHI voltage",
+      "kind": "voltage",
+      "factor": 0.9,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_200 zero Q injection"
+      ]
+    },
+    {
+      "index": 1,
+      "label": "SHIMOGA voltage",
+      "kind": "voltage",
+      "factor": 0.9,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 2,
+      "label": "NELAMANGALA voltage",
+      "kind": "voltage",
+      "factor": 0.9,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "SHARAVATHI-TAP_10 B, P at SHARAVATHI"
+      ]
+    },
+    {
+      "index": 3,
+      "label": "PEENYA voltage",
+      "kind": "voltage",
+      "factor": 0.9,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 4,
+      "label": "SHARAVATHI P injection",
+      "kind": "P injection",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 5,
+      "label": "SHARAVATHI Q injection",
+      "kind": "Q injection",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 6,
+      "label": "SHIMOGA P injection",
+      "kind": "P injection",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 7,
+      "label": "SHIMOGA Q injection",
+      "kind": "Q injection",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 8,
+      "label": "NELAMANGALA P injection",
+      "kind": "P injection",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 9,
+      "label": "NELAMANGALA Q injection",
+      "kind": "Q injection",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 10,
+      "label": "PEENYA P injection",
+      "kind": "P injection",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 11,
+      "label": "PEENYA Q injection",
+      "kind": "Q injection",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 12,
+      "label": "SHARAVATHI-TAP_10 A, P at SHARAVATHI",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_10 zero P injection"
+      ]
+    },
+    {
+      "index": 13,
+      "label": "SHARAVATHI-TAP_10 A, Q at SHARAVATHI",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 14,
+      "label": "SHARAVATHI-TAP_10 A, P at TAP_10",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 15,
+      "label": "SHARAVATHI-TAP_10 A, Q at TAP_10",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 16,
+      "label": "SHARAVATHI-TAP_10 B, P at SHARAVATHI",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_10 zero P injection",
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 17,
+      "label": "SHARAVATHI-TAP_10 B, Q at SHARAVATHI",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "NELAMANGALA-TAP_330 B, P at TAP_330"
+      ]
+    },
+    {
+      "index": 18,
+      "label": "SHARAVATHI-TAP_10 B, P at TAP_10",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 19,
+      "label": "SHARAVATHI-TAP_10 B, Q at TAP_10",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 20,
+      "label": "TAP_100-SHIMOGA A, P at TAP_100",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 21,
+      "label": "TAP_100-SHIMOGA A, Q at TAP_100",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 22,
+      "label": "TAP_100-SHIMOGA A, P at SHIMOGA",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 23,
+      "label": "TAP_100-SHIMOGA A, Q at SHIMOGA",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 24,
+      "label": "TAP_100-SHIMOGA B, P at TAP_100",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 25,
+      "label": "TAP_100-SHIMOGA B, Q at TAP_100",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "NELAMANGALA-TAP_330 B, Q at NELAMANGALA",
+        "TAP_10 zero P injection",
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 26,
+      "label": "TAP_100-SHIMOGA B, P at SHIMOGA",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 27,
+      "label": "TAP_100-SHIMOGA B, Q at SHIMOGA",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 28,
+      "label": "SHIMOGA-TAP_120 A, P at SHIMOGA",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 29,
+      "label": "SHIMOGA-TAP_120 A, Q at SHIMOGA",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 30,
+      "label": "SHIMOGA-TAP_120 A, P at TAP_120",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 31,
+      "label": "SHIMOGA-TAP_120 A, Q at TAP_120",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 5.0,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 32,
+      "label": "SHIMOGA-TAP_120 B, P at SHIMOGA",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 33,
+      "label": "SHIMOGA-TAP_120 B, Q at SHIMOGA",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 34,
+      "label": "SHIMOGA-TAP_120 B, P at TAP_120",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 35,
+      "label": "SHIMOGA-TAP_120 B, Q at TAP_120",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 36,
+      "label": "TAP_310-NELAMANGALA A, P at TAP_310",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "SHARAVATHI-TAP_10 B, Q at SHARAVATHI",
+        "TAP_90 zero P injection"
+      ]
+    },
+    {
+      "index": 37,
+      "label": "TAP_310-NELAMANGALA A, Q at TAP_310",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 38,
+      "label": "TAP_310-NELAMANGALA A, P at NELAMANGALA",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 39,
+      "label": "TAP_310-NELAMANGALA A, Q at NELAMANGALA",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 40,
+      "label": "TAP_310-NELAMANGALA B, P at TAP_310",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 41,
+      "label": "TAP_310-NELAMANGALA B, Q at TAP_310",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 42,
+      "label": "TAP_310-NELAMANGALA B, P at NELAMANGALA",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 43,
+      "label": "TAP_310-NELAMANGALA B, Q at NELAMANGALA",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 44,
+      "label": "NELAMANGALA-TAP_330 A, P at NELAMANGALA",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 45,
+      "label": "NELAMANGALA-TAP_330 A, Q at NELAMANGALA",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 46,
+      "label": "NELAMANGALA-TAP_330 A, P at TAP_330",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 47,
+      "label": "NELAMANGALA-TAP_330 A, Q at TAP_330",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 48,
+      "label": "NELAMANGALA-TAP_330 B, P at NELAMANGALA",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 49,
+      "label": "NELAMANGALA-TAP_330 B, Q at NELAMANGALA",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 50,
+      "label": "NELAMANGALA-TAP_330 B, P at TAP_330",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 51,
+      "label": "NELAMANGALA-TAP_330 B, Q at TAP_330",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 52,
+      "label": "TAP_360-PEENYA A, P at TAP_360",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_10 zero P injection",
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 53,
+      "label": "TAP_360-PEENYA A, Q at TAP_360",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 54,
+      "label": "TAP_360-PEENYA A, P at PEENYA",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 55,
+      "label": "TAP_360-PEENYA A, Q at PEENYA",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 56,
+      "label": "TAP_360-PEENYA B, P at TAP_360",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 57,
+      "label": "TAP_360-PEENYA B, Q at TAP_360",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999998,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 58,
+      "label": "TAP_360-PEENYA B, P at PEENYA",
+      "kind": "P flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 59,
+      "label": "TAP_360-PEENYA B, Q at PEENYA",
+      "kind": "Q flow",
+      "factor": 0.9,
+      "error_sigma": 4.999999999999999,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 0,
+      "label": "SHARAVATHI voltage",
+      "kind": "voltage",
+      "factor": 1.2,
+      "error_sigma": 19.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "NELAMANGALA-TAP_330 A, Q at TAP_330"
+      ]
+    },
+    {
+      "index": 1,
+      "label": "SHIMOGA voltage",
+      "kind": "voltage",
+      "factor": 1.2,
+      "error_sigma": 19.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 2,
+      "label": "NELAMANGALA voltage",
+      "kind": "voltage",
+      "factor": 1.2,
+      "error_sigma": 19.999999999999993,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_100-SHIMOGA A, Q at SHIMOGA"
+      ]
+    },
+    {
+      "index": 3,
+      "label": "PEENYA voltage",
+      "kind": "voltage",
+      "factor": 1.2,
+      "error_sigma": 19.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 4,
+      "label": "SHARAVATHI P injection",
+      "kind": "P injection",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 5,
+      "label": "SHARAVATHI Q injection",
+      "kind": "Q injection",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 6,
+      "label": "SHIMOGA P injection",
+      "kind": "P injection",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 7,
+      "label": "SHIMOGA Q injection",
+      "kind": "Q injection",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": false,
+      "confirmed": false,
+      "removed_faulty": false,
+      "removed_other": []
+    },
+    {
+      "index": 8,
+      "label": "NELAMANGALA P injection",
+      "kind": "P injection",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 9,
+      "label": "NELAMANGALA Q injection",
+      "kind": "Q injection",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "SHIMOGA-TAP_120 B, Q at SHIMOGA",
+        "TAP_10 zero P injection",
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 10,
+      "label": "PEENYA P injection",
+      "kind": "P injection",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 11,
+      "label": "PEENYA Q injection",
+      "kind": "Q injection",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_10 zero P injection",
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 12,
+      "label": "SHARAVATHI-TAP_10 A, P at SHARAVATHI",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 13,
+      "label": "SHARAVATHI-TAP_10 A, Q at SHARAVATHI",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 14,
+      "label": "SHARAVATHI-TAP_10 A, P at TAP_10",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 15,
+      "label": "SHARAVATHI-TAP_10 A, Q at TAP_10",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 16,
+      "label": "SHARAVATHI-TAP_10 B, P at SHARAVATHI",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 17,
+      "label": "SHARAVATHI-TAP_10 B, Q at SHARAVATHI",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 18,
+      "label": "SHARAVATHI-TAP_10 B, P at TAP_10",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 19,
+      "label": "SHARAVATHI-TAP_10 B, Q at TAP_10",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 20,
+      "label": "TAP_100-SHIMOGA A, P at TAP_100",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 21,
+      "label": "TAP_100-SHIMOGA A, Q at TAP_100",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 22,
+      "label": "TAP_100-SHIMOGA A, P at SHIMOGA",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 23,
+      "label": "TAP_100-SHIMOGA A, Q at SHIMOGA",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_10 zero P injection"
+      ]
+    },
+    {
+      "index": 24,
+      "label": "TAP_100-SHIMOGA B, P at TAP_100",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 25,
+      "label": "TAP_100-SHIMOGA B, Q at TAP_100",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 26,
+      "label": "TAP_100-SHIMOGA B, P at SHIMOGA",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "SHARAVATHI-TAP_10 A, P at TAP_10"
+      ]
+    },
+    {
+      "index": 27,
+      "label": "TAP_100-SHIMOGA B, Q at SHIMOGA",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 28,
+      "label": "SHIMOGA-TAP_120 A, P at SHIMOGA",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 29,
+      "label": "SHIMOGA-TAP_120 A, Q at SHIMOGA",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "PEENYA Q injection",
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 30,
+      "label": "SHIMOGA-TAP_120 A, P at TAP_120",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 31,
+      "label": "SHIMOGA-TAP_120 A, Q at TAP_120",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_10 zero P injection",
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 32,
+      "label": "SHIMOGA-TAP_120 B, P at SHIMOGA",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 33,
+      "label": "SHIMOGA-TAP_120 B, Q at SHIMOGA",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "NELAMANGALA voltage",
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 34,
+      "label": "SHIMOGA-TAP_120 B, P at TAP_120",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 35,
+      "label": "SHIMOGA-TAP_120 B, Q at TAP_120",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_10 zero P injection",
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 36,
+      "label": "TAP_310-NELAMANGALA A, P at TAP_310",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "PEENYA voltage"
+      ]
+    },
+    {
+      "index": 37,
+      "label": "TAP_310-NELAMANGALA A, Q at TAP_310",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 38,
+      "label": "TAP_310-NELAMANGALA A, P at NELAMANGALA",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "PEENYA P injection"
+      ]
+    },
+    {
+      "index": 39,
+      "label": "TAP_310-NELAMANGALA A, Q at NELAMANGALA",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "NELAMANGALA Q injection",
+        "TAP_10 zero P injection",
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 40,
+      "label": "TAP_310-NELAMANGALA B, P at TAP_310",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 41,
+      "label": "TAP_310-NELAMANGALA B, Q at TAP_310",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 42,
+      "label": "TAP_310-NELAMANGALA B, P at NELAMANGALA",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 43,
+      "label": "TAP_310-NELAMANGALA B, Q at NELAMANGALA",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 44,
+      "label": "NELAMANGALA-TAP_330 A, P at NELAMANGALA",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 45,
+      "label": "NELAMANGALA-TAP_330 A, Q at NELAMANGALA",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 46,
+      "label": "NELAMANGALA-TAP_330 A, P at TAP_330",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 47,
+      "label": "NELAMANGALA-TAP_330 A, Q at TAP_330",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 48,
+      "label": "NELAMANGALA-TAP_330 B, P at NELAMANGALA",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_310-NELAMANGALA A, Q at NELAMANGALA"
+      ]
+    },
+    {
+      "index": 49,
+      "label": "NELAMANGALA-TAP_330 B, Q at NELAMANGALA",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.54380110268315,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 50,
+      "label": "NELAMANGALA-TAP_330 B, P at TAP_330",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_310-NELAMANGALA A, P at NELAMANGALA"
+      ]
+    },
+    {
+      "index": 51,
+      "label": "NELAMANGALA-TAP_330 B, Q at TAP_330",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 52,
+      "label": "TAP_360-PEENYA A, P at TAP_360",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "NELAMANGALA-TAP_330 A, P at TAP_330",
+        "TAP_10 zero Q injection"
+      ]
+    },
+    {
+      "index": 53,
+      "label": "TAP_360-PEENYA A, Q at TAP_360",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 54,
+      "label": "TAP_360-PEENYA A, P at PEENYA",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 55,
+      "label": "TAP_360-PEENYA A, Q at PEENYA",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "TAP_100-SHIMOGA A, Q at SHIMOGA"
+      ]
+    },
+    {
+      "index": 56,
+      "label": "TAP_360-PEENYA B, P at TAP_360",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 57,
+      "label": "TAP_360-PEENYA B, Q at TAP_360",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999996,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 58,
+      "label": "TAP_360-PEENYA B, P at PEENYA",
+      "kind": "P flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": []
+    },
+    {
+      "index": 59,
+      "label": "TAP_360-PEENYA B, Q at PEENYA",
+      "kind": "Q flow",
+      "factor": 1.2,
+      "error_sigma": 9.999999999999998,
+      "se_status": "ok",
+      "flagged": true,
+      "confirmed": true,
+      "removed_faulty": true,
+      "removed_other": [
+        "SHARAVATHI-TAP_10 A, P at SHARAVATHI"
+      ]
+    }
+  ]
+}
