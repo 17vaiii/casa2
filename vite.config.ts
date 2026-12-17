@@ -28,6 +28,11 @@ export default defineConfig({
         target: process.env.CASCADEGUARD_API_TARGET || 'http://127.0.0.1:8000',
         changeOrigin: true,
       },
+      '/ws': {
+        target: process.env.CASCADEGUARD_API_TARGET || 'http://127.0.0.1:8000',
+        changeOrigin: true,
+        ws: true,
+      },
     },
   },
   build: {

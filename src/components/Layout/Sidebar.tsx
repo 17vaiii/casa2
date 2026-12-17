@@ -7,6 +7,7 @@ export const destinations = [
   { path: "/manage", label: "Manager", fullTitle: "Manager Dashboard", icon: "dashboard" },
   { path: "/loss-theft", label: "Loss & Theft", fullTitle: "Loss & Theft Analytics", icon: "analytics" },
   { path: "/results", label: "Benchmarks", fullTitle: "Results & Benchmarks", icon: "leaderboard" },
+  { path: "/twin", label: "Digital Twin", fullTitle: "Digital Twin", icon: "sensors" },
 ] as const;
 
 const ROLES: UserRole[] = ["Operator", "Planner", "Loss Analyst"];

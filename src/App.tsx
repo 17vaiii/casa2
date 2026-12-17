@@ -15,6 +15,9 @@ const LossTheftAnalytics = lazy(() =>
 const ResultsBenchmarks = lazy(() =>
   import("@pages/ResultsBenchmarks").then(({ ResultsBenchmarks }) => ({ default: ResultsBenchmarks }))
 );
+const DigitalTwin = lazy(() =>
+  import("@pages/DigitalTwin").then(({ DigitalTwin }) => ({ default: DigitalTwin }))
+);
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -35,6 +38,7 @@ function AppRoutes() {
         <Route path="manage" element={<ManagerDashboard />} />
         <Route path="loss-theft" element={<LossTheftAnalytics />} />
         <Route path="results" element={<ResultsBenchmarks />} />
+        <Route path="twin" element={<DigitalTwin />} />
         <Route path="*" element={<Navigate to="/simulate" replace />} />
       </Route>
     </Routes>
