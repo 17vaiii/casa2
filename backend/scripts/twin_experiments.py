@@ -295,11 +295,78 @@ def theft(taps: tuple[str, ...], sizes: tuple[float, ...], ticks: int) -> None:
                                 "cases": cases})
 
 
+# --- markdown tables for docs/twin.md, read back from the JSON files ------------------------------
+
+def report() -> None:
+    def load(name: str) -> dict[str, Any] | None:
+        path = OUT / f"{name}.json"
+        return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
+
+    def pct(r: dict[str, Any]) -> str:
+        return f"{r['hits']}/{r['total']} ({100 * r['rate']:.1f} %)" if r["total"] else "0/0"
+
+    def src(d: dict[str, Any]) -> str:
+        return f"_Source: `{d['experiment']}.json`, commit {d['git_commit']}{' + local changes' if d['twin_code_modified'] else ''}._\n"
+
+    if (d := load("se_error")):
+        print("| Noise level | Dropout | Estimates ok | V RMSE all (pu) | V RMSE unmetered (pu) | Loading RMSE all (pp) | Loading RMSE unmetered (pp) |")
+        print("|---|---|---|---|---|---|---|")
+        for r in d["pooled"]:
+            m = r["mean_of_run_means"]
+            print(f"| {100 * r['noise_level']:.0f} % | {100 * r['dropout']:.0f} % | {r['ok_ticks']}/{r['ticks']} | {m['vm_rmse_pu_all']:.5f} | "
+                  f"{m['vm_rmse_pu_unmetered']:.5f} | {m['loading_rmse_pct_all']:.3f} | {m['loading_rmse_pct_unmetered']:.3f} |")
+        print(src(d))
+    if (d := load("bad_data")):
+        print("| Faults | Detected (chi-square) | Faulty meter removed, of detected | A good meter also removed, of detected |")
+        print("|---|---|---|---|")
+        rows = [("all", d["overall"])] + [(f"factor x{k}", v) for k, v in d["by_factor"].items()] + [(k, v) for k, v in d["by_kind"].items()]
+        for name, v in rows:
+            print(f"| {name} | {pct(v['detected'])} | {pct(v['faulty_meter_removed_when_detected'])} | {pct(v['a_good_meter_also_removed'])} |")
+        print(src(d))
+    if (d := load("false_alarms")):
+        print("| Test level (alpha) | Threshold | Clean ticks flagged | Confirmed by pandapower | Mean chi-square |")
+        print("|---|---|---|---|---|")
+        for a, v in d["by_alpha"].items():
+            print(f"| {a} | {v['threshold']:.1f} | {pct(v['flagged'])} | {pct(v['confirmed_by_pandapower'])} | {v['chi2']['mean']:.1f} |")
+        print(src(d))
+    if (d := load("lookahead")):
+        def hhmm(m: int | None) -> str:
+            return "-" if m is None else f"{m // 60:02d}:{m % 60:02d}"
+        print("| Day | Peak factor | Trip | First insecure flag | First forecast overload | First cascade outcome | Truth overload | Truth collapse | Lead (insecure / forecast / cascade), min |")
+        print("|---|---|---|---|---|---|---|---|---|")
+        for name, day in d["days"].items():
+            f, lead = day["first_minute"], day["lead_min"]
+            leads = " / ".join("-" if lead[k] is None else str(lead[k]) for k in ("insecure", "forecast_overload", "cascade_outcome"))
+            print(f"| {name} | {day['peak']} | {hhmm(day['trip'])} | {hhmm(f.get('insecure'))} | {hhmm(f.get('forecast_overload'))} | "
+                  f"{hhmm(f.get('cascade_outcome'))} | {hhmm(f.get('truth_overload'))} | {hhmm(f.get('truth_collapse'))} | {leads} |")
+        print(src(d))
+    if (d := load("latency")):
+        print("| Stage | p50 (ms) | p95 (ms) | max (ms) |")
+        print("|---|---|---|---|")
+        for k, v in d["all_ticks"].items():
+            print(f"| {k} (all {v['n']} ticks) | {v['p50']:.0f} | {v['p95']:.0f} | {v['max']:.0f} |")
+        for k, v in d["lookahead_ticks"].items():
+            print(f"| {k} (the {v['n']} look-ahead ticks) | {v['p50']:.0f} | {v['p95']:.0f} | {v['max']:.0f} |")
+        v = d["other_ticks"]["total"]
+        print(f"| total (the {v['n']} other ticks) | {v['p50']:.0f} | {v['p95']:.0f} | {v['max']:.0f} |")
+        print(f"_Machine: {d['machine']}, Python {d['python']}._ " + src(d))
+    if (d := load("theft_exploratory")):
+        print(f"| Tap | Hidden load (MW) | Rank per tick (of {d['setup']['n_taps_ranked']} taps) | In top 3 |")
+        print("|---|---|---|---|")
+        for c in d["cases"]:
+            print(f"| {c['tap']} | {c['hidden_mw']:g} | {', '.join(str(r) for r in c['ranks'])} | {pct(c['top3'])} |")
+        print(src(d))
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--only", nargs="*", default=["se_error", "bad_data", "false_alarms", "lookahead", "latency", "theft"])
     parser.add_argument("--days", nargs="*", default=list(DAYS))
+    parser.add_argument("--report", action="store_true", help="print markdown tables from the JSON files")
     args = parser.parse_args()
+    if args.report:
+        report()
+        return
     started = time.perf_counter()
     for name in args.only:
         t0 = time.perf_counter()
