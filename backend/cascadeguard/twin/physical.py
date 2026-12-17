@@ -16,6 +16,9 @@ import pandapower as pp
 from cascadeguard.twin.network import build_net, season_plan
 
 
+HIDDEN_Q_PER_P = float(np.tan(np.arccos(0.95)))
+
+
 @dataclass
 class GridResult:
     converged: bool
@@ -36,13 +39,17 @@ class PhysicalGrid:
     shed_mw: dict[str, float] = field(default_factory=dict)      # operator shedding in force
     tie_delta_mw: float = 0.0
     tie_in_service: bool = True
+    # Unmetered extra load by bus index (theft experiments). Served, but nobody bills or meters it.
+    hidden_mw: dict[int, float] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.plan = season_plan(self.season)
         self.net = build_net(self.season)
         # Every tick scales these stored values, so scaling can never compound.
+        self._base_rows = self.net.load.index.copy()
         self._base = self.net.load[["p_mw", "q_mvar"]].to_numpy(copy=True) * self.plan.load_scale
         self._load_bus = [str(self.net.bus.at[b, "name"]) for b in self.net.load.bus]
+        self._hidden_rows: dict[int, int] = {}
 
     def set_line(self, line: int, in_service: bool) -> None:
         self.net.line.at[int(line), "in_service"] = bool(in_service)
@@ -56,12 +63,14 @@ class PhysicalGrid:
         demand = self._base * factor * self.load_multiplier
         shed = np.array([self.shed_mw.get(bus, 0.0) for bus in self._load_bus])
         keep = 1.0 - np.clip(shed / np.maximum(demand[:, 0], 1e-9), 0.0, 1.0)
-        net.load[["p_mw", "q_mvar"]] = demand * keep[:, None]
-        tie = self.plan.tie_schedule(float(net.load.p_mw.sum()), self.tie_delta_mw) if self.tie_in_service else 0.0
+        net.load.loc[self._base_rows, ["p_mw", "q_mvar"]] = demand * keep[:, None]
+        metered = float(net.load.p_mw.loc[self._base_rows].sum())
+        shed_mw = float(demand[:, 0].sum()) - metered
+        self._set_hidden()
+        tie = self.plan.tie_schedule(metered, self.tie_delta_mw) if self.tie_in_service else 0.0
         net.sgen.at[net["tie_sgen_idx"], "p_mw"] = tie
         net.sgen.at[net["tie_sgen_idx"], "in_service"] = self.tie_in_service
         wanted = float(net.load.p_mw.sum())
-        shed_mw = float(demand[:, 0].sum()) - wanted
         try:
             pp.runpp(net, algorithm="nr", init="dc", max_iteration=30, numba=False)
         except pp.LoadflowNotConverged:
@@ -76,3 +85,11 @@ class PhysicalGrid:
         tie_alive = not np.isnan(vm[net.sgen.at[net["tie_sgen_idx"], "bus"]])
         return GridResult(True, loading, vm, served, shed_mw, wanted - served,
                           float(net.res_ext_grid.p_mw.sum()), tie if tie_alive else 0.0)
+
+    def _set_hidden(self) -> None:
+        """Write ``hidden_mw`` into extra load rows (power factor 0.95), created on first use."""
+        for bus in set(self.hidden_mw) | set(self._hidden_rows):
+            if bus not in self._hidden_rows:
+                self._hidden_rows[bus] = pp.create_load(self.net, bus, 0.0, name=f"hidden@{bus}")
+            p_mw = float(self.hidden_mw.get(bus, 0.0))
+            self.net.load.loc[self._hidden_rows[bus], ["p_mw", "q_mvar"]] = [p_mw, p_mw * HIDDEN_Q_PER_P]

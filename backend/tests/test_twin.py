@@ -364,6 +364,20 @@ def test_lookahead_is_skipped_without_a_checkpoint(tmp_path):
     assert frame["lookahead"]["risk"] is None and frame["se_status"] == "ok"
 
 
+def test_demand_script_and_hidden_load_reach_the_grid_only():
+    plain = CorridorTwin(TwinConfig(lookahead_every=1000))
+    scripted = CorridorTwin(TwinConfig(lookahead_every=1000, demand_script=((0, 1.0), (6 * 60 + 5, 1.2), (24 * 60, 1.2))))
+    a, b = plain.step(), scripted.step()
+    assert b["total_load_mw"] == pytest.approx(1.2 * a["total_load_mw"], abs=0.02)      # frames round to 0.01
+    tap = plain._truth.net.bus.index[plain._truth.net.bus.name == "TAP_150"][0]
+    plain._truth.hidden_mw[tap] = 5.0
+    frame = plain.step()
+    row = plain._truth.net.load.index[plain._truth.net.load.name == f"hidden@{tap}"]
+    assert plain._truth.net.load.p_mw[row].item() == 5.0
+    assert frame["total_load_mw"] > plain._truth.demand_mw(plain.profile.factor(plain.minute)) + 4.9
+    assert not any(str(n).startswith("hidden") for n in plain._model.net.load.name)
+
+
 # --- phase 4: closed loop ----------------------------------------------------------------------
 
 def _tie_lost_at_peak(**config) -> CorridorTwin:

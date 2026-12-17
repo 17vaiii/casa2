@@ -48,6 +48,8 @@ class TwinConfig:
     minutes_per_tick: int = 5           # one tick is one second of wall clock at speed 1
     start_minute: int = 6 * 60
     load_multiplier: float = 1.0        # extra demand on the truth grid only (stress experiments)
+    # Truth grid only, unknown to the forecast: (minute of day, demand factor) points, linear between.
+    demand_script: tuple[tuple[int, float], ...] = ()
     noise: NoiseModel = field(default_factory=NoiseModel)
     chi2_prob_false: float = 0.01       # false-alarm probability per tick of the sync test
     lookahead_every: int = 6            # ticks between look-ahead runs
@@ -132,7 +134,7 @@ class CorridorTwin:
             return self._frame
         self.tick += 1
         timings = s.TimingsMs()
-        grid = self._truth.advance(self.profile.factor(self.minute))
+        grid = self._truth.advance(self.profile.factor(self.minute) * self._scripted_demand())
         timings.pf = _ms(started)
         mark = time.perf_counter()
         estimate = self._model.estimate(self._read_telemetry(grid))
@@ -341,6 +343,12 @@ class CorridorTwin:
             alerts=self._alerts(grid, estimate, sync),
             timings_ms=timings,
         )
+
+    def _scripted_demand(self) -> float:
+        if not self.config.demand_script:
+            return 1.0
+        minutes, factors = zip(*self.config.demand_script)
+        return float(np.interp(self.minute, minutes, factors))
 
     def _clock(self) -> str:
         return f"{self.minute // 60:02d}:{self.minute % 60:02d}"
