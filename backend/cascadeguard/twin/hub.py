@@ -9,7 +9,8 @@ import logging
 from typing import Any, Callable
 
 from cascadeguard.twin import schema as s
-from cascadeguard.twin.engine import CorridorTwin
+from cascadeguard.twin.engine import CorridorTwin, ForkFinished
+from cascadeguard.twin.forks import ForkJob
 
 log = logging.getLogger(__name__)
 IDLE_SUSPEND_S = 60.0                   # stop ticking when nobody has listened for this long
@@ -89,6 +90,11 @@ class TwinHub:
             await asyncio.sleep(0.05)
         return self._twin.snapshot()
 
+    @staticmethod
+    async def _run_fork(twin: CorridorTwin, job: ForkJob) -> None:
+        """Forks take seconds, so they run beside the tick loop and report back through the queue."""
+        twin.enqueue(ForkFinished(await asyncio.to_thread(job.run)))
+
     async def _run(self) -> None:
         loop = asyncio.get_running_loop()
         if self._twin is None:
@@ -101,6 +107,8 @@ class TwinHub:
             started = loop.time()
             try:
                 frame = await asyncio.to_thread(twin.step)
+                for job in twin.take_fork_jobs():
+                    loop.create_task(self._run_fork(twin, job))
                 text = json.dumps(frame, allow_nan=False)
                 for client in self._clients:
                     client.push_frame(text)

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Annotated, Literal, Optional, Union
 
-from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
 N_BUSES = 39
 N_LINES = 76
@@ -92,6 +92,83 @@ class LookAhead(BaseModel):
     p_cascade_by_line: Series = []
 
 
+class ForkEvent(BaseModel):
+    lines: list[int]
+    tie_loss: bool
+
+
+class RemedialActions(BaseModel):
+    tie_delta_mw: float
+    shed_mw: dict[str, float]
+    open_lines: list[int]
+    caps_off: list[str]
+
+
+class Outcome(BaseModel):
+    """P5's ``evaluate_outcome`` on the fork: AC cascade simulation of the event."""
+
+    verified: bool
+    total_lost_mw: float
+    explicit_shed_mw: float
+    ufls_mw: float
+    cascade_loss_mw: float
+    max_loading_pct: Optional[float]
+    vm_min: Optional[float]
+    vm_max: Optional[float]
+    hydro_mw: Optional[float]
+
+
+class Fork(BaseModel):
+    fork_id: str
+    run_id: int
+    tick: int
+    sim_time: str
+    event: ForkEvent
+    status: Literal["pending", "ready", "failed"]
+    stage: Optional[str] = None
+    verification_status: Optional[str] = None
+    verified_nominal: Optional[bool] = None     # P5's own check, at the season's nominal peak
+    verified_on_twin: Optional[bool] = None     # the same plan replayed on the estimated state
+    apply_allowed: bool = False
+    refusal: Optional[str] = None
+    actions: Optional[RemedialActions] = None
+    action_text: list[str] = []
+    twin_before: Optional[Outcome] = None
+    twin_after: Optional[Outcome] = None
+    hydro_max_mw: Optional[float] = None
+    advisory: Optional[str] = None
+
+
+class GridSummary(BaseModel):
+    tick: int
+    sim_time: str
+    pf_status: Literal["converged", "collapsed"]
+    total_load_mw: float
+    shed_load_mw: float
+    unserved_load_mw: float
+    hydro_mw: float
+    tie_mw: float
+    tie_in_service: bool
+    max_loading_pct: Optional[float]
+    vm_min: Optional[float]
+    vm_max: Optional[float]
+    open_lines: list[int]
+    alerts: list[str]
+
+
+class ApplyResult(BaseModel):
+    fork_id: str
+    tick: int
+    status: Literal["applied", "refused"]
+    reason: Optional[str] = None
+    actions: Optional[RemedialActions] = None
+    before: Optional[GridSummary] = None        # truth grid, tick before the actions
+    after: Optional[GridSummary] = None         # truth grid, tick the actions took effect
+    checks: dict[str, bool] = {}
+    worked: Optional[bool] = None
+    audit_id: Optional[str] = None
+
+
 class Frame(BaseModel):
     type: Literal["frame"] = "frame"
     run_id: int                         # increases on reset, so clients can drop old history
@@ -121,6 +198,8 @@ class Frame(BaseModel):
     sync: Optional[Sync]                # null when there is no estimate to check
     meter_faults: list[MeterFault]
     lookahead: LookAhead
+    fork: Optional[Fork]                # the most recent fork
+    last_apply: Optional[ApplyResult]
     alerts: list[Alert]
     timings_ms: TimingsMs
 
@@ -159,6 +238,27 @@ class InjectBadMeasurement(_Command):
     factor: float = Field(ge=-10, le=10)
 
 
+class ForkCommand(_Command):
+    """Plan for an event on a copy of the estimated state. The live twin is not touched."""
+
+    cmd: Literal["fork"]
+    lines: list[Annotated[int, Field(ge=0, lt=N_LINES)]] = Field(default=[], max_length=3)
+    tie_loss: bool = False
+
+    @model_validator(mode="after")
+    def _has_event(self) -> "ForkCommand":
+        if not self.lines and not self.tie_loss:
+            raise ValueError("give at least one line or tie_loss=true")
+        return self
+
+
+class Apply(_Command):
+    """Apply a fork's recommendation to the grid at the next tick, if it was verified."""
+
+    cmd: Literal["apply"]
+    fork_id: str
+
+
 class SetSpeed(_Command):
     cmd: Literal["set_speed"]
     x: float = Field(ge=1, le=20)
@@ -178,7 +278,7 @@ class Reset(_Command):
 
 
 Command = Annotated[
-    Union[TripLine, RestoreLine, TripTie, RestoreTie, InjectBadMeasurement, SetSpeed, Pause, Resume, Reset],
+    Union[TripLine, RestoreLine, TripTie, RestoreTie, InjectBadMeasurement, ForkCommand, Apply, SetSpeed, Pause, Resume, Reset],
     Field(discriminator="cmd"),
 ]
 command_adapter: TypeAdapter[Command] = TypeAdapter(Command)

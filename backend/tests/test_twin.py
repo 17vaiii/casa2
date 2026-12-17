@@ -25,7 +25,7 @@ from cascadeguard.sim.cascade_engine import simulate_cascade
 from cascadeguard.twin import api as twin_api
 from cascadeguard.twin import estimator, schema
 from cascadeguard.twin.adapters import net_to_snapshot
-from cascadeguard.twin.engine import CorridorTwin, TwinConfig
+from cascadeguard.twin.engine import CorridorTwin, ForkFinished, TwinConfig
 from cascadeguard.twin.estimator import VIRTUAL_INDEX, TwinModel
 from cascadeguard.twin.hub import TwinHub
 from cascadeguard.twin.measurements import NoiseModel, Telemetry, read_meters
@@ -364,6 +364,117 @@ def test_lookahead_is_skipped_without_a_checkpoint(tmp_path):
     assert frame["lookahead"]["risk"] is None and frame["se_status"] == "ok"
 
 
+# --- phase 4: closed loop ----------------------------------------------------------------------
+
+def _tie_lost_at_peak(**config) -> CorridorTwin:
+    """Summer, 14:00, state-grid tie lost: hydro must carry everything, above its limits."""
+    twin = CorridorTwin(TwinConfig(season="summer", start_minute=13 * 60 + 50, lookahead_every=1000, **config))
+    twin.step()
+    twin.enqueue({"cmd": "trip_tie"})
+    frame = twin.step()
+    assert frame["tie_in_service"] is False and "hydro_capacity" in {a["code"] for a in frame["alerts"]}
+    return twin
+
+
+def _fork(twin: CorridorTwin, **event) -> dict:
+    twin.enqueue({"cmd": "fork", **event})
+    assert twin.step()["fork"]["status"] == "pending"
+    twin.run_fork_jobs()
+    fork = twin.step()["fork"]
+    assert fork["status"] == "ready", fork
+    return fork
+
+
+def _strip(frame: dict) -> dict:
+    return {k: v for k, v in frame.items() if k not in ("fork", "timings_ms", "speed_achieved")}
+
+
+def test_fork_leaves_the_live_twin_untouched():
+    plain, forked = _tie_lost_at_peak(), _tie_lost_at_peak()
+    forked.enqueue({"cmd": "fork", "lines": [], "tie_loss": True})
+    plain.enqueue({"cmd": "pause"})
+    plain.enqueue({"cmd": "resume"})                             # same number of queue drains, no fork
+    assert _strip(forked.step()) == _strip(plain.step())
+    tables = ("line", "load", "sgen", "shunt", "res_bus", "res_line", "res_bus_est", "res_line_est", "measurement")
+    snapshot = {name: forked._model.net[name].copy() for name in tables}
+    truth = {name: forked._truth.net[name].copy() for name in ("line", "load", "sgen", "shunt", "res_bus", "res_line")}
+    for job in forked.take_fork_jobs():
+        result = job.run()
+        assert result["status"] == "ready"
+        for name, table in snapshot.items():
+            pd.testing.assert_frame_equal(forked._model.net[name], table, check_dtype=False)
+        for name, table in truth.items():
+            pd.testing.assert_frame_equal(forked._truth.net[name], table, check_dtype=False)
+        forked.enqueue(ForkFinished(result))
+    for _ in range(3):
+        assert _strip(forked.step()) == _strip(plain.step())
+
+
+def test_verified_recommendation_is_applied_to_the_grid_and_audited():
+    twin = _tie_lost_at_peak()
+    fork = _fork(twin, tie_loss=True)
+    assert fork["verified_nominal"] and fork["verified_on_twin"] and fork["apply_allowed"]
+    assert fork["twin_before"]["verified"] is False and fork["twin_after"]["verified"] is True
+    shed = fork["actions"]["shed_mw"]
+    assert shed and fork["refusal"] is None
+    before = twin.snapshot()
+    twin.enqueue({"cmd": "apply", "fork_id": fork["fork_id"]})
+    after = twin.step()
+    result = after["last_apply"]
+    assert result["status"] == "applied" and result["tick"] == after["tick"]
+    assert after["shed_load_mw"] == pytest.approx(sum(shed.values()), abs=0.5)
+    assert after["hydro_mw"] < before["hydro_mw"] - 0.9 * sum(shed.values())
+    assert result["checks"]["hydro_within_limit"] and result["worked"] is True
+    assert result["before"]["hydro_mw"] == before["hydro_mw"] and result["after"]["hydro_mw"] == after["hydro_mw"]
+    saved = audit.get_audit(result["audit_id"])
+    assert saved["recommendation"]["kind"] == "twin_apply" and saved["recommendation"]["before"]["tick"] == before["tick"]
+    assert saved["verification"]["verified"] is True and saved["verification"]["details"]["after"]["tick"] == after["tick"]
+    assert twin.step()["last_apply"] == result                   # later frames keep reporting it
+
+
+def test_plan_that_fails_on_the_estimated_state_is_refused_with_its_reason():
+    twin = _tie_lost_at_peak()
+    fork = _fork(twin, lines=[0])          # P5 sees no problem at the nominal state, which still has the tie
+    assert fork["verified_nominal"] is True and fork["verified_on_twin"] is False
+    assert fork["apply_allowed"] is False and "hydro" in fork["refusal"]
+    twin.enqueue({"cmd": "apply", "fork_id": fork["fork_id"]})
+    frame = twin.step()
+    assert frame["last_apply"]["status"] == "refused" and frame["last_apply"]["reason"] == fork["refusal"]
+    assert frame["shed_load_mw"] == 0.0 and frame["last_apply"]["audit_id"] is None
+
+
+def test_apply_refuses_unknown_pending_and_stale_forks():
+    twin = _tie_lost_at_peak(max_fork_age_ticks=1)
+    twin.enqueue({"cmd": "apply", "fork_id": "F9-9"})
+    assert "Unknown" in twin.step()["last_apply"]["reason"]
+    twin.enqueue({"cmd": "fork", "lines": [], "tie_loss": True})
+    fork_id = twin.step()["fork"]["fork_id"]
+    twin.enqueue({"cmd": "apply", "fork_id": fork_id})
+    assert "still being computed" in twin.step()["last_apply"]["reason"]
+    twin.run_fork_jobs()
+    twin.step()
+    twin.enqueue({"cmd": "apply", "fork_id": fork_id})
+    assert "ticks old" in twin.step()["last_apply"]["reason"]
+
+
+def test_fork_while_paused_reports_its_result_without_advancing():
+    twin = _tie_lost_at_peak()
+    twin.enqueue({"cmd": "pause"})
+    tick = twin.step()["tick"]
+    twin.enqueue({"cmd": "fork", "lines": [], "tie_loss": True})
+    assert twin.step()["fork"]["status"] == "pending"
+    twin.run_fork_jobs()
+    frame = twin.step()
+    assert frame["fork"]["status"] == "ready" and frame["tick"] == tick and frame["mode"] == "paused"
+
+
+def test_fork_needs_an_event():
+    with pytest.raises(ValidationError):
+        schema.command_adapter.validate_python({"cmd": "fork", "lines": []})
+    with pytest.raises(ValidationError):
+        schema.command_adapter.validate_python({"cmd": "fork", "lines": [1, 2, 3, 4]})
+
+
 # --- schema parity with the frontend -----------------------------------------------------------
 
 def _ts_type(annotation) -> str:
@@ -372,6 +483,8 @@ def _ts_type(annotation) -> str:
     if annotation == schema.Season:
         return "Season"
     origin, args = typing.get_origin(annotation), typing.get_args(annotation)
+    if origin is typing.Annotated:
+        return _ts_type(args[0])
     if origin is typing.Literal:
         return " | ".join(f'"{a}"' if isinstance(a, str) else str(a).lower() for a in args)
     if origin in (typing.Union, types.UnionType):
