@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from collections import deque
 from dataclasses import dataclass, field, replace
+from pathlib import Path
 import threading
 import time
 from typing import Any
@@ -16,10 +17,12 @@ import numpy as np
 
 from cascadeguard.twin import schema as s
 from cascadeguard.twin.estimator import Estimate, TwinModel
+from cascadeguard.twin.lookahead import Forecast, default_checkpoint, load_screener, look_ahead
 from cascadeguard.twin.measurements import NoiseModel, Telemetry, dead_telemetry, read_meters
 from cascadeguard.twin.network import metered_substations, voltage_limits
 from cascadeguard.twin.physical import GridResult, PhysicalGrid
 from cascadeguard.twin.profile import MINUTES_PER_DAY, daily_profile
+from cascadeguard.twin.sync import check_sync, confirm_and_clean
 
 # These take effect even while paused; everything else waits for the next live tick.
 CONTROL_COMMANDS = (s.SetSpeed, s.Pause, s.Resume, s.Reset)
@@ -34,6 +37,10 @@ class TwinConfig:
     start_minute: int = 6 * 60
     load_multiplier: float = 1.0        # extra demand on the truth grid only (stress experiments)
     noise: NoiseModel = field(default_factory=NoiseModel)
+    chi2_prob_false: float = 0.01       # false-alarm probability per tick of the sync test
+    lookahead_every: int = 6            # ticks between look-ahead runs
+    lookahead_horizon_min: int = 30
+    checkpoint: Path = field(default_factory=default_checkpoint)
 
 
 def series(values: np.ndarray, digits: int = 3) -> list[float | None]:
@@ -50,6 +57,7 @@ class CorridorTwin:
         self._lock = threading.Lock()
         self._frame: dict[str, Any] | None = None
         self._last_started: float | None = None
+        load_screener(self.config.checkpoint)           # keep the slow first load out of the first tick
         self._start(self.config.season)
 
     def _start(self, season: str) -> None:
@@ -60,6 +68,8 @@ class CorridorTwin:
         self.profile = daily_profile(season)
         self._truth = PhysicalGrid(season, self.config.load_multiplier)
         self._model = TwinModel(season)
+        self._faults: dict[int, float] = {}
+        self._lookahead = s.LookAhead(horizon_min=self.config.lookahead_horizon_min)
 
     # --- public API ----------------------------------------------------------------------------
 
@@ -96,15 +106,57 @@ class CorridorTwin:
         mark = time.perf_counter()
         estimate = self._model.estimate(self._read_telemetry(grid))
         timings.se = _ms(mark)
+        mark = time.perf_counter()
+        estimate, sync = self._check_sync(estimate)
+        timings.chi2 = _ms(mark)
+        if (self.tick - 1) % self.config.lookahead_every == 0:
+            mark = time.perf_counter()
+            self._lookahead = self._look_ahead(estimate)
+            timings.predict = _ms(mark)
         timings.total = _ms(started)
-        self._frame = self._build_frame(grid, estimate, timings).model_dump(mode="json")
+        self._frame = self._build_frame(grid, estimate, sync, timings).model_dump(mode="json")
         return self._frame
 
     def _read_telemetry(self, grid: GridResult) -> Telemetry:
         net, channels = self._truth.net, self._model.channels
         if not grid.converged:
             return dead_telemetry(net, channels)
-        return read_meters(net, channels, self.config.noise, self.rng)
+        return read_meters(net, channels, self.config.noise, self.rng, self._faults)
+
+    def _check_sync(self, estimate: Estimate) -> tuple[Estimate, s.Sync | None]:
+        """Test the estimate; if bad data is confirmed and removable, continue with the clean one."""
+        if estimate.status != "ok":
+            return estimate, None
+        model, prob_false = self._model, self.config.chi2_prob_false
+        check, confirmed, removed, after = check_sync(model, prob_false), False, [], None
+        if check.drifting:
+            confirmed, removed = confirm_and_clean(model, prob_false)
+            if removed:
+                estimate = model.read_estimate(estimate.iterations, estimate.observability)
+                after = round(check_sync(model, prob_false, removed).chi2, 2)
+        worst = np.argsort(-check.normalised)[:5]
+        return estimate, s.Sync(
+            status="drifting" if check.drifting else "in_sync",
+            chi2=round(check.chi2, 2),
+            chi2_threshold=round(check.threshold, 2),
+            degrees_of_freedom=check.dof,
+            worst_measurements=[s.MeasurementResidual(index=int(check.index[i]), label=model.label(check.index[i]),
+                                                      normalized_residual=round(float(check.normalised[i]), 2))
+                                for i in worst],
+            bad_data_confirmed=confirmed,
+            removed_measurements=[model.label(i) for i in removed],
+            chi2_after_removal=after,
+        )
+
+    def _look_ahead(self, estimate: Estimate) -> s.LookAhead:
+        horizon = self.config.lookahead_horizon_min
+        base = {"horizon_min": horizon, "computed_tick": self.tick}
+        net = self._model.solvable_net() if estimate.status == "ok" else None
+        if net is None:
+            return s.LookAhead(status="no_estimate", **base)
+        ratio = self.profile.factor(self.minute + horizon) / self.profile.factor(self.minute)
+        tie = self._model.plan.tie_schedule(net["total_load_mw"] * ratio)
+        return s.LookAhead(**base, **look_ahead(net, Forecast(ratio, tie), self.config.checkpoint))
 
     # --- commands ------------------------------------------------------------------------------
 
@@ -129,6 +181,12 @@ class CorridorTwin:
     def _apply(self, command: s.Command) -> None:
         if isinstance(command, (s.TripLine, s.RestoreLine)):
             self._truth.set_line(command.line, isinstance(command, s.RestoreLine))
+        elif isinstance(command, (s.TripTie, s.RestoreTie)):
+            self._truth.tie_in_service = isinstance(command, s.RestoreTie)
+        elif isinstance(command, s.InjectBadMeasurement):
+            self._faults.pop(command.index, None)
+            if command.factor != 1.0:
+                self._faults[command.index] = command.factor
         elif isinstance(command, s.SetSpeed):
             self.speed = command.x
         elif isinstance(command, s.Pause):
@@ -140,7 +198,7 @@ class CorridorTwin:
 
     # --- frame ---------------------------------------------------------------------------------
 
-    def _build_frame(self, grid: GridResult, estimate: Estimate, timings: s.TimingsMs) -> s.Frame:
+    def _build_frame(self, grid: GridResult, estimate: Estimate, sync: s.Sync | None, timings: s.TimingsMs) -> s.Frame:
         return s.Frame(
             run_id=self.run_id,
             tick=self.tick,
@@ -168,7 +226,11 @@ class CorridorTwin:
             observability=s.Observability(n_measurements=estimate.observability.n_measurements,
                                           n_virtual=estimate.observability.n_virtual,
                                           n_states=estimate.observability.n_states),
-            alerts=self._alerts(grid, estimate),
+            sync=sync,
+            meter_faults=[s.MeterFault(index=i, label=self._model.label(i), factor=f)
+                          for i, f in sorted(self._faults.items())],
+            lookahead=self._lookahead,
+            alerts=self._alerts(grid, estimate, sync),
             timings_ms=timings,
         )
 
@@ -184,7 +246,7 @@ class CorridorTwin:
         return s.SeError(vm_rmse_pu_all=_rmse(vm), vm_rmse_pu_unmetered=_rmse(vm[~metered]),
                          loading_rmse_pct_all=_rmse(loading), loading_rmse_pct_unmetered=_rmse(loading[~touching]))
 
-    def _alerts(self, grid: GridResult, estimate: Estimate) -> list[s.Alert]:
+    def _alerts(self, grid: GridResult, estimate: Estimate, sync: s.Sync | None) -> list[s.Alert]:
         alerts: list[s.Alert] = []
 
         def add(level: str, code: str, message: str, source: str = "grid") -> None:
@@ -192,6 +254,14 @@ class CorridorTwin:
 
         if estimate.status != "ok":
             add("warning", f"se_{estimate.status}", "The twin has no state estimate for this tick.", "twin")
+        if sync is not None and sync.status == "drifting":
+            detail = f"removed {', '.join(sync.removed_measurements)}" if sync.removed_measurements \
+                else "no single bad measurement could be removed"
+            add("warning", "drifting", f"Measurements do not fit the model (chi-square {sync.chi2:.0f} > "
+                                       f"{sync.chi2_threshold:.0f}); {detail}.", "twin")
+        if self._lookahead.computed_tick == self.tick and self._lookahead.risk == "insecure":
+            add("warning", "lookahead_insecure", "The look-ahead found an insecure state within "
+                                                 f"{self._lookahead.horizon_min} minutes.", "twin")
         if not grid.converged:
             add("critical", "voltage_collapse", "The corridor power flow has no solution (voltage collapse).")
             return alerts

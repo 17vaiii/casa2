@@ -13,10 +13,12 @@ zero-injection buses.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from functools import lru_cache
 
 import numpy as np
 import pandapower as pp
 
+from cascadeguard.grid.corridor_model import build_corridor_network
 from cascadeguard.twin.network import metered_substations
 
 MIN_SIGMA_MW = 0.1                      # a percentage error alone would make near-zero flows exact
@@ -67,21 +69,37 @@ def meter_channels(net: pp.pandapowerNet) -> tuple[Channel, ...]:
     return tuple(Channel(i, *spec) for i, spec in enumerate(specs))
 
 
-def _exact_reading(net: pp.pandapowerNet, channel: Channel) -> float:
+@lru_cache(maxsize=1)
+def meters() -> tuple[Channel, ...]:
+    return meter_channels(build_corridor_network())
+
+
+def channel_value(net: pp.pandapowerNet, channel: Channel, suffix: str = "") -> float:
+    """The quantity a channel measures, from ``res_*`` (or ``res_*_est`` with suffix ``_est``)."""
     if channel.element_type == "line":
         if not net.line.at[channel.element, "in_service"]:
             return float("nan")
         unit = "mw" if channel.kind == "p" else "mvar"
-        return float(net.res_line.at[channel.element, f"{channel.kind}_{channel.side}_{unit}"])
+        return float(net["res_line" + suffix].at[channel.element, f"{channel.kind}_{channel.side}_{unit}"])
     bus = channel.element
     if channel.kind == "v":
-        return float(net.res_bus.at[bus, "vm_pu"])
+        return float(net["res_bus" + suffix].at[bus, "vm_pu"])
     if channel.kind == "p":
-        return float(net.res_bus.at[bus, "p_mw"])
-    # The estimator models capacitor banks inside the admittance matrix, so the injection meter
-    # must exclude them; ``res_bus.q_mvar`` includes them.
-    banks = net.shunt.index[(net.shunt.bus == bus) & net.shunt.in_service]
-    return float(net.res_bus.at[bus, "q_mvar"] - net.res_shunt.q_mvar.reindex(banks).sum())
+        return float(net["res_bus" + suffix].at[bus, "p_mw"])
+    return bus_q_without_banks(net, bus, suffix)
+
+
+def bus_q_without_banks(net: pp.pandapowerNet, bus: int, suffix: str = "") -> float:
+    """Reactive injection of loads and sources only, in the load-positive convention.
+
+    The estimator models capacitor banks inside the admittance matrix, so an injection meter must
+    exclude them, while the bus result includes them. All banks at the bus are subtracted, also
+    open ones: pandapower 3.5.6 adds those to ``res_bus_est`` too (``estimation/results.py`` does
+    not look at ``in_service``). In ``res_shunt`` an open bank is zero, so this is exact for both.
+    """
+    banks = net.shunt.index[net.shunt.bus == bus]
+    q_banks = np.nansum(net["res_shunt" + suffix].q_mvar.reindex(banks).to_numpy(dtype=float))
+    return float(net["res_bus" + suffix].at[bus, "q_mvar"] - q_banks)
 
 
 def read_meters(net: pp.pandapowerNet, channels: tuple[Channel, ...], noise: NoiseModel,
@@ -90,7 +108,7 @@ def read_meters(net: pp.pandapowerNet, channels: tuple[Channel, ...], noise: Noi
 
     ``faults`` maps a channel index to a factor applied to its reading (a miscalibrated meter).
     """
-    exact = np.array([_exact_reading(net, c) for c in channels])
+    exact = np.array([channel_value(net, c) for c in channels])
     is_voltage = np.array([c.kind == "v" for c in channels])
 
     def sigma(reading: np.ndarray) -> np.ndarray:

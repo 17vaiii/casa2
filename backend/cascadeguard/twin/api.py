@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from cascadeguard.twin import schema as s
 from cascadeguard.twin.hub import Client, TwinHub
+from cascadeguard.twin.measurements import meters
 
 router = APIRouter()
 hub = TwinHub()
@@ -21,6 +22,12 @@ async def twin_state() -> dict[str, Any]:
         return await hub.latest()
     except TimeoutError as exc:
         raise HTTPException(status_code=503, detail=str(exc)) from exc
+
+
+@router.get("/api/twin/meters")
+async def twin_meters() -> list[dict[str, Any]]:
+    """The meter list behind the ``index`` of ``inject_bad_measurement``."""
+    return [{"index": c.index, "label": c.label} for c in await asyncio.to_thread(meters)]
 
 
 @router.post("/api/twin/command", status_code=202)

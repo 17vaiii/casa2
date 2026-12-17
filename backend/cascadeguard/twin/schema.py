@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 N_BUSES = 39
 N_LINES = 76
+N_METERS = 60                           # analog channels, see measurements.meter_channels
 
 Season = Literal["monsoon", "post_monsoon", "summer"]
 Series = list[Optional[float]]          # null = open line or bus without supply
@@ -50,6 +51,47 @@ class SeError(BaseModel):
     loading_rmse_pct_unmetered: float   # lines that touch no metered substation
 
 
+class MeasurementResidual(BaseModel):
+    index: int                          # 1000 and above: zero-injection constraint at a tap
+    label: str
+    normalized_residual: float          # in standard deviations
+
+
+class Sync(BaseModel):
+    status: Literal["in_sync", "drifting"]
+    chi2: float
+    chi2_threshold: float
+    degrees_of_freedom: int
+    worst_measurements: list[MeasurementResidual]
+    bad_data_confirmed: bool            # pandapower's chi2_analysis agreed
+    removed_measurements: list[str]     # taken out by remove_bad_data for this tick
+    chi2_after_removal: Optional[float]
+
+
+class MeterFault(BaseModel):
+    index: int
+    label: str
+    factor: float
+
+
+class Contingency(BaseModel):
+    line: int
+    p_cascade: float                    # GNN prediction
+    verified_load_loss_mw: float        # AC cascade simulator
+    outcome: Literal["secure", "islanding", "overload_cascade", "voltage_collapse"]
+
+
+class LookAhead(BaseModel):
+    status: Literal["waiting", "ok", "no_estimate", "model_unavailable"] = "waiting"
+    horizon_min: int
+    computed_tick: Optional[int] = None
+    risk: Optional[Literal["secure", "insecure"]] = None
+    forecast_collapse: bool = False
+    forecast_max_loading_pct: Optional[float] = None
+    top_contingencies: list[Contingency] = []
+    p_cascade_by_line: Series = []
+
+
 class Frame(BaseModel):
     type: Literal["frame"] = "frame"
     run_id: int                         # increases on reset, so clients can drop old history
@@ -76,6 +118,9 @@ class Frame(BaseModel):
     se_iterations: Optional[int]
     se_error: Optional[SeError]
     observability: Observability
+    sync: Optional[Sync]                # null when there is no estimate to check
+    meter_faults: list[MeterFault]
+    lookahead: LookAhead
     alerts: list[Alert]
     timings_ms: TimingsMs
 
@@ -94,6 +139,24 @@ class TripLine(_Command):
 class RestoreLine(_Command):
     cmd: Literal["restore_line"]
     line: int = Field(ge=0, lt=N_LINES)
+
+
+class TripTie(_Command):
+    """Lose the state-grid tie at NELAMANGALA (needed to exercise the tie-loss mitigations)."""
+
+    cmd: Literal["trip_tie"]
+
+
+class RestoreTie(_Command):
+    cmd: Literal["restore_tie"]
+
+
+class InjectBadMeasurement(_Command):
+    """Multiply one meter's reading by ``factor`` from the next tick on; 1 repairs the meter."""
+
+    cmd: Literal["inject_bad_measurement"]
+    index: int = Field(ge=0, lt=N_METERS)
+    factor: float = Field(ge=-10, le=10)
 
 
 class SetSpeed(_Command):
@@ -115,7 +178,7 @@ class Reset(_Command):
 
 
 Command = Annotated[
-    Union[TripLine, RestoreLine, SetSpeed, Pause, Resume, Reset],
+    Union[TripLine, RestoreLine, TripTie, RestoreTie, InjectBadMeasurement, SetSpeed, Pause, Resume, Reset],
     Field(discriminator="cmd"),
 ]
 command_adapter: TypeAdapter[Command] = TypeAdapter(Command)

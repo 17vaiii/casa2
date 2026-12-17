@@ -37,6 +37,47 @@ export interface SeError {
   loading_rmse_pct_unmetered: number;
 }
 
+export interface MeasurementResidual {
+  index: number;
+  label: string;
+  normalized_residual: number;
+}
+
+export interface Sync {
+  status: "in_sync" | "drifting";
+  chi2: number;
+  chi2_threshold: number;
+  degrees_of_freedom: number;
+  worst_measurements: MeasurementResidual[];
+  bad_data_confirmed: boolean;
+  removed_measurements: string[];
+  chi2_after_removal: number | null;
+}
+
+export interface MeterFault {
+  index: number;
+  label: string;
+  factor: number;
+}
+
+export interface Contingency {
+  line: number;
+  p_cascade: number;
+  verified_load_loss_mw: number;
+  outcome: "secure" | "islanding" | "overload_cascade" | "voltage_collapse";
+}
+
+export interface LookAhead {
+  status: "waiting" | "ok" | "no_estimate" | "model_unavailable";
+  horizon_min: number;
+  computed_tick: number | null;
+  risk: "secure" | "insecure" | null;
+  forecast_collapse: boolean;
+  forecast_max_loading_pct: number | null;
+  top_contingencies: Contingency[];
+  p_cascade_by_line: Series;
+}
+
 export interface Frame {
   type: "frame";
   run_id: number;
@@ -63,6 +104,9 @@ export interface Frame {
   se_iterations: number | null;
   se_error: SeError | null;
   observability: Observability;
+  sync: Sync | null;
+  meter_faults: MeterFault[];
+  lookahead: LookAhead;
   alerts: Alert[];
   timings_ms: TimingsMs;
 }
@@ -75,6 +119,20 @@ export interface TripLine {
 export interface RestoreLine {
   cmd: "restore_line";
   line: number;
+}
+
+export interface TripTie {
+  cmd: "trip_tie";
+}
+
+export interface RestoreTie {
+  cmd: "restore_tie";
+}
+
+export interface InjectBadMeasurement {
+  cmd: "inject_bad_measurement";
+  index: number;
+  factor: number;
 }
 
 export interface SetSpeed {
@@ -95,7 +153,7 @@ export interface Reset {
   season: Season;
 }
 
-export type Command = TripLine | RestoreLine | SetSpeed | Pause | Resume | Reset;
+export type Command = TripLine | RestoreLine | TripTie | RestoreTie | InjectBadMeasurement | SetSpeed | Pause | Resume | Reset;
 
 /** Replies on the same socket; they are not frames. */
 export interface AckMessage {

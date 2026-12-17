@@ -12,19 +12,26 @@ import typing
 
 from fastapi.testclient import TestClient
 import numpy as np
+from pandapower.estimation import StateEstimation, chi2_analysis
+import pandas as pd
 from pydantic import BaseModel, ValidationError
 import pytest
 
 from cascadeguard.api import audit
 from cascadeguard.api.main import app
+from cascadeguard.cascade_ml.graph_builder import build_graph
+from cascadeguard.data.scenario_generator import grid_snapshot
+from cascadeguard.sim.cascade_engine import simulate_cascade
 from cascadeguard.twin import api as twin_api
 from cascadeguard.twin import estimator, schema
+from cascadeguard.twin.adapters import net_to_snapshot
 from cascadeguard.twin.engine import CorridorTwin, TwinConfig
-from cascadeguard.twin.estimator import TwinModel
+from cascadeguard.twin.estimator import VIRTUAL_INDEX, TwinModel
 from cascadeguard.twin.hub import TwinHub
 from cascadeguard.twin.measurements import NoiseModel, Telemetry, read_meters
 from cascadeguard.twin.physical import PhysicalGrid
 from cascadeguard.twin.profile import SYNTHETIC_HOURLY, daily_profile
+from cascadeguard.twin.sync import check_sync
 
 TWIN_TYPES = Path(__file__).resolve().parents[2] / "src" / "api" / "twinTypes.ts"
 
@@ -246,6 +253,117 @@ def test_voltage_collapse_leaves_the_twin_unobservable_not_crashed():
     assert frame["pf_status"] == "collapsed" and frame["se_status"] == "unobservable"
 
 
+# --- phase 3: predictive twin -------------------------------------------------------------------
+
+def _estimated_model(seed: int, faults: dict[int, float] | None = None, caps_in: bool = False) -> TwinModel:
+    grid, model = PhysicalGrid("summer"), TwinModel("summer")
+    grid.net.shunt["in_service"] = caps_in
+    grid.set_line(5, False)
+    grid.advance(0.9)
+    telemetry = read_meters(grid.net, model.channels, NoiseModel(), np.random.default_rng(seed), faults)
+    assert model.estimate(telemetry).status == "ok"
+    return model
+
+
+@pytest.mark.parametrize("faults, caps_in", [(None, False), (None, True), ({20: 1.4}, False)])
+def test_sync_statistics_match_pandapower(faults, caps_in):
+    model = _estimated_model(3, faults, caps_in)
+    check = check_sync(model, 0.05)
+    net = model.net
+    net.measurement = pd.concat([net.measurement, model.virtual_rows])
+    solver = StateEstimation(net, 1e-6, 25)
+    with pd.option_context("mode.chained_assignment", None):
+        flagged = solver.perform_chi2_test(None, None, True, 0.05)
+        assert chi2_analysis(net, chi2_prob_false=0.05) == flagged
+    r, weight = solver.solver.r.ravel(), np.diag(solver.solver.R_inv)
+    # pandapower keeps the residual of the iterate before the last update, hence the tolerance.
+    assert check.chi2 == pytest.approx(float(np.sum(r**2 * weight)), rel=1e-2)
+    assert check.drifting == flagged == bool(faults)
+
+    # Normalised residuals, for the meters where an error could show at all.
+    h = solver.solver.H
+    covariance = np.diag(1.0 / weight - np.einsum("ij,jk,ik->i", h, np.linalg.inv(solver.solver.Gm), h))
+    variance = np.diag(covariance) if covariance.ndim == 2 else covariance
+    theirs = dict(zip(solver.solver.pp_meas_indices, np.abs(r) / np.sqrt(np.abs(variance))))
+    visible = {i: v * w for i, v, w in zip(solver.solver.pp_meas_indices, variance, weight)}
+    ours = dict(zip(check.index, check.normalised))
+    compared = [i for i in ours if i < VIRTUAL_INDEX and visible[i] > 1e-3]
+    assert len(compared) > 40
+    for i in compared:
+        assert ours[i] == pytest.approx(theirs[i], rel=0.02, abs=0.01)
+
+
+def test_injected_fault_is_flagged_removed_and_repaired():
+    twin = CorridorTwin(TwinConfig(lookahead_every=1000))
+    assert twin.step()["sync"]["status"] == "in_sync"
+    twin.enqueue({"cmd": "inject_bad_measurement", "index": 12, "factor": 1.5})
+    frame = twin.step()
+    sync, label = frame["sync"], twin._model.label(12)
+    assert frame["meter_faults"] == [{"index": 12, "label": label, "factor": 1.5}]
+    assert sync["status"] == "drifting" and sync["chi2"] > sync["chi2_threshold"]
+    assert sync["bad_data_confirmed"] and sync["worst_measurements"][0]["index"] == 12
+    assert label in sync["removed_measurements"]
+    assert sync["chi2_after_removal"] < sync["chi2"]
+    assert "drifting" in {a["code"] for a in frame["alerts"]}
+    twin.enqueue({"cmd": "inject_bad_measurement", "index": 12, "factor": 1})
+    repaired = twin.step()
+    assert repaired["meter_faults"] == [] and repaired["sync"]["status"] == "in_sync"
+
+
+def test_estimated_state_can_be_solved_again_including_the_unmetered_load():
+    twin = CorridorTwin(TwinConfig(season="summer", noise=NoiseModel(scale=0.0), lookahead_every=1000))
+    frame = twin.step()
+    net = twin._model.solvable_net()
+    sira = net.load.p_mw[net.load.bus == net["name_to_idx"]["SIRA_KBCROSS"]].item()
+    assert sira > 0
+    assert net["total_load_mw"] == pytest.approx(frame["total_load_mw"], abs=0.05)
+    assert net.res_line.loading_percent.to_numpy() == pytest.approx(np.array(frame["line_loading_pct"]), abs=0.05)
+    assert net is not twin._model.net
+
+
+def test_adapter_produces_the_snapshot_format_of_the_training_data():
+    grid = PhysicalGrid("post_monsoon")
+    grid.advance(1.0)
+    expected = grid_snapshot(grid.net)                       # solves again, from a flat start
+    ours = net_to_snapshot(grid.net)
+    assert set(expected) <= set(ours)
+    for key, value in expected.items():
+        assert ours[key] == (value if isinstance(value[0], str) else pytest.approx(value, abs=1e-6)), key
+
+    grid.set_line(4, False)
+    grid.advance(1.0)
+    graph = build_graph(net_to_snapshot(grid.net, [9]), include_targets=False)
+    assert graph.x.shape == (39, 4) and graph.edge_attr.shape == (152, 4)
+    assert np.flatnonzero(graph.line_features[:, 3].numpy()).tolist() == [4, 9]
+    assert bool(np.isfinite(graph.edge_attr.numpy()).all())
+
+
+def test_lookahead_runs_on_its_cadence_and_verifies_the_top_three():
+    twin = CorridorTwin(TwinConfig(load_multiplier=1.9, lookahead_every=3, start_minute=12 * 60))
+    twin.enqueue({"cmd": "trip_tie"})                       # all demand now flows down the corridor
+    frames = run(twin, 4)
+    assert frames[0]["tie_in_service"] is False and frames[0]["tie_mw"] == 0.0
+    assert [f["lookahead"]["computed_tick"] for f in frames] == [1, 1, 1, 4]
+    assert [f["timings_ms"]["predict"] > 0 for f in frames] == [True, False, False, True]
+    ahead = frames[0]["lookahead"]
+    assert ahead["status"] == "ok" and ahead["horizon_min"] == 30
+    assert len(ahead["top_contingencies"]) == 3 and len(ahead["p_cascade_by_line"]) == 76
+    for item in ahead["top_contingencies"]:
+        assert 0.0 <= item["p_cascade"] <= 1.0
+        assert ahead["p_cascade_by_line"][item["line"]] == item["p_cascade"]
+    # At this demand the loss of a circuit near Sharavathi overloads the other one.
+    direct = simulate_cascade(twin._truth.net, [0])
+    assert direct.total_lines_tripped > 1
+    assert ahead["risk"] == "insecure"
+    assert "overload_cascade" in {c["outcome"] for c in ahead["top_contingencies"]}
+
+
+def test_lookahead_is_skipped_without_a_checkpoint(tmp_path):
+    frame = CorridorTwin(TwinConfig(checkpoint=tmp_path / "missing.pt")).step()
+    assert frame["lookahead"]["status"] == "model_unavailable"
+    assert frame["lookahead"]["risk"] is None and frame["se_status"] == "ok"
+
+
 # --- schema parity with the frontend -----------------------------------------------------------
 
 def _ts_type(annotation) -> str:
@@ -318,6 +436,12 @@ def test_two_sockets_share_one_twin(client):
     with client.websocket_connect("/ws/twin") as one, client.websocket_connect("/ws/twin") as two:
         one.send_json({"cmd": "trip_line", "line": 9})
         assert any(not _next(two, "frame")["line_in_service"][9] for _ in range(10))
+
+
+def test_meter_list_matches_the_fault_index(client):
+    meters = client.get("/api/twin/meters").json()
+    assert [m["index"] for m in meters] == list(range(schema.N_METERS))
+    assert meters[12]["label"] == TwinModel("summer").label(12)
 
 
 def test_http_state_and_command(client):

@@ -6,6 +6,7 @@ This module must never import or receive the truth grid. Its only input is ``Tel
 
 from __future__ import annotations
 
+import copy
 from dataclasses import dataclass
 import logging
 
@@ -15,10 +16,12 @@ from pandapower.estimation import estimate
 import pandas as pd
 
 from cascadeguard.sim.islanding import detect_islands, island_has_generation
-from cascadeguard.twin.measurements import Telemetry, meter_channels
+from cascadeguard.twin.measurements import Telemetry, bus_q_without_banks, meter_channels
 from cascadeguard.twin.network import build_net, season_plan
 
 log = logging.getLogger(__name__)
+VIRTUAL_INDEX = 1000                    # measurement rows from here on are tap zero-injections
+VIRTUAL_SIGMA_MW = 0.001                # the value pandapower's own zero-injection option uses
 
 
 @dataclass(frozen=True)
@@ -38,6 +41,12 @@ class Estimate:
     observability: Observability
 
 
+def refresh_load_metadata(net: pp.pandapowerNet) -> None:
+    """The cascade engine reads totals from the net's metadata, not from the load table."""
+    net["total_load_mw"] = float(net.load.p_mw.sum())
+    net["bus_loads_mw"] = {int(b): float(p) for b, p in zip(net.load.bus, net.load.p_mw)}
+
+
 class TwinModel:
     def __init__(self, season: str) -> None:
         self.plan = season_plan(season)
@@ -48,7 +57,14 @@ class TwinModel:
         for c in self.channels:
             pp.create_measurement(self.net, c.kind, c.element_type, 0.0, 1.0, c.element, side=c.side,
                                   index=c.index, name=c.label)
-        self._rows = self.net.measurement.copy()    # refilled each tick; creating rows is slow
+        for i, tap in enumerate(self.taps):
+            for j, kind in enumerate("pq"):
+                pp.create_measurement(self.net, kind, "bus", 0.0, VIRTUAL_SIGMA_MW, int(tap),
+                                      index=VIRTUAL_INDEX + 2 * i + j,
+                                      name=f"{self.net.bus.name[tap]} zero {kind.upper()} injection")
+        rows = self.net.measurement
+        self.virtual_rows = rows[rows.index >= VIRTUAL_INDEX].copy()
+        self._rows = rows[rows.index < VIRTUAL_INDEX].copy()    # refilled each tick; creating rows is slow
         self._warm_for: np.ndarray | None = None    # energised buses the last estimate covered
 
     def estimate(self, telemetry: Telemetry) -> Estimate:
@@ -64,9 +80,41 @@ class TwinModel:
         iterations = self._run_wls(live)
         if iterations is None:
             return self._no_estimate("diverged", observability)
+        return self.read_estimate(iterations, observability)
+
+    def read_estimate(self, iterations: int | None, observability: Observability) -> Estimate:
+        """Package what is currently in the net's ``res_*_est`` tables."""
+        net, live = self.net, self.net.bus.in_service.to_numpy()
         vm = np.where(live, net.res_bus_est.vm_pu.to_numpy(), np.nan)
-        loading = np.where(self._carrying(live), net.res_line_est.loading_percent.to_numpy(), np.nan)
+        loading = np.where(self.carrying(live), net.res_line_est.loading_percent.to_numpy(), np.nan)
         return Estimate("ok", iterations, vm, loading, observability)
+
+    def label(self, index: int) -> str:
+        """Name of a measurement row, real or virtual."""
+        rows = self._rows if index < VIRTUAL_INDEX else self.virtual_rows
+        return str(rows.at[index, "name"])
+
+    def solvable_net(self) -> pp.pandapowerNet | None:
+        """A solved power-flow copy of the estimated state, for what-if studies.
+
+        Loads come from the estimated injections (plus the metered tie import at its bus), so the
+        unmetered substation is included. Loads without supply are unknown and set to zero.
+        """
+        net = copy.deepcopy(self.net)
+        net.ext_grid["vm_pu"] = float(net.res_bus_est.vm_pu.at[net.ext_grid.bus.iloc[0]])
+        tie = net.sgen.loc[net["tie_sgen_idx"]]
+        for row, bus in net.load.bus.items():
+            p = q = 0.0
+            if net.bus.in_service[bus]:
+                p = float(net.res_bus_est.p_mw[bus]) + (tie.p_mw if tie.bus == bus and tie.in_service else 0.0)
+                q = bus_q_without_banks(net, bus, "_est")
+            net.load.at[row, "p_mw"], net.load.at[row, "q_mvar"] = max(p, 0.0), q
+        refresh_load_metadata(net)
+        try:
+            pp.runpp(net, algorithm="nr", init="dc", max_iteration=30, numba=False)
+        except pp.LoadflowNotConverged:
+            return None
+        return net
 
     def _run_wls(self, live: np.ndarray) -> int | None:
         """Run ``estimate``; returns the iteration count or ``None``.
@@ -105,13 +153,13 @@ class TwinModel:
             if not island_has_generation(net, island):
                 net.bus.loc[list(island), "in_service"] = False
 
-    def _carrying(self, live: np.ndarray) -> np.ndarray:
+    def carrying(self, live: np.ndarray) -> np.ndarray:
         line = self.net.line
         return line.in_service.to_numpy() & live[line.from_bus.to_numpy()] & live[line.to_bus.to_numpy()]
 
     def _usable(self, telemetry: Telemetry) -> np.ndarray:
         live = self.net.bus.in_service.to_numpy()
-        carrying = self._carrying(live)
+        carrying = self.carrying(live)
         placed = [live[c.element] if c.element_type == "bus" else carrying[c.element] for c in self.channels]
         return np.array(placed) & np.isfinite(telemetry.values)
 
@@ -135,7 +183,7 @@ class TwinModel:
         n_real, n_virtual, n_states = int(usable.sum()), 2 * len(taps), 2 * n_live - 1
         if n_real + n_virtual < n_states:
             return Observability(n_real, n_virtual, n_states, False)
-        carrying = self._carrying(live)
+        carrying = self.carrying(live)
         ends = net.line[["from_bus", "to_bus"]].to_numpy()
         flow = np.zeros((len(ends), n))
         flow[np.arange(len(ends)), ends[:, 0]] = 1.0
