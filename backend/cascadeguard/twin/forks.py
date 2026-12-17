@@ -62,6 +62,11 @@ class ForkJob:
         refusal = None
         if not rec["verified"]:
             refusal = f"P5 could not verify a plan for this event ({result['stage']})."
+        elif before["verified"] and _count(actions) > 0:
+            shed = sum(actions["shed_mw"].values())
+            refusal = ("On the twin's estimated state this event needs no action (it verifies without one); "
+                       "the plan was made for the season's nominal peak"
+                       + (f" and would shed {shed:.0f} MW needlessly." if shed else " and is not needed now."))
         elif not replay["verified"]:
             refusal = "The plan fails on the twin's estimated state: " + _why(replay, state) + "."
         elif _count(actions) == 0:

@@ -443,6 +443,17 @@ def test_plan_that_fails_on_the_estimated_state_is_refused_with_its_reason():
     assert frame["shed_load_mw"] == 0.0 and frame["last_apply"]["audit_id"] is None
 
 
+def test_plan_the_estimated_state_does_not_need_is_refused():
+    twin = CorridorTwin(TwinConfig(season="summer", start_minute=3 * 60, lookahead_every=1000))
+    twin.step()
+    twin.enqueue({"cmd": "trip_tie"})
+    twin.step()
+    fork = _fork(twin, tie_loss=True)                  # P5 plans a shed for the summer peak; at night hydro copes
+    assert fork["verified_nominal"] is True and fork["twin_before"]["verified"] is True
+    assert sum(fork["actions"]["shed_mw"].values()) > 0
+    assert fork["apply_allowed"] is False and "needs no action" in fork["refusal"]
+
+
 def test_apply_refuses_unknown_pending_and_stale_forks():
     twin = _tie_lost_at_peak(max_fork_age_ticks=1)
     twin.enqueue({"cmd": "apply", "fork_id": "F9-9"})
