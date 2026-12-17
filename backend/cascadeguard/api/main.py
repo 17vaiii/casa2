@@ -6,7 +6,7 @@ from __future__ import annotations
 from functools import lru_cache
 import os
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -217,6 +217,29 @@ def screen(req: DataRequest) -> dict[str, Any]:
         return res
     except Exception as e:
         raise HTTPException(status_code=500, detail=f"Screening failed: {str(e)}")
+
+
+class StressRequest(BaseModel, extra="forbid"):
+    season: Literal["monsoon", "post_monsoon", "summer"]
+    demand: Literal[0.9, 1.0, 1.1]
+    rating: Literal[0.4, 0.5, 0.55, 0.6, 1.0]
+    intensity: float = Field(ge=0, le=5, multiple_of=0.25)
+    section: int = Field(ge=0, le=37)
+    circuit: Literal["A", "B", "Both", "Tie"]
+
+
+@app.post("/api/stress-compare")
+def stress_compare(req: StressRequest) -> dict[str, Any]:
+    """Recompute two advisory plans and replay them on the same simulated demand."""
+    from cascadeguard.mitigation.network import Event
+    from cascadeguard.mitigation.stress import run_live
+    a = 2 * req.section
+    lines = {"A": [a], "B": [a + 1], "Both": [a, a + 1], "Tie": []}
+    event = Event(lines[req.circuit], req.circuit == "Tie")
+    try:
+        return run_live(req.season, req.demand, req.rating, req.intensity, event)
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 @app.post("/api/mitigate")

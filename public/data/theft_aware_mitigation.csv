@@ -1,0 +1,10 @@
+season,event,intensity,true_hidden_mw,estimated_hidden_mw,no_action_verified_on_truth,no_action_lost_mw_on_truth,scada_verified_on_truth,scada_lost_mw_on_truth,aware_verified_on_truth,aware_lost_mw_on_truth
+monsoon,N-1 [0],3,12.4853,12.385,True,0.0,True,0.0,True,0.0
+monsoon,tie loss,3,12.4853,12.385,True,0.0,True,0.0,True,0.0
+monsoon,"N-2 [0, 1]",3,12.4853,12.385,False,318.49,False,318.49,False,318.49
+post_monsoon,N-1 [0],3,13.9543,13.8421,True,0.0,True,0.0,True,0.0
+post_monsoon,tie loss,3,13.9543,13.8421,True,0.0,True,0.0,True,0.0
+post_monsoon,"N-2 [0, 1]",3,13.9543,13.8421,False,355.95,False,355.95,False,355.95
+summer,N-1 [0],3,16.8919,16.7563,True,0.0,True,0.0,True,0.0
+summer,tie loss,3,16.8919,16.7563,False,158.39481112099662,True,123.045,True,123.045
+summer,"N-2 [0, 1]",3,16.8919,16.7563,False,430.89,False,430.89,False,430.89

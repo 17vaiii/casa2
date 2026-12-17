@@ -3,6 +3,46 @@
 
 export type Season = "monsoon" | "post_monsoon" | "summer";
 
+export interface StressSettings {
+  season: Season;
+  demand: number;
+  rating: number;
+  intensity: number;
+  section: number;
+  circuit: "A" | "B" | "Both" | "Tie";
+}
+
+export interface StressActions {
+  tie_delta_mw: number;
+  shed_mw: Record<string, number>;
+  open_lines: number[];
+  caps_off: string[];
+}
+
+type PlanFields = {
+  loading: number | null;
+  replay_loading: number | null;
+  approved: boolean;
+  actions: StressActions;
+  trips: {iteration: number; line: number; reason: string; loading_pct: number | null}[];
+  ok: boolean;
+  mw: number;
+  ufls_mw: number;
+  cascade: boolean;
+};
+
+export type StressResponse = {
+  [K in keyof PlanFields as `${"meter" | "aware"}_${K}`]: PlanFields[K];
+} & {
+  result: "aware_only" | "meter_only" | "aware_lower" | "meter_lower" | "tie" | "neither" | "invalid_start";
+  event: string;
+  metered_mw: number;
+  hidden_mw: number;
+  estimated_mw: number;
+  actual_loading: number | null;
+  saved_mw: number;
+};
+
 export interface GridSnapshot {
   season: Season;
   lines?: number[];
@@ -258,8 +298,11 @@ export interface MitigationResultRow {
   before_lost_pct: number;
   greedy_lost_pct: number;
   opt_lost_pct: number;
-  opt_actions: number;
-  signature: string;
+  lines: number[];
+  tie_loss: boolean;
+  before_lost_mw: number;
+  opt_lost_mw: number;
+  k: number;
   opt_stage: string;
   needs_mitigation: boolean;
 }
@@ -267,9 +310,9 @@ export interface MitigationResultRow {
 export interface TheftAwareMitigationRow {
   event: string;
   season: string;
-  scada_plans_verified_on_truth: number;
-  aware_plans_verified_on_truth: number;
-  events_needing_mitigation_on_truth: number;
+  scada_verified_on_truth: boolean;
+  aware_verified_on_truth: boolean;
+  no_action_verified_on_truth: boolean;
   true_hidden_mw: number;
 }
 
@@ -342,13 +385,11 @@ export interface MitigationMetrics {
     opt_mean_lost_pct: number;
     opt_pass_rate: number;
   }>;
-  retrieval: {
-    warm_start: { speedup: number; warm_pass_rate: number; cold_pass_rate: number };
-  };
+  cases: number;
+  generated_utc: string;
+  api_controls: number;
   theft_aware_mitigation: {
-    status: string;
-    season: string;
-    true_hidden_mw: number;
+    events: number;
     scada_plans_verified_on_truth: number;
     aware_plans_verified_on_truth: number;
     events_needing_mitigation_on_truth: number;

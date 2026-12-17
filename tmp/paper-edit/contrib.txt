@@ -1,0 +1,12 @@
+1R 26 30
+• In theft-aware security assessment, estimated hidden load enters the AC cascade engine. Across 196 contingencies, this recovered all 31 to 81 cascades missed using metered demand alone (Sections IV-D, VI-C).
+1R 31 34
+• For held-out contingencies, the cascade GNN outperforms logistic regression and a random forest. It gives temperature-scaled probabilities and conformal intervals for load loss (Sections IV-B, VI-A).
+1R 35 38
+• A mixed-integer program proposes remedial actions. AC re-simulation verifies each plan. Reusing actions from similar cases cuts solve time about fivefold (Sections IV-E, VI-D).
+1R 39 42
+• The distribution pipeline combines feeder energy balances with consumer behaviour, reports calibration and group-specific false-positive rates, and ranks inspections by expected recovered energy (Sections IV-C, VI-B).
+1R 43 45
+• Tests with sparse metering quantify how closely a detected theft can be located as meter density changes (Sections IV-F, VI-F).
+1R 46 48
+• The drift monitor detects shifts in the hydro regime. A retrained model must pass shadow verification before promotion (Sections IV-G, VI-G).

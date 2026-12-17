@@ -10,9 +10,7 @@ SRC = BACKEND / "data/processed"
 DST = BACKEND.parent / "public/data"
 
 PARQUET = {
-    "mitigation/mitigation_results": "mitigation_results",
-    "mitigation/theft_aware_mitigation": "theft_aware_mitigation",
-    "mitigation/warm_start": "warm_start",
+    # Only scripts.validate --publish may replace the matched mitigation study.
     "theft/feeder_residual_heatmap": "feeder_residual_heatmap",
     "theft/ntl_ratio_by_substation": "ntl_ratio_by_substation",
     "theft/feeder_balance_summary": "feeder_balance_summary",
@@ -26,7 +24,6 @@ PARQUET = {
 JSON_FILES = {
     "processed/theft/inspection_leads": "inspection_leads",
     "models/cascade_ml_metrics": "cascade_ml_metrics",
-    "models/mitigation/mitigation_metrics": "mitigation_metrics",
     "models/theft/theft_metrics": "theft_metrics",
     "processed/generalisation_ablation": "generalisation_ablation",
     "processed/screening_nk_verified": "screening_nk_verified",

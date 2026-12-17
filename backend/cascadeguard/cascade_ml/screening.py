@@ -173,7 +173,13 @@ def verify_shortlisted_contingencies(
     load_scale = float(base_snapshot.get("load_scale", 1.0))
     season_name = str(base_snapshot.get("season", "post_monsoon"))
 
-    if grid_id == "corridor_v0":
+    if grid_id == "corridor_v0" and base_snapshot.get("operating_model") == "mitigation":
+        from cascadeguard.mitigation.service import _state
+        intensity = float(base_snapshot.get("intensity", 0))
+        if load_scale != 1 or intensity not in (0, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5):
+            raise ValueError("Unsupported operating point for a mitigation snapshot")
+        net = _state(season_name, bool(intensity), intensity).net
+    elif grid_id == "corridor_v0":
         net = build_corridor_network(load_scale=load_scale)
         profiles = load_season_profiles()
         if season_name in profiles:

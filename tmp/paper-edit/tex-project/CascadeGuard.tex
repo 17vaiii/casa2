@@ -1,0 +1,493 @@
+% Compile with pdfLaTeX. Keep the figures directory beside this file.
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx}
+\usepackage{algorithm,algorithmic}
+\usepackage[hidelinks]{hyperref}
+\urlstyle{same}
+\title{CascadeGuard: Theft-Aware Cascade-Failure Screening and Verified Mitigation for the Sharavathi--Bengaluru 220 kV Corridor}
+\author{\IEEEauthorblockN{K V Daiwik, Vaibhav Malkari, Sumadhwa J, Jnanesh J P, Gagandeep Rai, Smriti Srivastava}
+\IEEEauthorblockA{Department of Computer Science and Engineering\\RV College of Engineering, Bengaluru, India}}
+\begin{document}
+\maketitle
+\begin{abstract}
+
+The 361 km, 220 kV double-circuit corridor from Sharavathi supplies hydropower to Bengaluru. When one circuit trips, the other can overload. Electricity drawn through an unmetered tap or bypass adds to that load but is absent from the demand used for conventional contingency screening. CascadeGuard estimates this component of non-technical loss (NTL), adds it to the bus load and solves the AC power flow again before screening for cascades. The simulator combines seasonal hydro limits, a calibrated graph neural network (GNN), distribution-level theft analytics and drift-gated retraining. A mixed-integer optimiser proposes mitigation plans, each of which undergoes AC re-simulation. A separate five-substation model detects and localises line taps. On held-out simulations, the cascade GNN achieved a ROC-AUC of 0.991 and an F1 of 0.989. The random forest scored 0.932 and 0.802, respectively. Of 196 contingencies, metered-only screening missed 31 to 81 cascades as hidden load varied. Theft-aware screening identified all of them. In a separate test, theft-aware plans held in all 22 cases and metered-only plans failed in all 22. The detector achieved 0.915 recall and 0.949 F1, compared with 0.560 and 0.716 for a residual baseline. Mean localisation error at unseen taps was 21.3 km. All results come from simulation. Operators must approve any recommendation.
+
+\end{abstract}
+
+\begin{IEEEkeywords}Cascading failure, non-technical loss, electricity theft, graph neural networks, contingency screening, mixed-integer optimisation, calibration, concept drift.\end{IEEEkeywords}
+
+\section{Introduction}
+
+When one circuit trips, power transfers to the parallel circuit. If the surviving circuit exceeds its thermal rating, it too can trip, taking the corridor out of service. Planners study these sequences offline under N\ensuremath{-}1 and N\ensuremath{-}2 contingencies. Operators monitor them online \cite{ref1}, \cite{ref2}.
+
+The 220 kV corridor from the Sharavathi hydro station to the Peenya load centre in Bengaluru illustrates two difficulties. Reservoir inflow, hydro output and peak demand vary over the year. An outage the corridor can withstand during the monsoon may be severe in summer. Meter bypasses and line taps introduce a second uncertainty. Both draw power that the meters do not record \cite{ref4}, \cite{ref5}. The control room therefore sees a more lightly loaded corridor and can classify an unsafe contingency as safe.
+
+A detector can score well on theft metrics while the downstream security assessment still misses cascades. Ignoring hidden demand understates risk in every heavily loaded season. CascadeGuard adds estimated theft to the physical load at a bus, solves the AC power flow again and uses that solution to initialise the cascade simulation. The original meter readings remain available. We compare the learned models with transparent baselines on held-out data and re-simulate each proposed mitigation before presenting it to an operator.
+
+The two tracks in Fig. 1 use different representations of the same corridor. Track A uses a 39-bus dual-circuit AC model for screening, distribution theft analytics and mitigation. Track B uses a five-substation chain to detect and localise line taps. The study makes six contributions.
+
+\begin{itemize}
+
+\item In theft-aware security assessment, estimated hidden load enters the AC cascade engine. Across 196 contingencies, this recovered all 31 to 81 cascades missed using metered demand alone (Sections IV-D, VI-C).
+
+\item For held-out contingencies, the cascade GNN outperforms logistic regression and a random forest. It gives temperature-scaled probabilities and conformal intervals for load loss (Sections IV-B, VI-A).
+
+\item A mixed-integer program proposes remedial actions. AC re-simulation verifies each plan. Reusing actions from similar cases cuts solve time about fivefold (Sections IV-E, VI-D).
+
+\item The distribution pipeline combines feeder energy balances with consumer behaviour, reports calibration and group-specific false-positive rates, and ranks inspections by expected recovered energy (Sections IV-C, VI-B).
+
+\item Tests with sparse metering quantify how closely a detected theft can be located as meter density changes (Sections IV-F, VI-F).
+
+\item The drift monitor detects shifts in the hydro regime. A retrained model must pass shadow verification before promotion (Sections IV-G, VI-G).
+
+\end{itemize}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig1.pdf}
+\caption{The two tracks of CascadeGuard. Track A carries the estimated hidden load $\hat h$ from theft analytics into contingency screening and mitigation. Track B detects and localises taps on a simpler corridor model. Both apply the same rule: a theft is a physical load followed by a re-solved power flow, and every output is a recommendation for a human.}\label{fig:1}
+\end{figure*}
+
+\section{Related Work}
+
+Cascading failure. A cascade follows a sequence of contingencies and protection actions \cite{ref1}. Dobson et al. \cite{ref2} describe cascades as critical-point phenomena. Hines et al. \cite{ref3} show how topology alone can misrepresent risks that depend on power flow. Our engine solves the full AC equations after islanding and relay trips, repeating the calculation until the network settles or collapses.
+
+Non-technical loss. Energy-balance methods compare the energy entering a network segment with the energy billed downstream \cite{ref4}, \cite{ref5}. Consumer-level methods examine changes in an individual's consumption, often using peers for comparison. Deep models have also been trained on large public datasets such as SGCC \cite{ref6}. In our model, the energy balance identifies a feeder or transformer for investigation. Consumer models then rank customers downstream, and the estimated hidden load enters the transmission security assessment.
+
+Graph learning for power systems. GraphSAGE \cite{ref7} and graph convolution \cite{ref8} learn from neighbouring nodes, a natural fit for buses whose state depends on adjacent buses. Applications include power-flow approximation and security assessment \cite{ref9}, \cite{ref10}. We evaluate edge-conditioned message passing for cascade screening and GraphSAGE for localisation. We retain a model where it improves on a simpler method on held-out data.
+
+Calibration, state estimation and drift. Temperature scaling \cite{ref11} calibrates probabilities, while conformal prediction \cite{ref12} targets interval coverage. Track B derives features from weighted least-squares state estimation and residual tests \cite{ref13}. Our drift monitor draws on methods for detecting distribution shifts \cite{ref14}, \cite{ref15}.
+
+Corrective control. Redispatch and controlled shedding are commonly formulated as optimal power flow or mixed-integer programs \cite{ref16}. Our mixed-integer model proposes actions. The AC simulator checks whether those actions work under the nonlinear model.
+
+\section{Corridor Model and the Two Tracks}
+
+Both tracks follow the route from Sharavathi (km 0, slack bus) through Shimoga (km 110), Sira/KB Cross (km 215) and Nelamangala (km 320) to Peenya (km 361). Table I gives the differences between tracks. We use public geography and identify the assumed electrical parameters. The model approximates the utility network. In both tracks, theft adds physical load at a bus and triggers a full AC solve. Each output identifies a suspected anomaly requiring verification.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Comparison of the two model tracks}\label{tab:1}
+\setlength{\tabcolsep}{2.3pt}
+\begin{tabularx}{\linewidth}{@{}p{0.17\linewidth}XX@{}}
+\toprule
+\textbf{Aspect} & \textbf{Track A (core)} & \textbf{Track B (detection)} \\
+\midrule
+Network & 39 buses, 76 lines; dual circuit per 10 km section & 5 substations in a chain; virtual taps every 10 km \\
+Theft points & 34 tap buses & unmetered tap buses \\
+Operating range & monsoon, post-monsoon, summer with hydro and reservoir limits & load scale 0.5--1.15 \\
+Learned models & cascade GNN; consumer fusion; GraphSAGE consumer model & XGBoost detector and cause classifier; GraphSAGE localiser \\
+Mitigation & MILP, verified by AC re-simulation & not implemented \\
+Interface & React console, FastAPI service & none in current build \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Methods}
+
+\subsection{Corridor Physics and Cascade Engine (Track A)}
+
+A DC solution initialises the Newton--Raphson AC power flow \cite{ref18}. The base case converges across the operating range, with bus voltages between 0.95 and 1.05 pu. Algorithm 1 starts by removing the designated lines. The engine sheds load in islands disconnected from the slack generator and solves the power flow again. Any branch above 100\% of its rating trips. This process continues until the system settles or collapses. It models the sequence of outages. Protection timing and frequency response fall outside the steady-state calculation.
+
+Seasonal profiles constrain slack-bus output through ramp, capacity and daily energy limits. During the monsoon, inflow is 450 cumecs, the reservoir is at 85\%, hydro output is capped at 900 MW and demand is 0.85 times the reference. Post-monsoon, the limits are 600 MW and 0.95 times reference demand. In summer, the reservoir falls to 35\%, hydro is limited to 350 MW and 6,000 MWh per day, and peak demand reaches 1.15 times the reference.
+
+\begin{algorithm}[t]
+\caption{Compute-Cascade}\label{alg:1}
+\footnotesize\textbf{Input:} corridor $N$, season $s$, initial trip set $C$\\
+\textbf{Output:} final state, load lost, relay trip sequence\begin{algorithmic}[1]
+\STATE $N\gets\textsc{ApplySeason}(N,s)$; $N\gets N\setminus C$; $\mathrm{seq}\gets[\,]$
+\STATE \textbf{repeat}
+\STATE \quad shed load of islands not connected to the slack bus
+\STATE \quad $\mathrm{PF}\gets\textsc{ACPowerFlow}(N,\mathrm{init}=\mathrm{DC})$
+\STATE \quad \textbf{if} PF did not converge \textbf{then return} \textsc{Blackout}
+\STATE \quad $T\gets$ branches loaded above 100\% of rating
+\STATE \quad $\mathrm{seq}\gets\mathrm{seq}+T$; $N\gets N\setminus T$
+\STATE \textbf{until} $T=\varnothing$
+\STATE \textbf{return} $(N,\text{load lost},\mathrm{seq})$
+\end{algorithmic}\end{algorithm}
+
+\subsection{Cascade-Screening GNN (Track A)}
+
+Each grid snapshot forms a bidirectional multigraph. Bus features include pre-contingency voltage magnitude, active and reactive injections (scaled by 100 MW and 100 MVAr) and a slack-bus indicator. Branch features include scaled series resistance and reactance, pre-contingency loading ratio and a flag for an initial trip. Edge-conditioned messages aggregate substation stress and transfers along branches. Mean and max pooling produce a 128-dimensional scenario embedding. Three jointly trained heads predict line failure probabilities, final cascade size and load loss in MW. We temperature-scale the line probabilities \cite{ref11},
+
+\begin{equation}\hat{p}_{\ell}=\sigma(z_{\ell}/T),\label{eq:temp}\end{equation}
+where $z_\ell$ is the logit of line $\ell$ and $T$ is fitted on the validation split by minimising negative log-likelihood ($T=0.678$). Load-loss intervals come from inductive conformal prediction \cite{ref12} at a 90\% target, with non-conformity quantile $q=6.60$~MW.
+
+\subsection{Distribution Layer and Consumer Theft Analytics (Track A)}
+
+We extend the substation model with 48 feeders at 11 kV, 264 distribution transformers (62\% metered) and 5,281 consumers. Hourly readings cover 90 days. The first 45 days establish the reference and the last 45 form the scoring window. We inject five labelled theft types across about 5\% of consumers, clustered on selected feeders. These include meter bypass, meter stop, night tapping, hooking and temporary tampering. Examples of legitimate irregular consumption include rooftop solar, new appliances, vacancy, holidays and unbilled loads. Communication gaps, meter bias, drift and noise also supply hard negative examples.
+
+Energy balance. For each radial feeder, we fit a loss curve a + bP + cP\ensuremath{^2} to power-flow results at ten loading levels. The maximum fit error is 0.2\%. Unexplained feeder or transformer energy is a candidate NTL. Even without theft, each feeder has 1.5--2\% unexplained loss. We therefore compare each node's residual with its own reference period,
+
+\begin{equation}z_i=(r_i-\mu_{i,\mathrm{ref}})/\sigma_{i,\mathrm{ref}},\end{equation}
+and flag nodes with $z_i\geq 3$.
+
+Consumer models. Seventeen interpretable features describe changes relative to each consumer's history and same-type peers on the same feeder. Examples include the lowest 7-day consumption ratio, step drops, runs of zero readings, changes in night share, solar signature and peer z-scores. Inputs also include tamper-log counts and upstream feeder and transformer z-scores. The calibrated fusion combines gradient boosting \cite{ref19}, a graph model of the feeder--transformer--consumer hierarchy and single-signal baselines. A high upstream residual raises the prior for consumers downstream.
+
+Inspection planning. A transformer becomes a network lead if its consumers do not account for its residual. We rank these leads alongside consumer leads by multiplying the calibrated probability by the estimated recoverable kWh. A greedy algorithm builds crew routes from each substation depot. Reason codes accompany each lead and identify possible explanations such as rooftop solar or missing readings.
+
+\subsection{Theft-Aware Contingency Screening (Track A)}
+
+For each season, Algorithm 2 screens the same 196 N\ensuremath{-}1 and N\ensuremath{-}2 contingencies under three operating states. The SCADA view uses only metered demand. The theft-aware view adds the estimated hidden-load vector from Section IV-C, with one entry per substation. The ground-truth view adds the true hidden load to metered demand. We scale hidden load by factors of 1, 3 and 5 to test heavier theft.
+
+\begin{algorithm}[t]
+\caption{Theft-Aware-Screen}\label{alg:2}
+\footnotesize\textbf{Input:} contingencies $\mathcal C$ ($|\mathcal C|=196$), estimate $\hat h$, truth $h^*$, multiplier $m$\\
+\textbf{Output:} missed cascades and load-loss error per state\begin{algorithmic}[1]
+\STATE $S\gets\{\mathrm{SCADA}:0,\ \mathrm{AWARE}:m\hat h,\ \mathrm{TRUTH}:mh^*\}$
+\STATE \textbf{for each} state $\sigma\in S$ and each $c\in\mathcal C$ \textbf{do}
+\STATE \quad $o[\sigma][c]\gets\textsc{Compute-Cascade}(N+h_\sigma,c)$
+\STATE $\mathrm{missed}[\sigma]\gets|\{c:\text{cascade in TRUTH, none in }\sigma\}|$
+\STATE $\mathrm{err}[\sigma]\gets\operatorname{mean}|\text{load loss}(\sigma)-\text{load loss}(\mathrm{TRUTH})|$
+\STATE \textbf{return} $(\mathrm{missed},\mathrm{err})$
+\end{algorithmic}\end{algorithm}
+
+\subsection{Verified Mitigation Optimiser (Track A)}
+
+We linearise each post-contingency state by finite differences, solving one power flow per control. An OR-Tools \cite{ref17} mixed-integer program, solved with SCIP \cite{ref16}, chooses the smallest set of actions that keeps line loading below 96\% of rating and hydro within its limits. A per-action penalty favours smaller plans. Controls include redispatch between hydro and state-grid imports in either direction, shedding at each substation and capacitor switching. The optimiser never selected line switching: opening a line adds stress on this radial corridor.
+
+Algorithm 3 checks each plan in the cascade simulator. Acceptance requires bus voltages of 0.92--1.08 pu, no overload or further trips, no islanded load and no automatic under-frequency shedding. The planned controlled shed must account for all load lost. After a failed check, the optimiser relinearises with a tighter target. A greedy heuristic provides a fallback. If both fail verification, the best candidate carries an explicit UNVERIFIED flag.
+
+Case retrieval. For each solved event, we store the verified actions and a representation of the post-contingency state, using either raw state variables or the GNN embedding. For a new event, we retrieve the three nearest cases. Their actions can be checked in a single re-simulation or used to initialise the optimiser.
+
+\begin{algorithm}[t]
+\caption{Verified-Mitigation}\label{alg:3}
+\footnotesize\textbf{Input:} post-contingency state $x$, controls $U$, limits $L$\\
+\textbf{Output:} plan $P$ with status \textsc{Verified} or \textsc{Unverified}\begin{algorithmic}[1]
+\STATE $X\gets\textsc{LinearSensitivities}(x,U)$
+\STATE $P\gets\textsc{MILP}(X,L)$ \hfill $\triangleright$ loading $\leq96\%$
+\STATE \textbf{for} a bounded number of attempts \textbf{do}
+\STATE \quad \textbf{if} \textsc{Verify}(\textsc{ACResim}$(x,P)$) \textbf{then return} $(P,\textsc{Verified})$
+\STATE \quad $X\gets\textsc{Relinearise}(x,U,\mathrm{tighter})$; $P\gets\textsc{MILP}(X,L)$
+\STATE $P_g\gets\textsc{Greedy}(x,U,L)$
+\STATE \textbf{if} \textsc{Verify}(\textsc{ACResim}$(x,P_g)$) \textbf{then return} $(P_g,\textsc{Verified})$
+\STATE \textbf{return} (best candidate, \textsc{Unverified})
+\end{algorithmic}\end{algorithm}
+
+\subsection{Detection and Localisation (Track B)}
+
+Track B uses measurements from metered buses and lines to compute 41 physics features without using scenario labels. Section power residuals account for expected loss and known loads. Other features capture voltage, angle and current deviations, mismatch between line ends, the weighted least-squares J-statistic and largest normalised residual \cite{ref13}, sensor quality and a load-scale estimate from head-end flow. The XGBoost detector distinguishes normal operation, theft, sensor bias, sensor drift, missing data and line outage. Training uses class weights and early stopping, with SHAP for explanations \cite{ref20}. Outputs map to extraction, sensor error or other causes. An anomaly score of 0.5 or higher flags the scenario for review.
+
+Only theft scenarios enter localiser training. We compare XGBoost location regression with 80\% quantile intervals, section-and-tap ranking and GraphSAGE \cite{ref7} over all buses. At unmetered taps, both the measurements and metered flag are zero. GraphSAGE infers their state from neighbours. The estimated location is the probability-weighted tap location. Its interval is the smallest set of taps containing 80\% of the probability.
+
+\subsection{Drift Monitoring and Gated Retraining (Track A)}
+
+Changes in the hydro profile alter the line-loading ratios used by the GNN. Hidden demand can also grow between retraining dates. We monitor 13 inputs covering bus voltage, injections, line loading, series parameters, hydro capacity, estimated hidden load and consumer features. Evidently \cite{ref25} compares a 14-day scoring window with a fixed reference window. For numeric features we use the two-sample Kolmogorov--Smirnov (KS) test with Benjamini--Hochberg correction at p \ensuremath{<} 0.01. For binned features we use the Population Stability Index,
+
+\begin{equation}\mathrm{PSI}=\sum_k(a_k-e_k)\ln(a_k/e_k),\end{equation}
+where $e_k$ and $a_k$ are the reference and scoring shares in bin $k$, flagged at $\mathrm{PSI}>0.2$. Dataset drift is declared when more than half the features drift. We also track the Jensen--Shannon distance between cascade-probability histograms and a rolling ECE on contingencies whose outcome is later re-simulated.
+
+A daily Apache Airflow \cite{ref26} DAG runs the monitor (Fig. 2). If the drift share exceeds 0.5 or ECE exceeds 0.005, training uses both windows together. We then refit T in (1) and the conformal quantile q. To replace the incumbent, the candidate must outperform it on a shadow set of AC re-simulated contingencies and receive operator approval. The tasks have no write access to equipment or the network model.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig2.pdf}
+\caption{Airflow DAG \texttt{cascadeguard\_drift\_monitor} (daily, 02:00 IST, three retries). Parallel ingest and report tasks feed a branch operator; the retraining chain ends with shadow verification by AC re-simulation, and promotion still needs operator approval.}\label{fig:2}
+\end{figure*}
+
+\subsection{Copilot and Operator Console}
+
+The console's incident brief draws on seven documents. Local TF-IDF retrieval gives more weight to passages relevant to the suspected cause \cite{ref22}. When credentials are available, a language model drafts the brief. Otherwise, a deterministic routine extracts a summary. Each citation must identify a retrieved passage. The console flags answers without valid citations. The copilot treats retrieved passages as data and has no connection to equipment.
+
+\section{Experimental Setup}
+
+Data and splits. Track A includes 8,778 labelled N\ensuremath{-}1 and N\ensuremath{-}2 scenarios across three seasons, split 70/15/15. We split the 5,281 consumers in Section IV-C by consumer. The test set contains 792 consumers, including 40 thefts, with an inspection budget of K = 40. Track B covers load scales of 0.5--1.15. We generate 4,000 normal scenarios, 6,000 thefts (1--40 MW, power factor 0.85--0.98), 1,500 cases of sensor bias, 1,000 of drift, 800 of missing data and 500 line outages. Grouping by base operating point yields 1,919 test scenarios. For a separate holdout of 1,155 scenarios, we exclude thefts at six taps (40, 50, 130, 140, 250 and 260 km) from training.
+
+Baselines and metrics. For cascade screening, we compare the GNN with logistic regression and a random forest. Consumer detection baselines include a consumption-drop threshold, isolation forest \cite{ref21}, an autoencoder, peer-deviation scoring and gradient boosting. Track B uses a residual threshold for detection and a physics-only location estimate. A greedy heuristic is the mitigation baseline. Metrics include precision, recall, F1, false-positive rate (FPR), ROC-AUC, expected calibration error (ECE), localisation error, precision at K and recovered energy.
+
+Implementation. Simulation and sampling use seed 42. We train the Track B GNN with seeds 0, 1 and 2. Seed 0 took 11,105 s of CPU training. The Python 3.12 stack includes pandapower \cite{ref18}, scikit-learn, XGBoost \cite{ref19}, SHAP \cite{ref20}, PyTorch \cite{ref23}, PyTorch Geometric \cite{ref24}, OR-Tools \cite{ref17}, Evidently \cite{ref25} and Airflow \cite{ref26}. Containers run the FastAPI service and React/TypeScript front end.
+
+\section{Results}
+
+\subsection{Cascade Screening}
+
+On the held-out split, the GNN outperformed both classical baselines (Table II). Relative to the random forest, it gained 0.19 in F1 and reduced load-loss error by 35.7\%. It was also the fastest, at about 0.15 ms per contingency and more than 800 contingencies screened per second. Temperature scaling reduced ECE from 0.0242 to 0.0007. Logistic regression had an ECE of 0.0412 and the random forest 0.0385. The 90\% conformal intervals covered 91.2\% of load-loss outcomes.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Cascade prediction on the held-out test split (Track A); MAE is load-loss error}\label{tab:2}
+\setlength{\tabcolsep}{2.3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{ROC-AUC} & \textbf{F1} & \textbf{MAE (MW)} & \textbf{ms/cont.} \\
+\midrule
+Logistic regression & 0.9321 & 0.8015 & 23.17 & \ensuremath{\approx}0.4 \\
+Random forest & 0.9321 & 0.8015 & 22.71 & \ensuremath{\approx}1.2 \\
+Cascade GNN & 0.9914 & 0.9886 & 14.60 & \ensuremath{\approx}0.15 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Distribution-Layer Theft Analytics}
+
+Energy balance. Estimated technical loss was 2.68\% of feeder input, close to the true 2.69\%. At z \ensuremath{\geq} 3, precision and recall were 1.00 and 0.62 for feeders and 0.90 and 0.83 for transformers. Estimated and true NTL were 1.65\% and 1.63\% at Peenya and 1.24\% and 1.26\% at Shimoga.
+
+Consumer detection. Calibrated fusion outperformed every single-signal rule (Table III). Against the best threshold rule, AUROC rose from 0.787 to 0.919 and PR-AUC from 0.388 to 0.716. We retained fusion because the GraphSAGE consumer model offered no gain. The top K included all cases of meter bypass, meter stop and temporary tampering (recall 1.00). Recall for hooking and night tapping was 0.12. Neither changes the consumer's meter reading. The energy balance can reveal these losses only as far downstream as the transformer. Conformal prediction sets achieved 88.6\% coverage against a 90\% target.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Consumer-level detection (792 test consumers, 40 thefts, K = 40; random precision@K = 0.05)}\label{tab:3}
+\setlength{\tabcolsep}{2.3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{AUROC} & \textbf{PR-AUC} & \textbf{P@K} & \textbf{ECE} \\
+\midrule
+Threshold (consumption drop) & 0.787 & 0.388 & 0.325 & --- \\
+Isolation forest & 0.718 & 0.293 & 0.225 & --- \\
+Autoencoder & 0.740 & 0.405 & 0.425 & --- \\
+Peer-group deviation & 0.781 & 0.371 & 0.375 & --- \\
+Gradient boosting & 0.917 & 0.711 & 0.650 & 0.0214 \\
+GraphSAGE (feeder-DT-consumer) & 0.902 & 0.674 & 0.625 & --- \\
+Fusion (calibrated) & 0.919 & 0.716 & 0.650 & 0.0055 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Inspection planning. With 40 visits, ranking by expected recovered energy yielded 2.2 times as much energy as the rule-based ranking (Table IV). Thirteen network leads helped identify high-volume unmetered theft. Precision fell slightly.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Inspection strategies with 40 visits}\label{tab:4}
+\setlength{\tabcolsep}{2.3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrr@{}}
+\toprule
+\textbf{Strategy} & \textbf{Precision} & \textbf{Recovered kWh} & \textbf{kWh/visit} \\
+\midrule
+Random & 0.04 & 700 & 18 \\
+Rule-based (largest drop) & 1.00 & 48,997 & 1,225 \\
+Score only & 1.00 & 24,284 & 607 \\
+Expected energy + routes & 0.88 & 105,869 & 2,647 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Fairness. At a threshold of 0.5, the overall FPR was 0.10\%. Rates were 0.36\% for commercial, 0.28\% for small-industrial and 0.03\% for residential consumers. Rural consumers had an FPR of 0.16\%, compared with 0.05\% in peri-urban areas. We report the observed disparities without tuning them away. Every lead requires human review. Commercial load profiles warrant dedicated peer groups before field use.
+
+\subsection{Theft-Aware Contingency Screening}
+
+During the monsoon, losing one circuit leaves the parallel circuit at about 99\% of its rating. At that operating point, even a small amount of hidden demand can change the outcome. With about 4 MW unmetered, SCADA-only screening classified 31 of 196 contingencies as safe although they cascaded in simulation (Table V). It missed 81 at three and five times the simulated NTL. Theft-aware screening caught every cascade and reduced load-loss error from 49--135 MW to below 0.1 MW. Post-monsoon, at five times NTL, the SCADA view missed 70 cascades. The theft-aware view missed none.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Contingencies (of 196) that cascade on the true system but are missed by each view, monsoon}\label{tab:5}
+\setlength{\tabcolsep}{2.3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Hidden load (\ensuremath{\times} NTL)} & \textbf{SCADA-only missed} & \textbf{Theft-aware missed} \\
+\midrule
+1\ensuremath{\times} (\ensuremath{\approx}4 MW) & 31 & 0 \\
+3\ensuremath{\times} & 81 & 0 \\
+5\ensuremath{\times} & 81 & 0 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Training the GNN across hidden-load levels gave a fast screening surrogate with ROC-AUC of 0.9996, F1 of 0.986 and load-loss MAE of 6.0 MW. The random forest achieved F1 of 0.69 and MAE of 108 MW. In the monsoon at three times NTL, the GNN's load-loss error fell from 130 MW on metered demand to 2.8 MW on the theft-aware state. In summer, hidden load did not determine the outcome, and including it did not improve the error.
+
+High-voltage tapping. In a separate test, four of five substations supplied measurements. A generalised likelihood-ratio test across 34 tap buses detected 83\% of 15--30 MW taps and 39\% of 5--15 MW taps, with zero false alarms and a median location error of 20 km. At unmetered Sira, \ensuremath{\pm}10\% load uncertainty resembles a 4 MW tap and sets the detection floor. This test sits outside the main pipeline.
+
+\subsection{Verified Mitigation and Warm Start}
+
+We tested 471 events, comprising 76 N\ensuremath{-}1 outages, 60 sampled N\ensuremath{-}2 outages and 21 tie losses per season. Without intervention, 74 lost load, all post-monsoon or in summer. Both the optimiser and the greedy baseline produced verified plans for all 74 (Table VI). A single constraint binds in most events on this radial network, leaving little room to improve on greedy control. The MILP averaged 1.06 actions and 2.4 MW shed, compared with 1.11 actions and 2.9 MW for greedy control. It respected all hydro limits and took 17--27 ms per solve. When an outage isolates all load from the sole source, as when both circuits in the first section trip, the system reports that no remedial action is available.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Mean load lost (\% of corridor load) for events that lose load without action; every plan re-simulated}\label{tab:6}
+\setlength{\tabcolsep}{2.3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+\textbf{Season} & \textbf{Events} & \textbf{No action} & \textbf{Greedy} & \textbf{MILP} & \textbf{Verified} \\
+\midrule
+Post-monsoon & 53 & 100\% & 0.83\% & 0.71\% & 100\% \\
+Summer & 21 & 42.9\% & 29.76\% & 29.75\% & 100\% \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Warm start. Among the three nearest stored cases, the action-type match rate was 97\% with a physical embedding and 98\% with a GNN embedding. Always choosing the most common action type scored 68\%. We applied the precedent actions and checked them in one re-simulation. This solved every held-out query in 0.21 s versus 1.10 s for cold optimisation (4.9--7.9 times faster across runs), with the same load loss and action count. Initialising the optimiser from the precedent verified every query in 0.59 s.
+
+Theft-aware planning. With 12.5 MW of hidden monsoon load (estimated at 12.4 MW), 22 single-circuit outages cascaded. Metered-only plans classified all 22 as safe and lost the entire corridor in each simulation. Theft-aware plans prevented load loss in all 22 cases.
+
+\subsection{Detection (Track B)}
+
+Both learned detectors improved on the residual baseline across most detection measures (Table VII). XGBoost raised recall from 0.560 to 0.915 at an FPR of 0.028. Cause-classification accuracy was 91.8\%. Recall reached 97.8\% for normal operation, 93.2\% for theft, 79.7\% for sensor bias, 68.0\% for sensor drift and 100\% for both missing data and line outage. Sensor drift was the hardest to distinguish. A slowly drifting meter most often resembled normal operation or sensor bias at small magnitudes.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Detection on the test split (1,919 scenarios) and leave-location-out holdout (Track B)}\label{tab:7}
+\setlength{\tabcolsep}{2.3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+\textbf{Model} & \textbf{Prec.} & \textbf{Rec.} & \textbf{F1} & \textbf{FPR} & \textbf{AUC} & \textbf{R@1\%} & \textbf{Hold. F1} \\
+\midrule
+Residual baseline & 0.993 & 0.560 & 0.716 & 0.008 & 0.792 & 0.560 & 0.897 \\
+XGBoost & 0.986 & 0.915 & 0.949 & 0.028 & 0.976 & 0.898 & 0.955 \\
+GNN (GraphSAGE) & 0.991 & 0.901 & 0.944 & 0.018 & 0.972 & 0.898 & 0.956 \\
+\bottomrule
+\end{tabular}}
+\end{table*}
+
+Robustness to missing data. Removing one channel caused the full XGBoost detector to flag every scenario (FPR 1.0). Using only power residuals gave an FPR of 0.0 and a ROC-AUC of 0.98 under the same condition. Track B displays sensor quality beside each detection so operators can interpret the assigned cause together with the missing-data flags.
+
+\subsection{Localisation and Sensor Placement (Track B)}
+
+At taps excluded from training, the GNN's mean location error was 21.3 km and its median was 14.3 km. Across three seeds, mean holdout error was 21.7 \ensuremath{\pm} 1.2 km, compared with 23.1 km for XGBoost regression and 49.9 km for the physics-only estimate. Smaller thefts were harder to locate. On the test split, the seed-0 median error rose from 7.6 km for 15--40 MW thefts to 15.0 km for 5--15 MW and 34.3 km for 1--5 MW. The smallest thefts approach the meter-noise floor.
+
+Metering density had the largest effect on location error (Table VIII). Metering every tap halved the median error. Top-3 tap accuracy rose from 60.2\% to 92.2\%. Detection changed little because theft was already visible at the major substations. Under the cheapest profile, even 15--40 MW thefts could not distinguish most adjacent taps. The pair at 100 and 120 km was the exception. This profile generally identifies a section. Locating an individual 10 km tap requires more meters.
+
+\begin{table*}[t]
+\centering\footnotesize
+\caption{Localisation by metering profile at assumed sensor noise, test split}\label{tab:8}
+\setlength{\tabcolsep}{2.3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Profile} & \textbf{Recall} & \textbf{FPR} & \textbf{Mean} & \textbf{Median} & \textbf{\ensuremath{\leq}10 km} & \textbf{Top-3} \\
+\midrule
+Major only (4 subs.) & 0.938 & 0.024 & 21.3 & 13.4 & 38.8\% & 60.2\% \\
++ Sira & 0.932 & 0.048 & 18.7 & 13.2 & 38.3\% & 66.9\% \\
+Dense (all taps) & 0.923 & 0.024 & 15.5 & 7.6 & 59.6\% & 92.2\% \\
+\bottomrule
+\end{tabular}}
+\par\smallskip\footnotesize Mean and median errors in km.
+\end{table*}
+
+\subsection{Drift Detection and Retraining}
+
+In a 24-week replay, a hydro-regime shift starts at week 9. The reservoir approaches its summer level, the hydro cap falls from 900 MW to 350 MW and estimated hidden load triples. By week 11, PSI exceeds 0.2 for line loading, hydro capacity and solar signature. Estimated hidden load falls just below that threshold (Fig. 5a). More than half the features drift after the shift begins (Fig. 5b). Series resistance and reactance stay stable, as expected for fixed physical parameters.
+
+By week 24, the frozen GNN's ROC-AUC falls from 0.991 to about 0.86 and its ECE rises from 0.0007 to about 0.025 (Fig. 6). The gated pipeline alerts at week 10 and promotes the retrained model after shadow verification at week 12. Its ROC-AUC then stays near 0.99 and ECE near 0.001 (Table IX). For an injected 2\ensuremath{\sigma} covariate shift, the KS check takes about three days to respond. The rolling-AUC rule takes eleven because it must wait for labelled outcomes (Fig. 7).
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Drift monitoring on the 24-week replay}\label{tab:9}
+\setlength{\tabcolsep}{2.3pt}
+\resizebox{\linewidth}{!}{\begin{tabular}{@{}lrr@{}}
+\toprule
+\textbf{Monitor} & \textbf{Metric} & \textbf{Value} \\
+\midrule
+Evidently dataset drift & first alert & week 10 (onset 9) \\
+PSI \ensuremath{>} 0.2 per feature & flagged at week 11 & 3 of 13 \\
+Frozen GNN & AUC/ECE, week 24 & \ensuremath{\approx}0.86 / \ensuremath{\approx}0.025 \\
+Drift-triggered GNN & AUC/ECE, week 24 & \ensuremath{\approx}0.99 / \ensuremath{\approx}0.001 \\
+Stable 24-week replay & false alerts & 1 \\
+DAG runtime (daily) & median & 6.8 min \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{Operator Console}
+
+The React/TypeScript console uses FastAPI as its sole backend. Five endpoints handle cascade prediction, contingency screening, mitigation planning, consumer theft scoring and audit logging. Panels that read stored evaluations display the source filename. The four views are Simulate, Manager, Loss \& Theft, and Benchmarks.
+
+Figure 3 shows the loss of the state-grid tie in summer at three times hidden load. Without action, 158.4 MW is lost (36.8\% of corridor load). A plan retrieved from a precedent and verified by re-simulation increases Sharavathi hydro by 79 MW, within its 80 MW ramp limit and reservoir budget. It also sheds 123 MW at Peenya. This planned reduction accounts for all load lost. In the Loss \& Theft view (Fig. 4), 15,367.7 MWh of input balances against 14,461.8 MWh metered, 411.5 MWh of technical loss and a 494.4 MWh residual. Analysts see ranked inspection leads with masked consumer identifiers and the group-level false-positive audit from Section VI-B.
+
+Browser checks of all four views and one contingency run produced no console errors or failed requests. The mitigation panel matched the API response for the same request.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig3.png}
+\caption{Simulation Control Center: summer, state-grid tie lost, theft-aware mode at 3\ensuremath{\times}. The verified plan ramps hydro by 79 MW and sheds 123 MW at Peenya, reducing load lost from 158.4 MW to 123.0 MW. The banner states that the recommendation does not operate equipment and needs operator approval. Header figures (demand, import) are display constants; the result panels report simulated values.}\label{fig:3}
+\end{figure*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig4.png}
+\caption{Loss \& Theft Analytics: energy strip, feeder-by-week residual, energy-balance drill-down, ranked inspection list with masked identifiers, strategy comparison and per-group false-positive audit. Values come from one console session over a 30-day window and therefore differ from the held-out evaluation in Tables III and IV.}\label{fig:4}
+\end{figure*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig5.png}
+\caption{(a) PSI per monitored feature at week 11 (dotted: 0.1; dashed: 0.2). (b) Share of drifted features over the first 16 weeks of the replay; the alert region is shaded.}\label{fig:5}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig6.png}
+\caption{(a) Rolling ROC-AUC and (b) calibration error of the frozen GNN and the drift-triggered retrained GNN over the 24-week replay.}\label{fig:6}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig7.png}
+\caption{Detection latency against injected covariate shift. Distribution-based checks react earlier than an AUC-threshold rule.}\label{fig:7}
+\end{figure}
+
+\section{Discussion and Limitations}
+
+In these simulations, the cascade GNN screened contingencies faster and more accurately than the classical baselines, with well-calibrated probabilities. Adding estimated hidden demand recovered every cascade missed by metered-only screening in the tested cases. Re-simulation verified plans before operators saw them. On this radial corridor, greedy control performed nearly as well as the mixed-integer optimiser.
+
+Several results limit the choice of model. The localisation GNN had lower mean error but did not surpass section ranking on top-3 tap accuracy. For consumer detection, fusion performed at least as well as the graph model. Recall was only 0.12 for hooking and night tapping. Missing channels made the learned Track B detector unreliable. The optimiser never selected line switching, and the cheapest metering profile could not resolve individual taps.
+
+Threats to validity. We assumed the line parameters, loads, hydro bounds, 200 MW state-grid interconnection at Nelamangala and under-frequency shedding rules. Sensitivity to these assumptions remains partly unexplored. We used no BESCOM or KPTCL data. A loader supports the public SGCC theft benchmark \cite{ref6}, but we have yet to evaluate it. Theft labels represent injected loads, and cascade labels represent sequences of simulated trips. Label realism therefore depends on the injection model. Real relays also have timing behaviour the steady-state engine omits. Each track's results apply to its own network model. Most comparisons use one seed. The larger effects (AUROC of 0.787 versus 0.919 and 31 missed cascades versus zero) are comparatively robust, but smaller differences need more seeds. The drift replay uses an injected shift. One stable replay cannot establish a false-alarm rate.
+
+Responsible use. The system describes a lead as suspected unauthorised extraction. Each report requires field verification, and operators see the differences in false-positive rates across groups. Consumer data are pseudonymous. The audit log records identifiers and a request fingerprint while excluding raw meter readings. CascadeGuard has no connection to SCADA or control systems. An operator must approve each mitigation plan and each model promotion.
+
+\section{Conclusion}
+
+On the Sharavathi--Bengaluru corridor model, including estimated hidden demand changed which outages appeared safe. AC re-simulation identified 31 to 81 cascades among 196 contingencies that metered-only screening missed. In the planning test, theft-aware plans held where metered-only plans failed. The calibrated GNN screened contingencies faster and more accurately than the classical baselines. Each mitigation plan underwent re-simulation before operator review. During the simulated hydro-regime shift, drift-triggered retraining kept the screening model calibrated.
+
+Field validation will require verified utility topology and measurements. Further work will model protection timing and frequency response, test detection under heavy sensor loss and evaluate the human-approved mitigation workflow against actual operator procedures.
+
+\section*{Acknowledgment}
+
+We thank the Department of Computer Science and Engineering at RV College of Engineering for its support.
+
+\begin{thebibliography}{99}
+
+\bibitem{ref1} M. Vaiman et al., ``Risk assessment of cascading outages: Methodologies and challenges,'' IEEE Trans. Power Syst., vol. 27, no. 2, pp. 631--641, May 2012.
+
+\bibitem{ref2} I. Dobson, B. A. Carreras, V. E. Lynch, and D. E. Newman, ``Complex systems analysis of series of blackouts: Cascading failure, critical points, and self-organization,'' Chaos, vol. 17, no. 2, Art. no. 026103, 2007.
+
+\bibitem{ref3} P. Hines, E. Cotilla-Sanchez, and S. Blumsack, ``Do topological models provide good information about electricity infrastructure vulnerability?'' Chaos, vol. 20, no. 3, Art. no. 033122, 2010.
+
+\bibitem{ref4} S. S. S. R. Depuru, L. Wang, and V. Devabhaktuni, ``Electricity theft: Overview, issues, prevention and a smart meter based approach to control theft,'' Energy Policy, vol. 39, no. 2, pp. 1007--1015, 2011.
+
+\bibitem{ref5} P. Glauner, J. A. Meira, P. Valtchev, R. State, and F. Bettinger, ``The challenge of non-technical loss detection using artificial intelligence: A survey,'' Int. J. Comput. Intell. Syst., vol. 10, no. 1, pp. 760--775, 2017.
+
+\bibitem{ref6} Z. Zheng, Y. Yang, X. Niu, H.-N. Dai, and Y. Zhou, ``Wide and deep convolutional neural networks for electricity-theft detection to secure smart grids,'' IEEE Trans. Ind. Informat., vol. 14, no. 4, pp. 1606--1615, Apr. 2018.
+
+\bibitem{ref7} W. L. Hamilton, R. Ying, and J. Leskovec, ``Inductive representation learning on large graphs,'' in Proc. NeurIPS, 2017, pp. 1024--1034.
+
+\bibitem{ref8} T. N. Kipf and M. Welling, ``Semi-supervised classification with graph convolutional networks,'' in Proc. ICLR, 2017.
+
+\bibitem{ref9} B. Donon, B. Donnot, I. Guyon, and A. Marot, ``Graph neural solver for power systems,'' in Proc. Int. Joint Conf. Neural Netw. (IJCNN), 2019, pp. 1--8.
+
+\bibitem{ref10} W. Liao, B. Bak-Jensen, J. R. Pillai, Y. Wang, and Y. Wang, ``A review of graph neural networks and their applications in power systems,'' J. Mod. Power Syst. Clean Energy, vol. 10, no. 2, pp. 345--360, 2022.
+
+\bibitem{ref11} C. Guo, G. Pleiss, Y. Sun, and K. Q. Weinberger, ``On calibration of modern neural networks,'' in Proc. ICML, 2017, pp. 1321--1330.
+
+\bibitem{ref12} G. Shafer and V. Vovk, ``A tutorial on conformal prediction,'' J. Mach. Learn. Res., vol. 9, pp. 371--421, 2008.
+
+\bibitem{ref13} A. Abur and A. G. Expósito, Power System State Estimation: Theory and Implementation. New York, NY, USA: Marcel Dekker, 2004.
+
+\bibitem{ref14} S. Rabanser, S. Günnemann, and Z. C. Lipton, ``Failing loudly: An empirical study of methods for detecting dataset shift,'' in Proc. NeurIPS, 2019.
+
+\bibitem{ref15} J. Gama, I. Žliobaitė, A. Bifet, M. Pechenizkiy, and A. Bouchachia, ``A survey on concept drift adaptation,'' ACM Comput. Surv., vol. 46, no. 4, Art. no. 44, 2014.
+
+\bibitem{ref16} K. Bestuzheva et al., ``Enabling research through the SCIP Optimization Suite 8.0,'' ACM Trans. Math. Softw., vol. 49, no. 2, 2023.
+
+\bibitem{ref17} L. Perron and V. Furnon, ``OR-Tools,'' Google, 2023. [Online]. Available: \url{https://developers.google.com/optimization}
+
+\bibitem{ref18} L. Thurner et al., ``pandapower---An open-source Python tool for convenient modeling, analysis, and optimization of electric power systems,'' IEEE Trans. Power Syst., vol. 33, no. 6, pp. 6510--6521, Nov. 2018.
+
+\bibitem{ref19} T. Chen and C. Guestrin, ``XGBoost: A scalable tree boosting system,'' in Proc. ACM SIGKDD, 2016, pp. 785--794.
+
+\bibitem{ref20} S. M. Lundberg and S.-I. Lee, ``A unified approach to interpreting model predictions,'' in Proc. NeurIPS, 2017, pp. 4765--4774.
+
+\bibitem{ref21} F. T. Liu, K. M. Ting, and Z.-H. Zhou, ``Isolation forest,'' in Proc. IEEE ICDM, 2008, pp. 413--422.
+
+\bibitem{ref22} P. Lewis et al., ``Retrieval-augmented generation for knowledge-intensive NLP tasks,'' in Proc. NeurIPS, 2020, pp. 9459--9474.
+
+\bibitem{ref23} A. Paszke et al., ``PyTorch: An imperative style, high-performance deep learning library,'' in Proc. NeurIPS, 2019, pp. 8024--8035.
+
+\bibitem{ref24} M. Fey and J. E. Lenssen, ``Fast graph representation learning with PyTorch Geometric,'' in Proc. ICLR Workshop Represent. Learn. Graphs Manifolds, 2019.
+
+\bibitem{ref25} Evidently AI, ``Evidently: Open-source ML observability and data drift detection,'' 2024. [Online]. Available: \url{https://github.com/evidentlyai/evidently}
+
+\bibitem{ref26} Apache Software Foundation, ``Apache Airflow,'' 2024. [Online]. Available: \url{https://airflow.apache.org}
+
+\end{thebibliography}
+\end{document}

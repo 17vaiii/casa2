@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CascadeGuard | Paired stress experiment</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#183147;font:15px/1.5 system-ui,sans-serif}
+main{max-width:1190px;margin:auto;padding:32px 4%}h1{font-size:clamp(26px,4vw,40px);letter-spacing:-.04em;margin:8px 0}
+h2{font-size:19px;margin:0 0 8px}p{margin:6px 0 16px;max-width:92ch}a{color:#066761}
+small,label,th{color:#53697d;font-size:13px;font-weight:600}section{padding:20px;background:white;border:1px solid #dce4ec;border-radius:12px;margin:18px 0}
+nav,.filters,.counts{display:flex;gap:14px;flex-wrap:wrap}select{display:block;padding:8px;border:1px solid #bbc8d6;border-radius:6px;background:white;color:#183147;font:inherit;margin-top:3px}
+.counts{margin-top:20px}.counts div{flex:1;min-width:100px}strong{display:block;font-size:26px;font-variant-numeric:tabular-nums}
+.win{color:#007468}.loss{color:#a44416}.axis{display:grid;grid-template-columns:100px 1fr 125px;align-items:center;gap:10px;margin-top:10px}
+.track{display:flex;height:16px;border-radius:3px;overflow:hidden;background:#edf1f5}.track i{background:#00897f}.track b{background:#c4642d}
+.scroll{overflow:auto;max-height:500px}table{border-collapse:collapse;width:100%;font-size:13px;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{text-align:right;border-bottom:1px solid #e5ebf0;padding:9px}th{position:sticky;top:0;background:#f4f8fb}td:first-child,th:first-child{text-align:left}
+@media print{.scroll{max-height:none;overflow:visible}table{font-size:9px}td,th{padding:3px}section{break-inside:avoid}}
+</style></head><body><main>
+<small>CASCADEGUARD &nbsp; / &nbsp; SYNTHETIC STRESS STUDY</small>
+<h1>When does hidden demand change the decision?</h1>
+<p>Two planners face the same outage. One uses only metered demand. The other adds an estimate of hidden demand. Both plans are replayed on the same simulated grid with the actual injected load.</p>
+<nav><a href="cases.csv">All trials CSV</a><a href="differences.csv">Decisive trials CSV</a><a href="summary.csv">Group totals CSV</a><a href="threshold.csv">Threshold sensitivity CSV</a></nav>
+<section><div class="filters" id="filters"></div><div class="counts" id="counts"></div>
+<p id="verification"></p><p id="tradeoff"></p><h2>Decisions by remaining circuit rating</h2>
+<small>Each bar shows the share of all valid trials at that rating. <span class="win">Teal = aware better</span> · <span class="loss">Orange = meter-only better</span> · Grey = tied or neither passed.</small>
+<div id="bars"></div></section>
+<section><h2>Matched outcomes</h2>
+<p>Loading is the peak immediately after the event, before mitigation. Each loss column gives total MW lost after the plan. Failed checks remain visible even if modeled losses are low.</p>
+<label>Show <select id="scope"><option value="different">Different outcomes</option><option value="all">All outcomes</option><option value="need">Needed intervention</option><option value="failed">Neither passed</option></select></label>
+<div class="scroll"><table><thead><tr><th>Season</th><th>Demand</th><th>Rating</th><th>Hidden</th><th>Event</th><th>Meter peak</th><th>Actual peak</th><th>Meter MW</th><th>Aware MW</th><th>Outcome</th></tr></thead><tbody id="trials"></tbody></table></div></section>
+<h2>How to interpret this study</h2>
+<p>Demand scales seasonal metered active and reactive load. Ratings scale the 1.60 kA per-circuit limit across the network. Hidden load multiplies each substation’s synthetic nontechnical-loss ratio. A multiplier of 5× does not mean 5% theft.</p>
+<p>Only locally verified proposals are eligible. Otherwise the replay uses no action. A plan wins if it alone passes on the true grid, or both pass and it loses over 0.01 MW less. Starting states that fail verification are excluded. The percentages describe this selected scenario grid, not the probability of real outages.</p>
+<script>
+const data=__ROWS__;
+const el=id=>document.getElementById(id);
+const dims={season:'Season',demand:'Demand',rating:'Rating',intensity:'Hidden load',event:'Outage'};
+const labels={aware_only:'Only aware passed',meter_only:'Only meter passed',aware_lower:'Aware lost less',meter_lower:'Meter lost less',tie:'Verified tie',neither:'Neither passed',invalid_start:'Invalid start'};
+const fmt=(k,v)=>['rating','demand'].includes(k)?Math.round(v*100)+'%':k==='intensity'?v+'×':String(v).replace('_',' ');
+const better=(row,kind)=>row.result.startsWith(kind+'_');
+const mw=n=>n==null?'—':n.toFixed(2);
+for(const [k,title] of Object.entries(dims)){
+ const label=document.createElement('label');label.textContent=title;
+ const field=document.createElement('select');field.id=k;field.add(new Option('All',''));
+ for(const v of [...new Set(data.map(r=>r[k]))].sort((a,b)=>typeof a==='number'?a-b:a.localeCompare(b)))field.add(new Option(fmt(k,v),v));
+ label.append(field);el('filters').append(label);
+}
+function draw(){
+ const selected=data.filter(r=>Object.keys(dims).every(k=>!el(k).value||String(r[k])===el(k).value));
+ const valid=selected.filter(r=>r.intact_ok);
+ const count=(rows,kind)=>rows.filter(r=>better(r,kind)).length;
+ const counts=[['Valid trials',valid.length,''],['Aware better',count(valid,'aware'),'win'],['Meter better',count(valid,'meter'),'loss'],['Verified tie',valid.filter(r=>r.result==='tie').length,''],['Neither passed',valid.filter(r=>r.result==='neither').length,'']];
+ el('counts').innerHTML=counts.map(([label,n,c])=>'<div><small>'+label+'</small><strong class="'+c+'">'+n+'</strong></div>').join('');
+ el('verification').textContent='Verified on actual demand: '+valid.filter(r=>r.aware_ok).length+' aware vs '+valid.filter(r=>r.meter_ok).length+' meter-only. '+(selected.length-valid.length)+' invalid starts excluded.';
+ const wins=valid.filter(r=>better(r,'aware'));
+ el('tradeoff').textContent='Among '+wins.length+' aware wins, '+wins.filter(r=>r.saved_mw>.01).length+' also reduced lost MW and '+wins.filter(r=>r.saved_mw<-.01).length+' involved more lost MW. Verification takes priority over MW.';
+ el('bars').innerHTML=[...new Set(valid.map(r=>r.rating))].sort((a,b)=>a-b).map(v=>{
+ const g=valid.filter(r=>r.rating===v),a=count(g,'aware'),b=count(g,'meter');
+ return '<div class="axis"><span>'+fmt('rating',v)+'</span><div class="track"><i style="width:'+100*a/g.length+'%"></i><b style="width:'+100*b/g.length+'%"></b></div><span>'+a+' vs '+b+' of '+g.length+'</span></div>';
+ }).join('');
+ const mode=el('scope').value;
+ const rows=selected.filter(r=>mode==='all'||(mode==='different'&&(better(r,'aware')||better(r,'meter')))||(mode==='need'&&r.intact_ok&&!r.initial_ok)||(mode==='failed'&&r.result==='neither'));
+ el('trials').innerHTML=rows.map(r=>'<tr>'+Object.keys(dims).map(k=>'<td>'+fmt(k,r[k])+'</td>').join('')+'<td>'+mw(r.meter_loading)+'%</td><td>'+mw(r.actual_loading)+'%</td><td>'+mw(r.meter_mw)+'</td><td>'+mw(r.aware_mw)+'</td><td class="'+(better(r,'aware')?'win':better(r,'meter')?'loss':'')+'">'+labels[r.result]+'</td></tr>').join('')||'<tr><td colspan="10">No matching trials. Change a filter or show all outcomes.</td></tr>';
+}
+document.addEventListener('change',draw);draw();
+</script></main></body></html>

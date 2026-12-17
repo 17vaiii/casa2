@@ -1,10 +1,8 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
-  useCascadeMLMetrics,
   useMitigationMetrics,
   useMitigationResults,
-  useTheftMetrics,
 } from "@hooks/useStaticData";
 
 const pct = (v?: number | null) => (v == null ? "—" : `${v.toFixed(2)}%`);
@@ -16,8 +14,6 @@ export function ResultsBenchmarks() {
 
   const mitigation = useMitigationMetrics();
   const examples = useMitigationResults();
-  const theft = useTheftMetrics();
-  const cascade = useCascadeMLMetrics();
   const ablation = useQuery({
     queryKey: ["artifact", "generalisation_ablation"],
     queryFn: async (): Promise<{
@@ -30,8 +26,8 @@ export function ResultsBenchmarks() {
   });
 
   const report = mitigation.data;
-  const fusion = theft.data?.consumer_models_test?.fusion;
-  const gnn = cascade.data;
+  const fusion = report?.theft?.fusion;
+  const gnn = report?.cascade;
   const seasonalRows = (report?.mitigation ?? []).filter(
     (r: { season: string }) => seasonFilter === "all" || r.season === seasonFilter
   );
@@ -41,7 +37,7 @@ export function ResultsBenchmarks() {
       {/* Filter Bar */}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="font-mono text-mono-sm text-dark-outline">
-          Bundled Evaluation Artifacts · /data/*.json
+          Validation · {report?.cases ?? "—"} events · {report?.generated_utc?.slice(0, 10) ?? "—"} UTC
         </span>
         <select
           value={seasonFilter}
@@ -60,11 +56,16 @@ export function ResultsBenchmarks() {
       <section aria-label="Grid resilience benchmarks" className="flex flex-col gap-3">
         <div className="flex items-center justify-between">
           <h2 className="font-headline text-headline-md text-dark-on-surface">1. Grid Resilience Evaluation</h2>
-          <span className="font-mono text-mono-sm text-dark-outline">
-            mitigation_metrics.json · mitigation_results.json
+          <span className="flex flex-wrap gap-4 font-mono text-mono-sm text-dark-outline">
+            <a className="text-dark-primary hover:underline" href="/data/validation.html">Open charts and CSV downloads ↗</a>
+            <a className="text-dark-primary hover:underline" href="/data/stress/index.html">Compare hidden-load stress trials ↗</a>
           </span>
         </div>
 
+        <p className="text-body-sm text-dark-on-surface-variant">
+          Hidden load off · Means include every event requiring intervention, including unverified proposals.
+          The live service can reuse prior cases. The cold optimizer starts without retrieval.
+        </p>
         <div className="rounded-md bg-dark-surface-container border border-dark-outline-variant overflow-x-auto">
           <table className="w-full text-left border-collapse font-mono text-mono-sm">
             <thead>
@@ -73,8 +74,9 @@ export function ResultsBenchmarks() {
                 <th className="px-3 py-2.5">Events (Need Mitigation)</th>
                 <th className="px-3 py-2.5">Mean Loss Before</th>
                 <th className="px-3 py-2.5">After Greedy</th>
-                <th className="px-3 py-2.5">After Optimization</th>
-                <th className="px-3 py-2.5">Opt. Pass Rate</th>
+                <th className="px-3 py-2.5">Cold Optimizer</th>
+                <th className="px-3 py-2.5">Live Service</th>
+                <th className="px-3 py-2.5">Live Pass Rate</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-dark-outline-variant tabular-nums">
@@ -83,7 +85,7 @@ export function ResultsBenchmarks() {
                 const isOpen = expandedSeason === s;
                 const sample = (examples.data ?? []).find((ex: { season: string }) => ex.season === s);
                 return (
-                  <>
+                  <Fragment key={s}>
                     <tr
                       key={s}
                       onClick={() => setExpandedSeason(isOpen ? null : s)}
@@ -102,6 +104,9 @@ export function ResultsBenchmarks() {
                         {pct(row.greedy_mean_lost_pct as number)}
                       </td>
                       <td className="px-3 py-2.5 text-status-normal">
+                        {pct(row.cold_mean_lost_pct as number)}
+                      </td>
+                      <td className="px-3 py-2.5 text-status-normal">
                         {pct(row.opt_mean_lost_pct as number)}
                       </td>
                       <td className="px-3 py-2.5 text-status-normal">
@@ -110,16 +115,14 @@ export function ResultsBenchmarks() {
                     </tr>
                     {isOpen && (
                       <tr key={`${s}-detail`} className="bg-dark-surface-container-low">
-                        <td colSpan={6} className="px-4 py-3 font-body text-body-sm text-dark-on-surface-variant">
+                        <td colSpan={7} className="px-4 py-3 font-body text-body-sm text-dark-on-surface-variant">
                           {sample
-                            ? `Sample Event (${sample.event}): Before ${sample.before_lost_pct ?? "—"}% → Greedy ${
-                                sample.greedy_lost_pct ?? "—"
-                              }% → Optimized ${sample.opt_lost_pct ?? "—"}% · Stage: ${sample.opt_stage ?? "—"}`
+                            ? `${sample.event} · Before ${sample.before_lost_mw.toFixed(2)} MW · After ${sample.opt_lost_mw.toFixed(2)} MW · ${sample.opt_stage}`
                             : "No sample event recorded for this season."}
                         </td>
                       </tr>
                     )}
-                  </>
+                  </Fragment>
                 );
               })}
             </tbody>
@@ -129,29 +132,15 @@ export function ResultsBenchmarks() {
         {/* Warm-Start, Theft-Aware vs SCADA & Screening */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div className="p-4 rounded-md bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-2">
-            <span className="font-title text-title-sm text-dark-on-surface">Warm-Start Retrieval</span>
-            <div className="grid grid-cols-2 gap-2 font-mono text-mono-sm mt-1">
-              <div>
-                <span className="block text-dark-outline">Speedup</span>
-                <span className="text-mono-lg text-chart-cyan">
-                  {report?.retrieval?.warm_start?.speedup != null
-                    ? `${report.retrieval.warm_start.speedup.toFixed(2)}×`
-                    : "3.4×"}
-                </span>
-              </div>
-              <div>
-                <span className="block text-dark-outline">Warm Pass Rate</span>
-                <span className="text-mono-lg text-status-normal">
-                  {report?.retrieval?.warm_start?.warm_pass_rate != null
-                    ? `${(report.retrieval.warm_start.warm_pass_rate * 100).toFixed(1)}%`
-                    : "91.0%"}
-                </span>
-              </div>
-            </div>
+            <span className="font-title text-title-sm text-dark-on-surface">API replay checks</span>
+            <p className="text-body-sm text-dark-on-surface-variant">
+              {report?.api_controls ?? "—"} cases matched before and after intervention across all seasons.
+            </p>
+            <a className="text-dark-primary hover:underline" href="/data/mitigation_results.csv" download>Download scenario CSV</a>
           </div>
 
           <div className="p-4 rounded-md bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-2">
-            <span className="font-title text-title-sm text-dark-on-surface">Theft-Aware vs SCADA-Only</span>
+            <span className="font-title text-title-sm text-dark-on-surface">Verified on shared demand · 3× · all seasons</span>
             <div className="grid grid-cols-3 gap-2 font-mono text-mono-sm mt-1">
               <div>
                 <span className="block text-dark-outline">Theft-Aware</span>
@@ -168,14 +157,14 @@ export function ResultsBenchmarks() {
               <div>
                 <span className="block text-dark-outline">Events</span>
                 <span className="text-mono-md text-dark-tertiary">
-                  {report?.theft_aware_mitigation?.events_needing_mitigation_on_truth ?? "—"}
+                  {report?.theft_aware_mitigation?.events ?? "—"}
                 </span>
               </div>
             </div>
           </div>
 
           <div className="p-4 rounded-md bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-2">
-            <span className="font-title text-title-sm text-dark-on-surface">Generalization &amp; Ablation</span>
+            <span className="font-title text-title-sm text-dark-on-surface">Archived generalization study</span>
             <div className="divide-y divide-dark-outline-variant font-mono text-mono-sm">
               {(ablation.data?.comparison ?? [])
                 .filter((r) => ["propagated_line_f1", "load_loss_mae_mw"].includes(r.metric))
@@ -213,7 +202,7 @@ export function ResultsBenchmarks() {
         <div className="p-4 rounded-md bg-dark-surface-container border border-dark-outline-variant flex flex-col gap-3">
           <div className="flex items-center justify-between">
             <h2 className="font-title text-title-md text-dark-on-surface">2. Theft Model Evaluation</h2>
-            <span className="font-mono text-mono-sm text-dark-outline">theft_metrics.json</span>
+            <span className="font-mono text-mono-sm text-dark-outline">Synthetic holdout</span>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 font-mono text-mono-sm">
             <div className="p-2.5 rounded bg-dark-surface-container-low border border-dark-outline-variant">
@@ -229,13 +218,9 @@ export function ResultsBenchmarks() {
               </span>
             </div>
             <div className="p-2.5 rounded bg-dark-surface-container-low border border-dark-outline-variant">
-              <span className="block text-dark-outline">Theft Conformal Cov.</span>
+              <span className="block text-dark-outline">Positive cases / consumers</span>
               <span className="text-mono-md text-dark-on-surface">
-                {theft.data?.calibration?.conformal_coverage_test != null
-                  ? `${(theft.data.calibration.conformal_coverage_test * 100).toFixed(1)}%`
-                  : gnn
-                  ? `${(gnn.conformal_coverage * 100).toFixed(1)}%`
-                  : "—"}
+                {fusion?.positives ?? "—"} / {fusion?.n ?? "—"}
               </span>
             </div>
           </div>
@@ -245,25 +230,25 @@ export function ResultsBenchmarks() {
           <div className="flex items-center justify-between">
             <h2 className="font-title text-title-md text-dark-on-surface">3. Cascade GNN &amp; Reproducibility</h2>
             <span className="px-2 py-0.5 rounded bg-dark-surface-container-high text-dark-tertiary font-label text-label-sm">
-              Benchmark (Not /simulate)
+              Held-out simulations
             </span>
           </div>
           <div className="grid grid-cols-2 gap-2.5 font-mono text-mono-sm">
             <div className="p-2.5 rounded bg-dark-surface-container-low border border-dark-outline-variant">
               <span className="block text-dark-outline">Test AUC / Conformal</span>
               <span className="text-mono-md text-chart-emerald">
-                {gnn?.test_auc ?? "—"} / {gnn ? `${(gnn.conformal_coverage * 100).toFixed(1)}%` : "—"}
+                {gnn?.cascade_roc_auc?.toFixed(3) ?? "—"} / {gnn ? `${(gnn.interval_coverage * 100).toFixed(1)}%` : "—"}
               </span>
             </div>
             <div className="p-2.5 rounded bg-dark-surface-container-low border border-dark-outline-variant">
-              <span className="block text-dark-outline">Calib. Temp / Version</span>
+              <span className="block text-dark-outline">Cascade F1 / Loss MAE</span>
               <span className="text-mono-md text-dark-primary">
-                {gnn?.temperature ?? "—"} · {gnn?.model_version ?? "—"}
+                {gnn?.cascade_f1?.toFixed(3) ?? "—"} / {gnn?.load_loss_mae_mw?.toFixed(1) ?? "—"} MW
               </span>
             </div>
           </div>
           <div className="flex flex-wrap gap-3 font-mono text-mono-sm">
-            <a href="/data/cascade_ml_metrics.json" download className="text-dark-primary hover:underline">
+            <a href="/data/cascade_evaluation.csv" download className="text-dark-primary hover:underline">
               Download GNN metrics
             </a>
             <a href="/data/mitigation_results.json" download className="text-dark-primary hover:underline">

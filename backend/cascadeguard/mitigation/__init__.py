@@ -16,6 +16,7 @@ import yaml
 
 # Handle both CASCADEGUARD (src/cascadeguard/mitigation) and casa2/backend (cascadeguard/mitigation) structures
 _MITIGATION_DIR = Path(__file__).resolve().parent
+REPO_ROOT = _MITIGATION_DIR.parents[1]
 # Try to find configs relative to this module
 CONFIG_PATH = _MITIGATION_DIR.parent.parent.parent / "configs" / "mitigation" / "optimizer.yaml"
 if not CONFIG_PATH.exists():

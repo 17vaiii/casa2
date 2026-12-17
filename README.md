@@ -2,6 +2,9 @@
 
 Modern React/TypeScript frontend for the CascadeGuard grid intelligence platform.
 
+See [validation and benchmark regeneration](docs/validation.md) for the matched simulation study,
+model evaluation, CSV exports and the post-monsoon discrepancy.
+
 ## Quick Start
 
 ### Prerequisites

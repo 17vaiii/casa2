@@ -1,0 +1,63 @@
+Comparison of the two model tracks
+Aspect|Track A (core)|Track B (detection)
+Network|39 buses, 76 lines; dual circuit per 10 km section|5 substations in a chain; virtual taps every 10 km
+Theft points|34 tap buses|unmetered tap buses
+Operating range|monsoon, post-monsoon, summer with hydro and reservoir limits|load scale 0.5–1.15
+Learned models|cascade GNN; consumer fusion; GraphSAGE consumer model|XGBoost detector and cause classifier; GraphSAGE localiser
+Mitigation|MILP, verified by AC re-simulation|not implemented
+Interface|React console, FastAPI service|none in current build
+
+Cascade prediction on the held-out test split (Track A); MAE is load-loss error
+Model|ROC-AUC|F1|MAE (MW)|ms/cont.
+Logistic regression|0.9321|0.8015|23.17|≈0.4
+Random forest|0.9321|0.8015|22.71|≈1.2
+Cascade GNN|0.9914|0.9886|14.60|≈0.15
+
+Consumer-level detection (792 test consumers, 40 thefts, K = 40; random precision@K = 0.05)
+Model|AUROC|PR-AUC|P@K|ECE
+Threshold (consumption drop)|0.787|0.388|0.325|—
+Isolation forest|0.718|0.293|0.225|—
+Autoencoder|0.740|0.405|0.425|—
+Peer-group deviation|0.781|0.371|0.375|—
+Gradient boosting|0.917|0.711|0.650|0.0214
+GraphSAGE (feeder-DT-consumer)|0.902|0.674|0.625|—
+Fusion (calibrated)|0.919|0.716|0.650|0.0055
+
+Inspection strategies with 40 visits
+Strategy|Precision|Recovered kWh|kWh/visit
+Random|0.04|700|18
+Rule-based (largest drop)|1.00|48,997|1,225
+Score only|1.00|24,284|607
+Expected energy + routes|0.88|105,869|2,647
+
+Contingencies (of 196) that cascade on the true system but are missed by each view, monsoon
+Hidden load (× NTL)|SCADA-only missed|Theft-aware missed
+1× (≈4 MW)|31|0
+3×|81|0
+5×|81|0
+
+Mean load lost (% of corridor load) for events that lose load without action; every plan re-simulated
+Season|Events|No action|Greedy|MILP|Verified
+Post-monsoon|53|100%|0.83%|0.71%|100%
+Summer|21|42.9%|29.76%|29.75%|100%
+
+Detection on the test split (1,919 scenarios) and leave-location-out holdout (Track B)
+Model|Prec.|Rec.|F1|FPR|AUC|R@1%|Hold. F1
+Residual baseline|0.993|0.560|0.716|0.008|0.792|0.560|0.897
+XGBoost|0.986|0.915|0.949|0.028|0.976|0.898|0.955
+GNN (GraphSAGE)|0.991|0.901|0.944|0.018|0.972|0.898|0.956
+
+Localisation by metering profile at assumed sensor noise, test split
+Profile|Recall|FPR|Mean|Median|≤10 km|Top-3
+Major only (4 subs.)|0.938|0.024|21.3|13.4|38.8%|60.2%
++ Sira|0.932|0.048|18.7|13.2|38.3%|66.9%
+Dense (all taps)|0.923|0.024|15.5|7.6|59.6%|92.2%
+
+Drift monitoring on the 24-week replay
+Monitor|Metric|Value
+Evidently dataset drift|first alert|week 10 (onset 9)
+PSI > 0.2 per feature|flagged at week 11|3 of 13
+Frozen GNN|AUC/ECE, week 24|≈0.86 / ≈0.025
+Drift-triggered GNN|AUC/ECE, week 24|≈0.99 / ≈0.001
+Stable 24-week replay|false alerts|1
+DAG runtime (daily)|median|6.8 min

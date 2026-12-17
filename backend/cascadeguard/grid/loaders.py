@@ -14,6 +14,8 @@ logger = logging.getLogger(__name__)
 
 SUPPORTED_GRIDS = {
     "ieee14": pn.case14,
+    "ieee30": pn.case30,
+    "ieee57": pn.case57,
     "ieee39": pn.case39,
     "ieee118": pn.case118,
 }

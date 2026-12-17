@@ -170,10 +170,12 @@ def solve_milp(sens: Sensitivity, state: OperatingState, target_pct: float,
         terms.append(costs["shed_per_mw"] * v + costs["per_action"] * y[name])
     for i in range(len(sens.lines)):
         expr = sum(sens.S[i, k] * u[name] for k, name in enumerate(sens.controls))
-        solver.Add(sens.loading0[i] + expr <= max(target_pct, 0.0))
+        # With no remaining controls expr is a scalar. OR-Tools accepts a Python
+        # bool for a constant constraint, but cannot extract a numpy.bool_.
+        solver.Add(float(sens.loading0[i]) + expr <= float(max(target_pct, 0.0)))
     hydro_expr = sens.hydro0 + sum(sens.H[k] * u[name] for k, name in enumerate(sens.controls))
-    solver.Add(hydro_expr <= state.hydro.max_mw)
-    solver.Add(hydro_expr >= state.hydro.min_mw)
+    solver.Add(hydro_expr <= float(state.hydro.max_mw))
+    solver.Add(hydro_expr >= float(state.hydro.min_mw))
     solver.Minimize(sum(terms) if terms else 0)
     if hint:
         hv, hval = [], []

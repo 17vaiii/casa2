@@ -4,6 +4,9 @@ import { planMitigation, predictCascade, screenContingencies } from "@api/client
 import type { CorridorSection, GridSnapshot, MitigateResponse, Season } from "@api/types";
 
 interface GraphSnapshot {
+  demand_mw: number;
+  hydro_mw: number;
+  tie_mw: number;
   line_ids: number[];
   pre_line_loading_pct: number[];
   [field: string]: unknown;

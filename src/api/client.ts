@@ -14,9 +14,19 @@ import type {
   AuditCreated,
   AuditRecord,
   HealthResponse,
+  InspectionStrategyRow,
+  TheftMetrics,
+  StressSettings,
+  StressResponse,
 } from "./types";
 
 const API_BASE = (import.meta.env.VITE_API_BASE || "").replace(/\/$/, "");
+
+export const compareStress = (settings: StressSettings) =>
+  request<StressResponse>("/api/stress-compare", {
+    method: "POST",
+    body: JSON.stringify(settings),
+  });
 
 class APIError extends Error {
   constructor(
@@ -117,7 +127,7 @@ export async function loadFeederBalanceSummary() {
   return res.json();
 }
 
-export async function loadInspectionStrategies() {
+export async function loadInspectionStrategies(): Promise<InspectionStrategyRow[]> {
   const res = await fetch(`${DATA_BASE}/inspection_strategies.json`);
   return res.json();
 }
@@ -132,7 +142,7 @@ export async function loadTheftAwareMitigation() {
   return res.json();
 }
 
-export async function loadTheftMetrics() {
+export async function loadTheftMetrics(): Promise<TheftMetrics> {
   const res = await fetch(`${DATA_BASE}/theft_metrics.json`);
   return res.json();
 }

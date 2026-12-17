@@ -1,0 +1,1 @@
+[{"n":216,"positives":132,"grids":{"ieee118":108,"corridor_v0":108},"cascade_f1":0.96,"cascade_roc_auc":0.9252344877344878,"propagated_line_f1":0.2354886113152094,"load_loss_mae_mw":543.2964477539062,"cascade_size_mae":14.20438289642334,"interval_coverage":1.0,"interval_radius_mw":6452.256622314453}]

@@ -2,10 +2,11 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { useMutation } from "@tanstack/react-query";
 import { scoreTheftRisk, verifyRecommendation } from "@api/client";
-import { SEASON_HYDRO_MW, type Season } from "@api/types";
+import { type Season } from "@api/types";
 import { useCorridorSections, useGridSimulation, useGridSnapshots } from "@hooks/useGridSimulation";
-import { useFeederBalanceData } from "@hooks/useStaticData";
+import { useFeederBalanceData, useMitigationResultsData } from "@hooks/useStaticData";
 import { buildSyntheticReadings } from "@hooks/useTheftScoring";
+import { StressComparison } from "./StressComparison";
 
 type TabId = "overview" | "timeline" | "mitigation" | "evidence" | "screening";
 type MapLayer = "resilience" | "loss" | "combined";
@@ -32,18 +33,6 @@ const CORRIDOR_EDGES: CorridorEdge[] = [
   { svgId: "L-312", lineIdx: 6, label: "L-312", section: "Nelamangala–Peenya · Ckt A", defaultPct: 64.8, pathD: "M 620 155 L 775 155", labelX: 698, labelY: 140 },
   { svgId: "L-313", lineIdx: 7, label: "L-313", section: "Nelamangala–Peenya · Ckt B", defaultPct: 0, pathD: "M 620 175 L 775 175", labelX: 698, labelY: 196 },
 ];
-
-const SEASON_DEMAND_MW: Record<Season, number> = {
-  monsoon: 1680,
-  post_monsoon: 1520,
-  summer: 1840,
-};
-
-const SEASON_RE_MW: Record<Season, number> = {
-  monsoon: 240,
-  post_monsoon: 310,
-  summer: 390,
-};
 
 function strokeForLoading(pct: number | undefined, tripped: boolean): { color: string; status: string } {
   if (tripped) return { color: "#F87171", status: "Tripped" };
@@ -228,10 +217,19 @@ export function SimulationControlCenter() {
     ? "border-status-high text-status-high"
     : "border-status-normal text-status-normal";
 
-  const weakLinkRows = [
-    { rank: "#1", elements: "L-104 + L-105 (SHV–SMG)", season: "monsoon", cls: "N-2", loss: "340.0 MW", source: "Simulator-Verified", asset: "L-104", lineIdx: 0 },
-    { rank: "#2", elements: "L-208 (Sira–NLM)", season: "summer", cls: "N-1", loss: "218.5 MW", source: "GNN Estimate", asset: "L-208", lineIdx: 4 },
-  ].filter((r) => (wlSeason === "all" || r.season === wlSeason) && (wlClass === "all" || r.cls === wlClass));
+  const study = useMitigationResultsData();
+  const weakLinkRows = (study ?? [])
+    .filter(r => !r.tie_loss && (wlSeason === "all" || r.season === wlSeason)
+      && (wlClass === "all" || wlClass === "N-" + r.k))
+    .sort((a, b) => b.before_lost_mw - a.before_lost_mw)
+    .slice(0, 10)
+    .map((r, i) => ({
+      rank: "#" + (i + 1), elements: r.event, season: r.season, cls: "N-" + r.k,
+      loss: r.before_lost_mw.toFixed(1) + " MW", source: "AC baseline",
+      lineIdx: r.lines[0], asset: CORRIDOR_EDGES.find(edge => edge.lineIdx === r.lines[0])?.svgId ?? "Line " + r.lines[0],
+    }));
+
+  if (params.get("mode") === "stress") return <StressComparison />;
 
   return (
     <div className="flex-1 flex flex-col min-w-0">
@@ -253,9 +251,9 @@ export function SimulationControlCenter() {
               }}
               className="bg-dark-surface-container-high border border-dark-outline-variant rounded px-2.5 py-1 font-label text-label-md text-dark-on-surface focus:ring-dark-primary focus:border-dark-primary"
             >
-              <option value="monsoon">Monsoon (900 MW Hydro)</option>
-              <option value="post_monsoon">Post-monsoon (600 MW Hydro)</option>
-              <option value="summer">Summer (350 MW Hydro)</option>
+              <option value="monsoon">Monsoon</option>
+              <option value="post_monsoon">Post-monsoon</option>
+              <option value="summer">Summer</option>
             </select>
           </div>
 
@@ -263,25 +261,19 @@ export function SimulationControlCenter() {
             <div className="flex items-center gap-1.5">
               <span className="font-label text-label-sm text-dark-outline">Modeled Hydro:</span>
               <span className="font-mono text-mono-md text-dark-on-surface tabular-nums">
-                {SEASON_HYDRO_MW[season]} MW
+                {graph?.hydro_mw?.toFixed(1) ?? "—"} MW
               </span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="font-label text-label-sm text-dark-outline">Demand:</span>
               <span className="font-mono text-mono-md text-dark-on-surface tabular-nums">
-                {SEASON_DEMAND_MW[season].toLocaleString()} MW
-              </span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="font-label text-label-sm text-dark-outline">Wind/Solar:</span>
-              <span className="font-mono text-mono-md text-status-normal tabular-nums">
-                {SEASON_RE_MW[season]} MW
+                {graph?.demand_mw?.toFixed(1) ?? "—"} MW
               </span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="font-label text-label-sm text-dark-outline">State-Grid Import:</span>
               <span className="font-mono text-mono-md text-dark-on-surface tabular-nums">
-                {season === "summer" ? "200 MW" : "320 MW"}
+                {graph?.tie_mw?.toFixed(1) ?? "—"} MW
               </span>
             </div>
             <button
@@ -321,6 +313,10 @@ export function SimulationControlCenter() {
             <span className="material-symbols-outlined text-body-md" aria-hidden="true">play_arrow</span>
             <span>{sim.isLoading ? "Running..." : "Run Simulation"}</span>
           </button>
+          <Link to="/simulate?mode=stress" className="inline-flex items-center gap-2 rounded border border-dark-primary px-3 py-1.5 text-dark-primary font-label text-label-md hover:bg-dark-surface-bright">
+            <span className="material-symbols-outlined text-body-md" aria-hidden="true">compare_arrows</span>
+            Live stress comparison · 350.33 MW demo
+          </Link>
           <button
             type="button"
             disabled={sim.comparison.isPending}
@@ -328,7 +324,7 @@ export function SimulationControlCenter() {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-dark-surface-container-high text-dark-primary border border-dark-outline-variant font-label text-label-md hover:bg-dark-surface-bright focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-dark-primary"
           >
             <span className="material-symbols-outlined text-body-md" aria-hidden="true">compare_arrows</span>
-            <span>Compare Hidden-Load Impact</span>
+            <span>Compare demand assumptions</span>
           </button>
           <button
             type="button"
@@ -1266,10 +1262,10 @@ export function SimulationControlCenter() {
                   <div className="px-3.5 py-2.5 border-b border-dark-outline-variant flex flex-wrap items-center justify-between gap-2">
                     <div>
                       <h3 className="font-title text-title-sm text-dark-on-surface">
-                        Seasonal Weak-Link Report (Ranked by Bengaluru Load Loss)
+                        Largest simulated corridor losses
                       </h3>
                       <span className="font-body text-body-sm text-dark-outline">
-                        Click a row to highlight assets
+                        Top 10 sampled line outages · hidden load off · before mitigation
                       </span>
                     </div>
                     <div className="flex items-center gap-2">
@@ -1281,6 +1277,7 @@ export function SimulationControlCenter() {
                       >
                         <option value="all">All Seasons</option>
                         <option value="monsoon">Monsoon</option>
+                        <option value="post_monsoon">Post-monsoon</option>
                         <option value="summer">Summer</option>
                       </select>
                       <select
@@ -1289,7 +1286,7 @@ export function SimulationControlCenter() {
                         aria-label="Weak-link contingency class filter"
                         className="bg-dark-surface-container border border-dark-outline-variant rounded px-2 py-1 font-label text-label-sm text-dark-on-surface"
                       >
-                        <option value="all">N-1 / N-2 / N-3</option>
+                        <option value="all">N-1 / N-2</option>
                         <option value="N-1">N-1</option>
                         <option value="N-2">N-2</option>
                       </select>
@@ -1302,7 +1299,7 @@ export function SimulationControlCenter() {
                           <th className="px-3 py-2">Rank</th>
                           <th className="px-3 py-2">Element(s)</th>
                           <th className="px-3 py-2">Season / Class</th>
-                          <th className="px-3 py-2">BLR Load Loss</th>
+                          <th className="px-3 py-2">Corridor Loss</th>
                           <th className="px-3 py-2">Source</th>
                         </tr>
                       </thead>

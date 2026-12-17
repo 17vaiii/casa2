@@ -1,0 +1,32 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>CascadeGuard validation</title>
+<style>
+body{font:16px/1.5 system-ui;color:#162e40;max-width:880px;margin:4% auto;padding:0 5%}
+h1,h2,h3{line-height:1.2;margin:1em 0 .4em} small,a{color:#096965} p{margin:.4em 0 1em}
+article,section{border-top:1px solid #bfd4d8;padding-bottom:1em;break-inside:avoid}
+.bar{display:grid;grid-template-columns:8em 1fr 5em;gap:10px;align-items:center;font-variant-numeric:tabular-nums}
+.track,i{display:block;height:12px;background:#e5eff0}i{background:#087d76}
+b,td,th{text-align:right}table{width:100%;border-collapse:collapse}td,th{padding:4px;border-bottom:1px solid #dce7e9}
+td:first-child,th:first-child{text-align:left} @media print{*{print-color-adjust:exact}}
+</style><body><small>CASCADEGUARD &nbsp; / &nbsp; VALIDATION &nbsp; / &nbsp; 2026-12-17 UTC</small>
+<h1>Grid resilience and inspection results</h1>
+<p>474 simulated contingencies · 9 API replays matched · seed 42</p>
+<h2>Demand lost across events requiring intervention</h2>
+<p>Lower is better. Means include unverified proposals. A lower loss alone does not establish a safe recovery.
+The live service can reuse cases from its existing library, including previously seen scenarios.</p>
+<article><h3>Monsoon</h3><p>1 of 158 events required intervention · 0.0% verified</p><div class="bar"><span>No action</span><span class="track"><i style="width:100.000%"></i></span><b>100.00%</b></div><div class="bar"><span>Greedy</span><span class="track"><i style="width:100.000%"></i></span><b>100.00%</b></div><div class="bar"><span>Cold optimizer</span><span class="track"><i style="width:100.000%"></i></span><b>100.00%</b></div><div class="bar"><span>Live service</span><span class="track"><i style="width:100.000%"></i></span><b>100.00%</b></div></article><article><h3>Post Monsoon</h3><p>1 of 158 events required intervention · 0.0% verified</p><div class="bar"><span>No action</span><span class="track"><i style="width:100.000%"></i></span><b>100.00%</b></div><div class="bar"><span>Greedy</span><span class="track"><i style="width:100.000%"></i></span><b>100.00%</b></div><div class="bar"><span>Cold optimizer</span><span class="track"><i style="width:100.000%"></i></span><b>100.00%</b></div><div class="bar"><span>Live service</span><span class="track"><i style="width:100.000%"></i></span><b>100.00%</b></div></article><article><h3>Summer</h3><p>22 of 158 events required intervention · 95.5% verified</p><div class="bar"><span>No action</span><span class="track"><i style="width:40.997%"></i></span><b>41.00%</b></div><div class="bar"><span>Greedy</span><span class="track"><i style="width:32.817%"></i></span><b>32.82%</b></div><div class="bar"><span>Cold optimizer</span><span class="track"><i style="width:32.607%"></i></span><b>32.61%</b></div><div class="bar"><span>Live service</span><span class="track"><i style="width:32.943%"></i></span><b>32.94%</b></div></article>
+<section><h2>Hidden demand</h2><p>Of 9 controls replayed on identical synthetic demand at 3× intensity,
+6 theft-aware and 6 meter-only plans passed.
+4 controls needed intervention. These counts include stable controls.</p></section>
+<section><h2>Inspection precision at 40</h2>
+<p>40 labeled cases among 792 synthetic test consumers. Higher is better.</p>
+<div class="bar"><span>Threshold</span><span class="track"><i style="width:32.500%"></i></span><b>32.50%</b></div><div class="bar"><span>Gbm</span><span class="track"><i style="width:65.000%"></i></span><b>65.00%</b></div><div class="bar"><span>Fusion</span><span class="track"><i style="width:65.000%"></i></span><b>65.00%</b></div>
+<p>Fusion average precision 0.716. Field inspection would still be necessary.</p></section>
+<section><h2>Cascade prediction</h2><p>216 held-out simulator scenarios. Mean absolute load-loss error
+543.30 MW. Classification and locating secondary failures are separate tasks.</p>
+<div class="bar"><span>Cascade F1</span><span class="track"><i style="width:96.000%"></i></span><b>96.00%</b></div><div class="bar"><span>Secondary F1</span><span class="track"><i style="width:23.549%"></i></span><b>23.55%</b></div></section>
+<section><h2>Base-case AC checks</h2><p>All listed solutions converged. These are internal power-balance checks, without independent solver or field validation.</p>
+<table><tr><th>Network</th><th>Buses</th><th>Lines</th><th>Imbalance (MW)</th></tr><tr><td>ieee14</td><td>14</td><td>15</td><td>5.55e-09</td></tr><tr><td>ieee30</td><td>30</td><td>41</td><td>4.53e-09</td></tr><tr><td>ieee57</td><td>57</td><td>63</td><td>6.18e-08</td></tr><tr><td>ieee118</td><td>118</td><td>173</td><td>1.69e-07</td></tr><tr><td>monsoon</td><td>39</td><td>76</td><td>3.21e-11</td></tr><tr><td>post_monsoon</td><td>39</td><td>76</td><td>1.17e-11</td></tr><tr><td>summer</td><td>39</td><td>76</td><td>7.11e-14</td></tr></table></section>
+<p><a href="mitigation_results.csv">Events</a> · <a href="theft_aware_mitigation.csv">Paired replays</a> ·
+<a href="inspection_comparison.csv">Inspection metrics</a> · <a href="cascade_evaluation.csv">Cascade metrics</a> ·
+<a href="validation_manifest.json">File hashes</a></p></body></html>

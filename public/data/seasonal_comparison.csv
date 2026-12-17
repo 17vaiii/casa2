@@ -1,0 +1,4 @@
+season,events,needing_mitigation,before_mean_lost_pct,before_pass_rate,greedy_mean_lost_pct,greedy_pass_rate,cold_mean_lost_pct,cold_pass_rate,opt_mean_lost_pct,opt_pass_rate
+monsoon,158,1,100.0,0.0,100.0,0.0,100.0,0.0,100.0,0.0
+post_monsoon,158,1,100.0,0.0,100.0,0.0,100.0,0.0,100.0,0.0
+summer,158,22,40.99670728808099,0.0,32.81669349750597,0.9545454545454546,32.606690839789856,0.9545454545454546,32.942808519982435,0.9545454545454546

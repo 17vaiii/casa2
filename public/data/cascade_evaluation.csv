@@ -1,0 +1,2 @@
+n,positives,grids,cascade_f1,cascade_roc_auc,propagated_line_f1,load_loss_mae_mw,cascade_size_mae,interval_coverage,interval_radius_mw
+216,132,"{""corridor_v0"": 108, ""ieee118"": 108}",0.96,0.9252344877344878,0.2354886113152094,543.2964477539062,14.20438289642334,1.0,6452.256622314453

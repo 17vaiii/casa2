@@ -1,0 +1,4 @@
+model,n,positives,k,auroc,pr_auc,precision_at_k,recall_at_k,r_precision,random_precision_at_k,recall_at_k_by_type
+threshold,792,40,40,0.7873670212765957,0.3883382202709931,0.325,0.325,0.325,0.050505050505050504,"{""hooking"": 0.0, ""meter_bypass"": 0.375, ""meter_stop"": 1.0, ""night_tapping"": 0.0, ""temporary_tampering"": 0.25}"
+gbm,792,40,40,0.9170545212765957,0.7107530002796986,0.65,0.65,0.65,0.050505050505050504,"{""hooking"": 0.125, ""meter_bypass"": 1.0, ""meter_stop"": 1.0, ""night_tapping"": 0.125, ""temporary_tampering"": 1.0}"
+fusion,792,40,40,0.9189162234042553,0.7164410133886777,0.65,0.65,0.65,0.050505050505050504,"{""hooking"": 0.125, ""meter_bypass"": 1.0, ""meter_stop"": 1.0, ""night_tapping"": 0.125, ""temporary_tampering"": 1.0}"

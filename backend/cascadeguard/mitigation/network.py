@@ -96,13 +96,19 @@ class OperatingState:
 
 
 def build_state(season: str, hidden: list[dict[str, Any]] | None = None, config: dict[str, Any] | None = None,
-                label: str = "scada") -> OperatingState:
+                label: str = "scada", *, demand_scale: float = 1.0) -> OperatingState:
     """Seasonal pre-contingency state: P1 corridor (+ optional P4 hidden load) + grid tie + base dispatch."""
     from cascadeguard.grid.seasons import load_season_profiles
     from cascadeguard.theft.hidden_load import corridor_state      # P4 helper (keeps metadata consistent)
     cfg = config or load_config()
     profile = load_season_profiles()[season]
     net = corridor_state(season, hidden, run_powerflow=False)
+    if demand_scale != 1.0:
+        # Hidden injections already include the selected demand scale.
+        metered = ~net.load.name.fillna("").str.startswith("HIDDEN_")
+        net.load.loc[metered, ["p_mw", "q_mvar"]] *= demand_scale
+        net["total_load_mw"] = float(net.load.p_mw.sum())
+        net["bus_loads_mw"] = net.load.groupby("bus").p_mw.sum().to_dict()
     tie = cfg["grid_tie"]
     tie_bus = int(net["name_to_idx"][tie["bus"]])
     idx = pp.create_sgen(net, bus=tie_bus, p_mw=0.0, q_mvar=0.0, name="STATE_GRID_TIE")
@@ -292,7 +298,10 @@ def evaluate_outcome(state: OperatingState, event: Event, actions: Actions | Non
         "verified": verified, "cascade": bool(cascade), "converged": converged, "voltage_ok": bool(voltage_ok), "hydro_ok": bool(hydro_ok),
         "explicit_shed_mw": explicit, "ufls_mw": ufls, "cascade_loss_mw": cascade_loss,
         "total_lost_mw": total_lost, "load_lost_pct": 100.0 * total_lost / max(state.total_load_mw, 1e-6),
-        "max_loading_pct": info.get("max_loading_pct"), "vm_min": info.get("vm_min"), "vm_max": info.get("vm_max"),
+        # An island can leave no energised line. Keep the failed check above,
+        # but never send a non-JSON NaN to clients or benchmark exporters.
+        "max_loading_pct": info["max_loading_pct"] if np.isfinite(info.get("max_loading_pct", np.nan)) else None,
+        "vm_min": info.get("vm_min"), "vm_max": info.get("vm_max"),
         "hydro_mw": info.get("hydro_mw"), "hydro_delta_mw": (info.get("hydro_mw") or 0.0) - state.hydro.base_mw,
         "tie_mw": applied["tie_mw"], "lines_tripped": int(res.total_lines_tripped) if res is not None else 0,
         "actions": actions.as_dict(), "n_actions": actions.count(),

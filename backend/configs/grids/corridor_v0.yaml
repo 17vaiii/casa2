@@ -20,6 +20,8 @@ buses:
 
 # Lines — 220 kV double-circuit, twin-bundle ACSR:
 lines:
+  # All electrical parameters below apply to EACH explicit circuit.
+  # Do not apply the folded-pair conversion from cascade_sim a second time.
   r_ohm_per_km: 0.020         # source: assumed
   x_ohm_per_km: 0.18          # source: assumed
   c_nf_per_km:  20.0          # source: assumed
