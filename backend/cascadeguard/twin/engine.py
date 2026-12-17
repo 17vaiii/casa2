@@ -7,7 +7,7 @@ applied at the start of the next ``step()``, so nothing else ever writes to the 
 from __future__ import annotations
 
 from collections import deque
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 import threading
 import time
 from typing import Any
@@ -15,7 +15,9 @@ from typing import Any
 import numpy as np
 
 from cascadeguard.twin import schema as s
-from cascadeguard.twin.network import voltage_limits
+from cascadeguard.twin.estimator import Estimate, TwinModel
+from cascadeguard.twin.measurements import NoiseModel, Telemetry, dead_telemetry, read_meters
+from cascadeguard.twin.network import metered_substations, voltage_limits
 from cascadeguard.twin.physical import GridResult, PhysicalGrid
 from cascadeguard.twin.profile import MINUTES_PER_DAY, daily_profile
 
@@ -31,6 +33,7 @@ class TwinConfig:
     minutes_per_tick: int = 5           # one tick is one second of wall clock at speed 1
     start_minute: int = 6 * 60
     load_multiplier: float = 1.0        # extra demand on the truth grid only (stress experiments)
+    noise: NoiseModel = field(default_factory=NoiseModel)
 
 
 def series(values: np.ndarray, digits: int = 3) -> list[float | None]:
@@ -46,6 +49,7 @@ class CorridorTwin:
         self._queue: deque[s.Command] = deque()
         self._lock = threading.Lock()
         self._frame: dict[str, Any] | None = None
+        self._last_started: float | None = None
         self._start(self.config.season)
 
     def _start(self, season: str) -> None:
@@ -55,6 +59,7 @@ class CorridorTwin:
         self.rng = np.random.default_rng(self.config.seed)
         self.profile = daily_profile(season)
         self._truth = PhysicalGrid(season, self.config.load_multiplier)
+        self._model = TwinModel(season)
 
     # --- public API ----------------------------------------------------------------------------
 
@@ -77,6 +82,8 @@ class CorridorTwin:
     def step(self) -> dict[str, Any]:
         """Run one tick and return its frame. While paused, only the mode fields change."""
         started = time.perf_counter()
+        self._achieved = None if self._last_started is None else 1.0 / (started - self._last_started)
+        self._last_started = started
         self._apply_commands()
         if self.mode == "paused" and self._frame is not None and self._frame["run_id"] == self.run_id:
             self._frame = {**self._frame, "mode": self.mode, "speed": self.speed,
@@ -86,9 +93,18 @@ class CorridorTwin:
         timings = s.TimingsMs()
         grid = self._truth.advance(self.profile.factor(self.minute))
         timings.pf = _ms(started)
+        mark = time.perf_counter()
+        estimate = self._model.estimate(self._read_telemetry(grid))
+        timings.se = _ms(mark)
         timings.total = _ms(started)
-        self._frame = self._build_frame(grid, timings).model_dump(mode="json")
+        self._frame = self._build_frame(grid, estimate, timings).model_dump(mode="json")
         return self._frame
+
+    def _read_telemetry(self, grid: GridResult) -> Telemetry:
+        net, channels = self._truth.net, self._model.channels
+        if not grid.converged:
+            return dead_telemetry(net, channels)
+        return read_meters(net, channels, self.config.noise, self.rng)
 
     # --- commands ------------------------------------------------------------------------------
 
@@ -124,7 +140,7 @@ class CorridorTwin:
 
     # --- frame ---------------------------------------------------------------------------------
 
-    def _build_frame(self, grid: GridResult, timings: s.TimingsMs) -> s.Frame:
+    def _build_frame(self, grid: GridResult, estimate: Estimate, timings: s.TimingsMs) -> s.Frame:
         return s.Frame(
             run_id=self.run_id,
             tick=self.tick,
@@ -132,6 +148,7 @@ class CorridorTwin:
             season=self.config.season,
             mode=self.mode,
             speed=self.speed,
+            speed_achieved=None if self._achieved is None else round(self._achieved, 2),
             pending_commands=len(self._queue),
             pf_status="converged" if grid.converged else "collapsed",
             line_loading_pct=series(grid.line_loading_pct, 2),
@@ -143,16 +160,38 @@ class CorridorTwin:
             hydro_mw=round(grid.hydro_mw, 2),
             tie_mw=round(grid.tie_mw, 2),
             tie_in_service=self._truth.tie_in_service,
-            alerts=self._alerts(grid),
+            bus_vm_pu_est=series(estimate.vm_pu, 4),
+            line_loading_pct_est=series(estimate.loading_pct, 2),
+            se_status=estimate.status,
+            se_iterations=estimate.iterations,
+            se_error=self._se_error(grid, estimate),
+            observability=s.Observability(n_measurements=estimate.observability.n_measurements,
+                                          n_virtual=estimate.observability.n_virtual,
+                                          n_states=estimate.observability.n_states),
+            alerts=self._alerts(grid, estimate),
             timings_ms=timings,
         )
 
-    def _alerts(self, grid: GridResult) -> list[s.Alert]:
+    def _se_error(self, grid: GridResult, estimate: Estimate) -> s.SeError | None:
+        """Evaluation only: the one place where the estimate is compared with the truth."""
+        if estimate.status != "ok" or not grid.converged:
+            return None
+        net = self._truth.net
+        metered = net.bus.name.isin(metered_substations()).to_numpy()
+        touching = metered[net.line.from_bus.to_numpy()] | metered[net.line.to_bus.to_numpy()]
+        vm = estimate.vm_pu - grid.bus_vm_pu
+        loading = estimate.loading_pct - grid.line_loading_pct
+        return s.SeError(vm_rmse_pu_all=_rmse(vm), vm_rmse_pu_unmetered=_rmse(vm[~metered]),
+                         loading_rmse_pct_all=_rmse(loading), loading_rmse_pct_unmetered=_rmse(loading[~touching]))
+
+    def _alerts(self, grid: GridResult, estimate: Estimate) -> list[s.Alert]:
         alerts: list[s.Alert] = []
 
-        def add(level: str, code: str, message: str) -> None:
-            alerts.append(s.Alert(level=level, source="grid", code=code, message=message))
+        def add(level: str, code: str, message: str, source: str = "grid") -> None:
+            alerts.append(s.Alert(level=level, source=source, code=code, message=message))
 
+        if estimate.status != "ok":
+            add("warning", f"se_{estimate.status}", "The twin has no state estimate for this tick.", "twin")
         if not grid.converged:
             add("critical", "voltage_collapse", "The corridor power flow has no solution (voltage collapse).")
             return alerts
@@ -168,6 +207,11 @@ class CorridorTwin:
             add("warning", "hydro_capacity", f"Hydro output {grid.hydro_mw:.0f} MW is above the seasonal "
                                              f"capacity of {self._truth.plan.hydro_capacity_mw:.0f} MW.")
         return alerts
+
+
+def _rmse(error: np.ndarray) -> float:
+    error = error[~np.isnan(error)]
+    return float(np.sqrt(np.mean(error**2))) if error.size else 0.0
 
 
 def _ms(since: float) -> float:

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import ast
+import gc
+import inspect
 from pathlib import Path
 import re
 import types
@@ -15,9 +18,12 @@ import pytest
 from cascadeguard.api import audit
 from cascadeguard.api.main import app
 from cascadeguard.twin import api as twin_api
-from cascadeguard.twin import schema
+from cascadeguard.twin import estimator, schema
 from cascadeguard.twin.engine import CorridorTwin, TwinConfig
+from cascadeguard.twin.estimator import TwinModel
 from cascadeguard.twin.hub import TwinHub
+from cascadeguard.twin.measurements import NoiseModel, Telemetry, read_meters
+from cascadeguard.twin.physical import PhysicalGrid
 from cascadeguard.twin.profile import SYNTHETIC_HOURLY, daily_profile
 
 TWIN_TYPES = Path(__file__).resolve().parents[2] / "src" / "api" / "twinTypes.ts"
@@ -103,7 +109,7 @@ def test_pause_holds_grid_commands_until_resume():
 
 def test_reset_and_seed_make_runs_reproducible():
     def strip(frames):
-        return [{k: v for k, v in f.items() if k not in ("timings_ms", "run_id")} for f in frames]
+        return [{k: v for k, v in f.items() if k not in ("timings_ms", "run_id", "speed_achieved")} for f in frames]
 
     twin = CorridorTwin()
     first = strip(run(twin, 3))
@@ -121,6 +127,123 @@ def test_reset_and_seed_make_runs_reproducible():
 def test_invalid_commands_are_rejected(bad):
     with pytest.raises(ValidationError):
         schema.command_adapter.validate_python(bad)
+
+
+# --- phase 2: state-estimating twin ------------------------------------------------------------
+
+def _reachable(root: object) -> set[int]:
+    """Ids of every object reachable from ``root``, not following code or modules."""
+    seen, stack = set(), [root]
+    while stack:
+        item = stack.pop()
+        if id(item) in seen or isinstance(item, (type, types.ModuleType, types.FunctionType)):
+            continue
+        seen.add(id(item))
+        stack.extend(gc.get_referents(item))
+    return seen
+
+
+def test_twin_model_is_separated_from_the_truth_grid():
+    twin = CorridorTwin()
+    twin.step()
+    truth = twin._truth.net
+    truth_objects = {id(truth), id(twin._truth)} | {id(truth[t]) for t in ("bus", "line", "load", "res_bus", "res_line")}
+    assert truth_objects <= _reachable(twin._truth)              # the walk does find them from the truth side
+    assert not truth_objects & _reachable(twin._model)
+
+    # The estimator module cannot even name the truth grid ...
+    imports = [ast.unparse(n) for n in ast.walk(ast.parse(inspect.getsource(estimator)))
+               if isinstance(n, (ast.Import, ast.ImportFrom))]
+    assert not any("physical" in line or "engine" in line for line in imports)
+    assert list(inspect.signature(TwinModel.estimate).parameters) == ["self", "telemetry"]
+
+    # ... and wrecking the truth results after the meters were read changes nothing.
+    telemetry = read_meters(truth, twin._model.channels, NoiseModel(), np.random.default_rng(0))
+    assert all(isinstance(v, (tuple, float, bool)) for v in vars(telemetry).values())
+    clean = TwinModel("post_monsoon").estimate(telemetry)
+    truth.res_bus[:] = -99.0
+    truth.res_line[:] = -99.0
+    again = TwinModel("post_monsoon").estimate(telemetry)
+    np.testing.assert_array_equal(clean.vm_pu, again.vm_pu)
+    np.testing.assert_array_equal(clean.loading_pct, again.loading_pct)
+
+
+def test_meters_exist_only_at_metered_substations():
+    model = TwinModel("post_monsoon")
+    names = model.net.bus.name
+    metered = {"SHARAVATHI", "SHIMOGA", "NELAMANGALA", "PEENYA"}
+    for c in model.channels:
+        ends = [c.element] if c.element_type == "bus" else model.net.line.loc[c.element, ["from_bus", "to_bus"]]
+        assert metered & {names[b] for b in ends}, c.label
+    assert len(model.taps) == 34
+    assert not any("SIRA" in c.label for c in model.channels)
+
+
+@pytest.mark.parametrize("trips", [[], [0], [23, 40]])
+def test_exact_measurements_recover_the_true_state(trips):
+    twin = CorridorTwin(TwinConfig(noise=NoiseModel(scale=0.0)))
+    for line in trips:
+        twin.enqueue({"cmd": "trip_line", "line": line})
+    frame = twin.step()
+    assert frame["se_status"] == "ok" and frame["se_iterations"] > 0
+    error = frame["se_error"]
+    assert error["eval_only"] is True
+    assert max(v for k, v in error.items() if k != "eval_only") < 1e-5
+    assert frame["bus_vm_pu_est"] == pytest.approx(frame["bus_vm_pu_true"], abs=1e-4)
+
+
+def test_noisy_measurements_give_a_finite_error_that_grows_with_noise():
+    def mean_error(scale: float) -> dict[str, float]:
+        frames = run(CorridorTwin(TwinConfig(noise=NoiseModel(scale=scale))), 6)
+        assert all(f["se_status"] == "ok" for f in frames)
+        keys = [k for k in frames[0]["se_error"] if k != "eval_only"]
+        return {k: float(np.mean([f["se_error"][k] for f in frames])) for k in keys}
+
+    small, large = mean_error(0.2), mean_error(2.0)
+    for key in small:
+        assert 0.0 < small[key] < large[key] < np.inf, key
+
+
+def test_supply_loss_still_estimates_the_energised_part():
+    twin = CorridorTwin(TwinConfig(noise=NoiseModel(scale=0.0)))
+    for line in (40, 41):
+        twin.enqueue({"cmd": "trip_line", "line": line})
+    frame = twin.step()
+    dead = [v is None for v in frame["bus_vm_pu_true"]]
+    assert any(dead) and [v is None for v in frame["bus_vm_pu_est"]] == dead
+    twin.enqueue({"cmd": "restore_line", "line": 40})        # the estimate recovers with the supply
+    restored = run(twin, 2)
+    assert all(f["se_status"] == "ok" and None not in f["bus_vm_pu_est"] for f in restored)
+    assert restored[1]["se_iterations"] < restored[0]["se_iterations"]
+
+
+def test_unobservable_state_is_reported_and_the_loop_keeps_running():
+    twin = CorridorTwin(TwinConfig(noise=NoiseModel(dropout=1.0)))
+    frames = run(twin, 2)
+    for frame in frames:
+        assert frame["se_status"] == "unobservable"
+        assert frame["se_iterations"] is None and frame["se_error"] is None
+        assert set(frame["bus_vm_pu_est"]) == {None}
+        assert frame["observability"]["n_measurements"] == 0
+        assert "se_unobservable" in {a["code"] for a in frame["alerts"]}
+    assert frames[1]["tick"] == 2
+
+
+def test_rank_check_catches_what_counting_misses():
+    """Without voltage meters there are still more measurements than states."""
+    grid, model = PhysicalGrid("post_monsoon"), TwinModel("post_monsoon")
+    grid.advance(1.0)
+    full = read_meters(grid.net, model.channels, NoiseModel(), np.random.default_rng(0))
+    blind = tuple(float("nan") if c.kind == "v" else v for c, v in zip(model.channels, full.values))
+    result = model.estimate(Telemetry(**{**vars(full), "values": blind}))
+    obs = result.observability
+    assert obs.n_measurements + obs.n_virtual > obs.n_states
+    assert result.status == "unobservable"
+
+
+def test_voltage_collapse_leaves_the_twin_unobservable_not_crashed():
+    frame = CorridorTwin(TwinConfig(load_multiplier=4.0)).step()
+    assert frame["pf_status"] == "collapsed" and frame["se_status"] == "unobservable"
 
 
 # --- schema parity with the frontend -----------------------------------------------------------

@@ -22,6 +22,21 @@ export interface TimingsMs {
   total: number;
 }
 
+export interface Observability {
+  n_measurements: number;
+  n_virtual: number;
+  n_states: number;
+}
+
+/** Estimate minus truth. Uses ground truth, so it exists only for evaluation. */
+export interface SeError {
+  eval_only: true;
+  vm_rmse_pu_all: number;
+  vm_rmse_pu_unmetered: number;
+  loading_rmse_pct_all: number;
+  loading_rmse_pct_unmetered: number;
+}
+
 export interface Frame {
   type: "frame";
   run_id: number;
@@ -30,6 +45,7 @@ export interface Frame {
   season: Season;
   mode: "live" | "paused";
   speed: number;
+  speed_achieved: number | null;
   pending_commands: number;
   pf_status: "converged" | "collapsed";
   line_loading_pct: Series;
@@ -41,6 +57,12 @@ export interface Frame {
   hydro_mw: number;
   tie_mw: number;
   tie_in_service: boolean;
+  bus_vm_pu_est: Series;
+  line_loading_pct_est: Series;
+  se_status: "ok" | "unobservable" | "diverged";
+  se_iterations: number | null;
+  se_error: SeError | null;
+  observability: Observability;
   alerts: Alert[];
   timings_ms: TimingsMs;
 }

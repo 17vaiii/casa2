@@ -34,6 +34,22 @@ class TimingsMs(BaseModel):
     total: float = 0.0
 
 
+class Observability(BaseModel):
+    n_measurements: int
+    n_virtual: int
+    n_states: int
+
+
+class SeError(BaseModel):
+    """Estimate minus truth. Uses ground truth, so it exists only for evaluation."""
+
+    eval_only: Literal[True] = True
+    vm_rmse_pu_all: float
+    vm_rmse_pu_unmetered: float
+    loading_rmse_pct_all: float
+    loading_rmse_pct_unmetered: float   # lines that touch no metered substation
+
+
 class Frame(BaseModel):
     type: Literal["frame"] = "frame"
     run_id: int                         # increases on reset, so clients can drop old history
@@ -41,7 +57,8 @@ class Frame(BaseModel):
     sim_time: str
     season: Season
     mode: Literal["live", "paused"]
-    speed: float
+    speed: float                        # requested ticks per second
+    speed_achieved: Optional[float]     # measured; lower than ``speed`` when a tick takes too long
     pending_commands: int               # grid commands waiting for the next live tick
     pf_status: Literal["converged", "collapsed"]
     line_loading_pct: Series
@@ -53,6 +70,12 @@ class Frame(BaseModel):
     hydro_mw: float
     tie_mw: float
     tie_in_service: bool
+    bus_vm_pu_est: Series
+    line_loading_pct_est: Series
+    se_status: Literal["ok", "unobservable", "diverged"]
+    se_iterations: Optional[int]
+    se_error: Optional[SeError]
+    observability: Observability
     alerts: list[Alert]
     timings_ms: TimingsMs
 
